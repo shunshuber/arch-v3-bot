@@ -180,24 +180,37 @@ def merge_records(kind: str, local, doc):
         return out
     if kind == "subs":
         out = {}
+        flags = ("forever", "premium")
+        counters = ("free_reports",)
         for src in (doc, local):
             for k, v in src.items():
                 if not isinstance(v, dict):
+                    out.setdefault(k, v)   # markers like __channel_id survive
                     continue
                 cur = out.get(k)
                 until = float(v.get("until") or 0)
                 if cur is None:
                     out[k] = {**v, "until": until}
-                else:
-                    cur["until"] = max(float(cur.get("until") or 0), until)
-                    for kk, vv in v.items():
-                        if kk != "until":
-                            cur.setdefault(kk, vv)
+                    continue
+                cur["until"] = max(float(cur.get("until") or 0), until)
+                # flags and counters are monotonic: a snapshot written by a
+                # process that did not know premium/forever can never take
+                # an entitlement away
+                for kk in flags:
+                    if v.get(kk):
+                        cur[kk] = True
+                for kk in counters:
+                    cur[kk] = max(int(cur.get(kk) or 0), int(v.get(kk) or 0))
+                for kk, vv in v.items():
+                    if kk == "until" or kk in flags or kk in counters:
+                        continue
+                    cur.setdefault(kk, vv)
         return out
     out = {}
     for src in (doc, local):
         for k, v in src.items():
             if not isinstance(v, dict):
+                out.setdefault(k, v)
                 continue
             cur = out.get(k)
             if cur is None:
@@ -221,6 +234,16 @@ def merge_records(kind: str, local, doc):
             for kk, vv in v.items():
                 cur.setdefault(kk, vv)
     return out
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    """Temp file + os.replace: a killed runner never leaves a 0-byte DB."""
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
 
 
 async def bootstrap(files: dict[str, Path]) -> None:
@@ -272,18 +295,23 @@ async def bootstrap(files: dict[str, Path]) -> None:
         if merged is None:
             try:
                 if local_txt.strip() != text.strip():
-                    path.write_text(text, encoding="utf-8")
+                    _write_atomic(path, text, encoding="utf-8")
                     log.info("store: %s restored from Telegram store", kind)
             except Exception:
-                path.write_text(text, encoding="utf-8")
+                _write_atomic(path, text, encoding="utf-8")
                 log.info("store: %s restored from Telegram store", kind)
             continue
         new_txt = json.dumps(merged, ensure_ascii=False, indent=1)
+        if isinstance(local, dict) and len(merged) < len(local):
+            # a malformed doc must never thin the canonical file
+            log.error("store: %s merge shrank %d -> %d — local copy kept",
+                      kind, len(local), len(merged))
+            continue
         if new_txt.strip() != local_txt.strip():
-            path.write_text(new_txt, encoding="utf-8")
+            _write_atomic(path, new_txt, encoding="utf-8")
             log.info("store: %s merged %s local + %s store -> %s",
                      kind, len(local or {}), len(doc), len(merged))
-        if len(merged) > len(doc):
+        if len(merged) >= len(doc) and new_txt.strip() != text.strip():
             push_async(kind, new_txt, force=True)
             log.info("store: %s doc re-seeded from the merged copy", kind)
 

@@ -9345,13 +9345,30 @@ def persist_now(kind: str, msg_text: str) -> None:
         log.warning("persist_now store %s: %s", kind, e)
 
 
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write through a sibling temp file + os.replace.
+
+    write_text() truncates first, so a concurrent commit_file_to_repo could
+    stage a 0-byte users.json — that is exactly how the DB got wiped once.
+    """
+    tmp = path.with_name(path.name + f".tmp{os.getpid()}")
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
 def save_subs(subs: dict) -> None:
-    SUBS_FILE.write_text(json.dumps(subs, ensure_ascii=False, indent=1),
-                         encoding="utf-8")
+    if not isinstance(subs, dict) or not subs:
+        log.error("save_subs refused: empty payload")
+        return
+    text = json.dumps(subs, ensure_ascii=False, indent=1)
+    _atomic_write_text(SUBS_FILE, text)
     # grants/payments must survive runner restarts — commit the state back
     commit_file_to_repo("subs.json", "subs update", cooldown=60)
     # force: a throttled push dropped the grant when two saves raced
-    store.push_async("subs", SUBS_FILE.read_text(encoding="utf-8"), force=True)
+    store.push_async("subs", text, force=True)
 
 
 def user_is_admin(user_id: int) -> bool:
@@ -9493,8 +9510,11 @@ def load_users() -> dict:
 
 
 def save_users(users: dict) -> None:
+    if not isinstance(users, dict) or not users:
+        log.error("save_users refused: empty payload")
+        return
     text = json.dumps(users, ensure_ascii=False, indent=1)
-    USERS_FILE.write_text(text, encoding="utf-8")
+    _atomic_write_text(USERS_FILE, text)
     # bindings must survive runner restarts — commit the DB back
     commit_file_to_repo("users.json", "users update", cooldown=120)
     store.push_async("users", text, force=True)
@@ -9899,6 +9919,64 @@ async def subs_audit(repair: bool = True) -> list[str]:
         persist_now("subs", f"subs audit: {len(fixes)} fixes")
         log.info("subs_audit: %d fixes applied", len(fixes))
     return fixes
+
+
+DB_BACKUP_DIR = Path(__file__).parent / "db"
+DB_SNAPSHOT_STAMP = DB_BACKUP_DIR / "last_snapshot.txt"
+
+
+async def db_snapshot(force: bool = False) -> list[str]:
+    """Rolling git copy of users/subs — a second copy next to the Telegram doc.
+
+    One snapshot per day (UTC). A dead store doc or a bad runner checkout
+    still leaves a restorable JSON in git history.
+    """
+    day = time.strftime("%Y-%m-%d")
+    if not force and DB_SNAPSHOT_STAMP.exists():
+        try:
+            if DB_SNAPSHOT_STAMP.read_text(encoding="utf-8").strip() == day:
+                return []
+        except Exception:
+            pass
+    DB_BACKUP_DIR.mkdir(exist_ok=True)
+    made: list[str] = []
+    for kind, src in (("users", USERS_FILE), ("subs", SUBS_FILE)):
+        try:
+            text = src.read_text(encoding="utf-8")
+            n = len(json.loads(text))        # never snapshot a broken file
+            if not n:
+                continue
+            dst = DB_BACKUP_DIR / f"{kind}.backup.json"
+            if dst.exists():
+                try:
+                    if json.loads(dst.read_text(encoding="utf-8")) == json.loads(text):
+                        continue
+                except Exception:
+                    pass
+            _atomic_write_text(dst, text)
+            commit_file_to_repo(f"db/{kind}.backup.json",
+                                f"db snapshot {kind} {day}", cooldown=0)
+            made.append(f"{kind}: {n} записей")
+        except Exception as e:
+            log.warning("db_snapshot %s: %s", kind, e)
+    try:
+        _atomic_write_text(DB_SNAPSHOT_STAMP, day)
+    except Exception:
+        pass
+    return made
+
+
+async def db_reconcile_loop() -> None:
+    """Every 30 min: union the store docs back into the files, then heal."""
+    await asyncio.sleep(90)
+    while True:
+        try:
+            await store.bootstrap({"users": USERS_FILE, "subs": SUBS_FILE})
+            await subs_audit(repair=True)
+            await db_snapshot()
+        except Exception as e:
+            log.warning("db reconcile: %s", e)
+        await asyncio.sleep(1800)
 
 
 @router.message(Command("subsaudit"))
@@ -11599,6 +11677,9 @@ async def main():
                             push_send_log("Аудит подписок", _fx[:40]))
                 except Exception as e:
                     log.warning("subs audit on boot: %s", e)
+            if not globals().get("_db_rec_started"):
+                globals()["_db_rec_started"] = True
+                asyncio.create_task(db_reconcile_loop())
             if not globals().get("_ct_poller_started"):
                 globals()["_ct_poller_started"] = True
                 asyncio.create_task(ct_poller_loop(bot))
