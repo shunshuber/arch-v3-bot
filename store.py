@@ -295,10 +295,10 @@ async def bootstrap(files: dict[str, Path]) -> None:
         if merged is None:
             try:
                 if local_txt.strip() != text.strip():
-                    _write_atomic(path, text, encoding="utf-8")
+                    _write_atomic(path, text)
                     log.info("store: %s restored from Telegram store", kind)
             except Exception:
-                _write_atomic(path, text, encoding="utf-8")
+                _write_atomic(path, text)
                 log.info("store: %s restored from Telegram store", kind)
             continue
         new_txt = json.dumps(merged, ensure_ascii=False, indent=1)
@@ -308,7 +308,7 @@ async def bootstrap(files: dict[str, Path]) -> None:
                       kind, len(local), len(merged))
             continue
         if new_txt.strip() != local_txt.strip():
-            _write_atomic(path, new_txt, encoding="utf-8")
+            _write_atomic(path, new_txt)
             log.info("store: %s merged %s local + %s store -> %s",
                      kind, len(local or {}), len(doc), len(merged))
         if len(merged) >= len(doc) and new_txt.strip() != text.strip():
