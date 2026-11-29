@@ -1,4 +1,15 @@
 {
- "seq": 4,
- "items": []
+ "seq": 5,
+ "items": [
+  {
+   "id": 5,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 764278,
+   "raw": "https://t.me/Trip_skanq/764278",
+   "status": "alive",
+   "until": 1796242784.891059
+  }
+ ]
 }
