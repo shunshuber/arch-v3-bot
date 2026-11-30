@@ -5135,24 +5135,28 @@ def _cooldown_local() -> dict:
         return {}
 
 
+WASH_FILE = Path(__file__).parent / "wash_status.json"
+
+
 async def wash_active_seconds() -> int:
-    """>0 = washer running: seconds until sessions are back."""
+    """>0 = washer running: seconds until sessions are back.
+
+    Reads the checkout copy only. A GitHub Contents API call here added
+    300–1500 ms to every «Запуск» press and sat in the update queue."""
     global _wash_cache
     now = time.time()
-    if now - _wash_cache[0] < 20:
+    if now - _wash_cache[0] < 60:
         return _wash_cache[1]
     eta = 0
-    txt = await store._gh_get_text("wash_status.json")
-    if txt:
-        try:
-            st = json.loads(txt)
-            if st.get("active"):
-                started = float(st.get("started") or now)
-                eta = max(1, int(min(
-                    float(st.get("eta") or WASH_ETA_SEC),
-                    WASH_ETA_SEC - (now - started))))
-        except Exception:
-            eta = 0
+    try:
+        st = json.loads(WASH_FILE.read_text(encoding="utf-8"))
+        if st.get("active"):
+            started = float(st.get("started") or now)
+            eta = max(1, int(min(
+                float(st.get("eta") or WASH_ETA_SEC),
+                WASH_ETA_SEC - (now - started))))
+    except Exception:
+        eta = 0
     _wash_cache = (now, eta)
     return eta
 
@@ -5215,8 +5219,10 @@ async def menu_launch(cb: CallbackQuery, state: FSMContext):
         return
     if not await sub_gate(cb, state):
         return
+    # membership checks over every referral cost seconds and used to sit
+    # between the press and the tier screen — run them off the critical path
     try:
-        await refs_check_and_grant(cb)
+        asyncio.create_task(refs_check_and_grant(cb))
     except Exception as e:
         log.warning("refs grant on launch: %s", e)
     await state.clear()
@@ -10052,8 +10058,14 @@ def save_subs(subs: dict) -> None:
         return
     text = json.dumps(subs, ensure_ascii=False, indent=1)
     _atomic_write_text(SUBS_FILE, text)
-    # grants/payments must survive runner restarts — commit the state back
-    commit_file_to_repo("subs.json", "subs update", cooldown=60)
+    # grants/payments must survive runner restarts — commit the state back.
+    # Contents API first (no rebase, no CPU burn), git commit is the backup.
+    try:
+        asyncio.create_task(store._gh_put_text("subs.json", text,
+                                               "subs update"))
+    except Exception:
+        pass
+    commit_file_to_repo("subs.json", "subs update", cooldown=180)
     # force: a throttled push dropped the grant when two saves raced
     store.push_async("subs", text, force=True)
 
@@ -10144,7 +10156,7 @@ def commit_file_to_repo(rel_path: str, msg: str, cooldown: float = 0) -> None:
                 # recover from a failed rebase, then push to an explicit ref.
                 # autostash: other data files (fsm, lolz, watchdog) are dirty
                 # in the same checkout and made every rebase refuse to start.
-                for attempt in range(8):
+                for attempt in range(3):
                     pull = subprocess.run(
                         ["git", "-c", "rebase.autoStash=true", "pull",
                          "--rebase", "origin", "main"],
@@ -10168,8 +10180,8 @@ def commit_file_to_repo(rel_path: str, msg: str, cooldown: float = 0) -> None:
                     if p.returncode == 0:
                         log.info("committed %s to repo", rel_path)
                         return
-                    time.sleep(1.5 * (attempt + 1))
-                log.warning("commit %s: push rejected after rebase x8",
+                    time.sleep(1.0 * (attempt + 1))
+                log.warning("commit %s: push rejected after rebase x3",
                             rel_path)
             except Exception as e:
                 log.warning("commit %s failed: %s", rel_path, e)
@@ -10203,7 +10215,12 @@ def save_users(users: dict) -> None:
     text = json.dumps(users, ensure_ascii=False, indent=1)
     _atomic_write_text(USERS_FILE, text)
     # bindings must survive runner restarts — commit the DB back
-    commit_file_to_repo("users.json", "users update", cooldown=120)
+    try:
+        asyncio.create_task(store._gh_put_text("users.json", text,
+                                               "users update"))
+    except Exception:
+        pass
+    commit_file_to_repo("users.json", "users update", cooldown=300)
     store.push_async("users", text, force=True)
 
 
@@ -12808,6 +12825,23 @@ async def fb_confirm(cb: CallbackQuery, state: FSMContext):
     await got_confirm(cb, state)
 
 
+class _SlowUpdate:
+    """Log any update that holds the (sequential) update queue too long."""
+
+    def __init__(self):
+        self.t0 = 0.0
+
+    async def __call__(self, handler, event, data):
+        t0 = time.perf_counter()
+        try:
+            return await handler(event, data)
+        finally:
+            dt = (time.perf_counter() - t0) * 1000
+            if dt > 1500:
+                log.warning("slow update %.0f ms (%s)", dt,
+                            type(event).__name__)
+
+
 async def main():
     if not BOT_TOKEN:
         log.error("BOT_TOKEN missing")
@@ -12820,6 +12854,7 @@ async def main():
     dp.include_router(router)
     # ── maintenance gate: boss only, everyone else gets the notice ──────
     dp.update.outer_middleware(_make_maintenance_gate())
+    dp.update.outer_middleware(_SlowUpdate())
     n = len(load_sessions())
     p = len(load_proxies())
     log.info("%s starting... sessions=%d proxies=%d paid=%d",
