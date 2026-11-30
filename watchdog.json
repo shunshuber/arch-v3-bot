@@ -1,5 +1,5 @@
 {
- "seq": 8,
+ "seq": 9,
  "items": [
   {
    "id": 8,
@@ -10,6 +10,16 @@
    "raw": "https://t.me/c/2498725440/1666558",
    "status": "alive",
    "until": 1796338415.1731658
+  },
+  {
+   "id": 9,
+   "uid": 5306222101,
+   "kind": "entity",
+   "entity": "avaslyyh",
+   "msg_id": 3,
+   "raw": "https://t.me/avaslyyh/3",
+   "status": "alive",
+   "until": 1796339020.5981715
   }
  ],
  "dead": {}
