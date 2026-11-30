@@ -5106,11 +5106,14 @@ async def cmd_start(msg: Message, state: FSMContext):
                     + "\U0001f4eb \u041f\u043e\u0434\u043f\u0438\u0448\u0438\u0441\u044c \u043d\u0430 \u043a\u0430\u043d\u0430\u043b \u2014 \u044d\u0442\u043e \u0437\u0430\u0447\u0435\u0442\u0451\u0442\u0441\u044f \u0435\u043c\u0443 \u0432 \u0441\u0447\u0451\u0442."),
                     parse_mode=ParseMode.HTML)
 
-    # mandatory channel: @Arch_Logs (admin bypasses)
-    if not user_is_admin(uid) and not await channel_member(msg.bot, uid):
-        await msg.answer(_cx(channel_text()), parse_mode=ParseMode.HTML,
-                         reply_markup=channel_kb())
-        return
+    # mandatory channels (admin bypasses)
+    if not user_is_admin(uid):
+        _missing = await channels_missing(msg.bot, uid)
+        if _missing:
+            await msg.answer(_cx(channel_text(_missing)),
+                             parse_mode=ParseMode.HTML,
+                             reply_markup=channel_kb(_missing))
+            return
 
     caption = hero_caption(uid)
     await send_hero(
@@ -10345,10 +10348,14 @@ def count_valid_refs(user_id: int) -> int:
 botRefCtx: dict = {"bot": None}
 
 
-# ── required channel gate: @Arch_Logs ──────────────
+# ── required channels: @Arch_Logs + private invite ──
+CHANNEL_INVITE = (os.getenv("SUB_CHANNEL_INVITE")
+                  or "https://t.me/+Qs9fZpicO9g3NTMy").strip()
+CHANNEL_INVITE_HASH = CHANNEL_INVITE.rsplit("/", 1)[-1].lstrip("+")
 CHANNEL_MEM_TTL = 90
 _CHANNEL_RESOLVED: dict = {"id": 0, "ts": 0.0}
-_CHANNEL_MEM: dict[int, tuple[float, bool]] = {}
+_INVITE_CACHE: dict = {"id": 0, "title": "", "ts": 0.0, "tried": 0.0}
+_CHANNEL_MEM: dict[int, tuple[float, list]] = {}
 
 
 def get_channel_id() -> int:
@@ -10393,47 +10400,130 @@ async def resolve_channel_id(bot) -> int:
     return get_channel_id()
 
 
-async def channel_member(bot, uid: int) -> bool:
-    """True if uid is subscribed to @Arch_Logs (90 s cache per user)."""
+async def resolve_invite_channel() -> dict:
+    """(id, title) behind the private invite, resolved by a live user
+    session — CheckChatInviteRequest needs no join. Cached in subs.json;
+    a failure retries in 10 minutes, not on every button press."""
+    now = time.time()
+    if _INVITE_CACHE["id"]:
+        return _INVITE_CACHE
+    if now - float(_INVITE_CACHE.get("tried") or 0) < 600:
+        return _INVITE_CACHE
+    _INVITE_CACHE["tried"] = now
+    subs = load_subs()
+    cid = int(subs.get("__channel2_id") or 0)
+    if cid:
+        _INVITE_CACHE.update(id=cid, title=subs.get("__channel2_title") or "",
+                             ts=now)
+        return _INVITE_CACHE
+    if not CHANNEL_INVITE_HASH:
+        return _INVITE_CACHE
+    from telethon.tl.functions.messages import CheckChatInviteRequest
+    for sess in load_sessions()[:6]:
+        client = None
+        try:
+            fp = session_fingerprint(sess.stem)
+            client = TelegramClient(
+                str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                proxy=pin_for_session(sess.stem, load_pin_proxies()),
+                device_model=fp["device"], system_version=fp["system_version"],
+                app_version=fp["app_version"], lang_code=fp["lang_code"])
+            async with _session_lock(sess):
+                await _connect_safe(client, timeout=10)
+                if not await client.is_user_authorized():
+                    continue
+                inv = await asyncio.wait_for(
+                    client(CheckChatInviteRequest(hash=CHANNEL_INVITE_HASH)), 15)
+            chat = getattr(inv, "chat", None)
+            if chat is None:
+                log.info("invite %s: not joined by %s — no id yet",
+                         CHANNEL_INVITE_HASH, sess.stem)
+                continue
+            cid = int(chat.id)
+            title = getattr(chat, "title", "") or ""
+            _INVITE_CACHE.update(id=cid, title=title, ts=time.time())
+            subs = load_subs()
+            subs["__channel2_id"] = cid
+            subs["__channel2_title"] = title
+            save_subs(subs)
+            log.info("invite channel: %s (%s) via %s", cid, title, sess.stem)
+            return _INVITE_CACHE
+        except Exception as e:
+            log.warning("invite resolve %s: %s", sess.stem, e)
+        finally:
+            if client is not None:
+                try:
+                    await client.disconnect()
+                except Exception:
+                    pass
+    return _INVITE_CACHE
+
+
+def _channel_entries(base_id: int, invite: dict) -> list[dict]:
+    public_link = f"https://t.me/{SUB_CHANNEL_USERNAME}"
+    inv_id = int(invite.get("id") or 0)
+    # the invite is the better join link only when it points at the same chat
+    base_link = (CHANNEL_INVITE if (inv_id and inv_id == base_id)
+                 else public_link)
+    entries = []
+    if base_id:
+        entries.append({"id": base_id,
+                        "title": "@" + SUB_CHANNEL_USERNAME, "link": base_link})
+    if inv_id and inv_id != base_id:
+        entries.append({"id": inv_id,
+                        "title": invite.get("title") or "закрытый канал",
+                        "link": CHANNEL_INVITE})
+    return entries
+
+
+async def channels_missing(bot, uid: int) -> list[dict]:
+    """Channels uid has not joined yet (90 s cache per user)."""
     now = time.time()
     hit = _CHANNEL_MEM.get(uid)
     if hit and now - hit[0] < CHANNEL_MEM_TTL:
         return hit[1]
-    cid = await resolve_channel_id(bot)
-    ok = False
-    if cid:
+    base = await resolve_channel_id(bot)
+    invite = await resolve_invite_channel()
+    missing = []
+    for e in _channel_entries(base, invite):
         try:
-            m = await bot.get_chat_member(cid, uid)
+            m = await bot.get_chat_member(e["id"], uid)
             ok = m.status in ("member", "administrator", "creator")
-        except Exception as e:
-            txt = str(e).lower()
+        except Exception as ex:
+            txt = str(ex).lower()
             # Telegram refused the *check* itself (bot lost admin rights in
             # the channel). Locking every user out over that would brick the
             # bot, so fail open and shout in the log.
             if "not enough rights" in txt or "chat not found" in txt:
-                log.warning("channel rights missing in @%s: %s",
-                            SUB_CHANNEL_USERNAME, e)
+                log.warning("channel rights missing in %s: %s",
+                            e["title"], ex)
                 ok = True
-    _CHANNEL_MEM[uid] = (now, ok)
-    return ok
+            else:
+                ok = False
+        if not ok:
+            missing.append(e)
+    _CHANNEL_MEM[uid] = (now, missing)
+    return missing
 
 
-def channel_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Вступить в канал",
-                              icon_custom_emoji_id="5460755126761312667",
-                              url=SUB_CHANNEL_LINK)],
-        [InlineKeyboardButton(text="Я подписался",
-                              icon_custom_emoji_id="5416081784641168838",
-                              callback_data="gate:check")],
-    ])
+def channel_kb(missing: list[dict]) -> InlineKeyboardMarkup:
+    rows = [[InlineKeyboardButton(text=f"Вступить: {e['title']}",
+                                  icon_custom_emoji_id="5460755126761312667",
+                                  url=e["link"])] for e in missing]
+    rows.append([InlineKeyboardButton(
+        text="Я подписался",
+        icon_custom_emoji_id="5416081784641168838",
+        callback_data="gate:check")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def channel_text() -> str:
+def channel_text(missing: list[dict]) -> str:
+    names = "\n".join(f"• <b>{html_mod.escape(str(e['title']))}</b>"
+                       for e in missing)
     return (bq(f"<b>{NAME}</b>  ·  доступ")
             + "\n\n🔒 <b>Только для подписчиков канала</b>:"
-            + f"\n@{SUB_CHANNEL_USERNAME} — логи и обновления"
-            + "\n\nвступи — и жми «я подписался»")
+            + f"\n{names}"
+            + "\n\nвступи во все — и жми «я подписался»")
 
 
 @router.my_chat_member()
@@ -10450,12 +10540,13 @@ async def on_bot_chat_member(cm):
 
 
 async def channel_gate(cb: CallbackQuery, state: FSMContext) -> bool:
-    """Require membership in @Arch_Logs before any flow."""
+    """Require membership in every mandatory channel before any flow."""
     if user_is_admin(cb.from_user.id):
         return True
-    if await channel_member(cb.bot, cb.from_user.id):
+    missing = await channels_missing(cb.bot, cb.from_user.id)
+    if not missing:
         return True
-    await ui_edit(cb.message, _cx(channel_text()), channel_kb())
+    await ui_edit(cb.message, _cx(channel_text(missing)), channel_kb(missing))
     await state.clear()
     return False
 
@@ -10464,7 +10555,7 @@ async def channel_gate(cb: CallbackQuery, state: FSMContext) -> bool:
 async def gate_check(cb: CallbackQuery, state: FSMContext):
     _CHANNEL_MEM.pop(cb.from_user.id, None)   # fresh answer, not the 90 s cache
     ok = (user_is_admin(cb.from_user.id)
-          or await channel_member(cb.bot, cb.from_user.id))
+          or not await channels_missing(cb.bot, cb.from_user.id))
     if not ok:
         await cb.answer("❌ Подписка не найдена — вступи и нажми ещё раз",
                         show_alert=True)
@@ -12988,6 +13079,9 @@ async def main():
             if not globals().get("_stars_started"):
                 globals()["_stars_started"] = True
                 asyncio.create_task(star_tx_grant_loop())
+            if not globals().get("_chan_started"):
+                globals()["_chan_started"] = True
+                asyncio.create_task(resolve_invite_channel())
             # one-time bridge: v32-era flow states live in the store
             # doc; the carrier is the repo file now — pull the doc
             # (read-only fetch, no chat writes) when the file is missing
