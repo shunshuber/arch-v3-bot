@@ -2747,8 +2747,13 @@ def _status_load() -> dict:
 
 def _status_save(st: dict) -> None:
     try:
-        SESSION_STATUS_FILE.write_text(
-            json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+        txt = json.dumps(st, ensure_ascii=False, indent=1)
+        _atomic_write_text(SESSION_STATUS_FILE, txt)
+        try:
+            asyncio.create_task(store._gh_put_text(
+                SESSION_STATUS_FILE.name, txt, "session health update"))
+        except Exception:
+            pass
         commit_file_to_repo(SESSION_STATUS_FILE.name,
                             "session health update", cooldown=120)
     except Exception:
@@ -7961,19 +7966,14 @@ def _git_sync(rel_paths: list[str], msg: str, attempts: int = 5) -> bool:
         log.warning("git commit failed for %s: %s", rel_paths,
                     (r.stderr or b"")[:300])
         return False
-    for attempt in range(attempts):
-        subprocess.run(["git", "-c", "rebase.autoStash=true", "pull",
-                        "--rebase", "origin", "main"], cwd=base, timeout=120,
-                       check=False, capture_output=True)
-        p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=base,
-                           timeout=90, check=False, capture_output=True)
-        if p.returncode == 0:
-            log.info("git push ok: %s", msg)
-            return True
-        log.warning("git push attempt %s failed: %s", attempt + 1,
-                    (p.stderr or b"")[:200])
-        time.sleep(2 * (attempt + 1))
-    log.warning("git push failed after %s attempts: %s", attempts, msg)
+    # No runtime pull --rebase: it replaced session files under live sqlite
+    # handles (SQLITE_READONLY_DBMOVED). The Contents API is the durable path.
+    p = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=base,
+                       timeout=90, check=False, capture_output=True)
+    if p.returncode == 0:
+        log.info("git push ok: %s", msg)
+        return True
+    log.warning("git push rejected (no runtime rebase): %s", msg)
     return False
 
 
@@ -10161,6 +10161,11 @@ def commit_file_to_repo(rel_path: str, msg: str, cooldown: float = 0) -> None:
     if cooldown and now - _last_commit_times.get(rel_path, 0) < cooldown:
         return
     _last_commit_times[rel_path] = now
+    try:
+        loop_ref = asyncio.get_running_loop()
+    except Exception:
+        loop_ref = None
+
     def _push():
         base = Path(__file__).parent
         with _GIT_LOCK:
@@ -10182,36 +10187,27 @@ def commit_file_to_repo(rel_path: str, msg: str, cooldown: float = 0) -> None:
                         log.warning("commit %s failed: %s", rel_path,
                                     (r.stderr or b"").decode("utf-8", "replace")[:300])
                     return
-                # Concurrent Contents-API writers keep moving main. Rebase,
-                # recover from a failed rebase, then push to an explicit ref.
-                # autostash: other data files (fsm, lolz, watchdog) are dirty
-                # in the same checkout and made every rebase refuse to start.
-                for attempt in range(3):
-                    pull = subprocess.run(
-                        ["git", "-c", "rebase.autoStash=true", "pull",
-                         "--rebase", "origin", "main"],
-                        cwd=base, timeout=90, check=False,
-                        capture_output=True)
-                    if pull.returncode != 0:
-                        subprocess.run(["git", "rebase", "--abort"], cwd=base,
-                                       timeout=30, check=False,
-                                       capture_output=True)
-                        subprocess.run(["git", "add", "--", rel_path], cwd=base,
-                                       timeout=30, check=False,
-                                       capture_output=True)
-                        subprocess.run(
-                            ["git", "-c", "user.name=arch-bot",
-                             "-c", "user.email=arch@users.noreply.github.com",
-                             "commit", "-m", msg], cwd=base, timeout=60,
-                            check=False, capture_output=True)
-                    p = subprocess.run(
-                        ["git", "push", "origin", "HEAD:main"], cwd=base,
-                        timeout=60, check=False, capture_output=True)
-                    if p.returncode == 0:
-                        log.info("committed %s to repo", rel_path)
+                # NEVER pull --rebase at runtime: autostash rewrote session
+                # files under open sqlite handles and every client died with
+                # SQLITE_READONLY_DBMOVED ("attempt to write a readonly
+                # database"). Push-only; the Contents API owns durability.
+                p = subprocess.run(
+                    ["git", "push", "origin", "HEAD:main"], cwd=base,
+                    timeout=60, check=False, capture_output=True)
+                if p.returncode == 0:
+                    log.info("committed %s to repo", rel_path)
+                    return
+                if rel_path.endswith((".json", ".txt")) and loop_ref is not None:
+                    try:
+                        txt = (base / rel_path).read_text(encoding="utf-8")
+                        asyncio.run_coroutine_threadsafe(
+                            store._gh_put_text(rel_path, txt, msg), loop_ref)
+                        log.info("commit %s: push rejected -> Contents API",
+                                 rel_path)
                         return
-                    time.sleep(1.0 * (attempt + 1))
-                log.warning("commit %s: push rejected after rebase x3",
+                    except Exception as e:
+                        log.warning("commit %s api fallback: %s", rel_path, e)
+                log.warning("commit %s: push rejected (not persisted)",
                             rel_path)
             except Exception as e:
                 log.warning("commit %s failed: %s", rel_path, e)
