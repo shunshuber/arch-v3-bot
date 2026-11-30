@@ -2653,9 +2653,14 @@ def _wl_save(patterns: list) -> None:
         pass
 
 
-def is_target_whitelisted(target: str) -> str | None:
-    """BR-style gate: exact or prefix match; returns the matched pattern."""
-    t = (target or "").strip().lstrip("@").lower()
+def is_target_whitelisted(target) -> str | None:
+    """BR-style gate: exact or prefix match; returns the matched pattern.
+
+    `target` may be an int: private-chat links (t.me/c/<id>/<msg>) are
+    parsed into -100<id> so Telethon can resolve them without a username.
+    Coerce before any string op or every session dies with
+    AttributeError: 'int' object has no attribute 'strip'."""
+    t = str(target or "").strip().lstrip("@").lower()
     if not t:
         return None
     for p in _wl_load():
@@ -2937,6 +2942,20 @@ def _classify_report_error_str(err: str) -> str | None:
             or s.startswith("flood") or "flood:" in s or "seconds=" in s):
         return "flood"
     return None
+
+
+def entity_resolve_hint(target) -> str:
+    """Readable reason for a target no session can open.
+
+    `t.me/c/<id>/<msg>` is parsed into `-100<id>` (an int), and that form
+    carries no access hash: Telethon can only open it from a session that
+    is already a member of that private channel. Without this hint the
+    whole pool fails with a raw ValueError from get_entity."""
+    s = str(target or "")
+    if s.startswith("-100") or "t.me/c/" in s:
+        return ("приватная ссылка t.me/c: ни одна сессия не состоит в этом "
+                "канале — дай @username или публичную ссылку")
+    return ""
 
 
 async def fire_bot_reports(target_entity: str, reason_key: str,
@@ -3235,7 +3254,11 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
                 if not await client.is_user_authorized():
                     await client.disconnect()
                     return name, px_name, 0, "not authorized"
-                peer = await client.get_entity(target_entity)
+                try:
+                    peer = await client.get_entity(target_entity)
+                except ValueError as ve:
+                    raise RuntimeError(entity_resolve_hint(target_entity)
+                                       or str(ve))
                 for _attempt in range(CHANNEL_ATTEMPTS):
                     ok, err = await _walk_report(
                         client, peer, msg_ids, rk, body)
@@ -3342,7 +3365,7 @@ async def fire_message_reports(target_entity: str, comment: str,
         return {"ok": 0, "fail": 1, "total": 0,
                 "details": [{"name": "target", "proxy": "-", "ok": False,
                              "err": "цель в протект-листе"}]}
-    author = (target_entity or "").lstrip("@") or "не резолвился"
+    author = str(target_entity or "").lstrip("@") or "не резолвился"
     asyncio.create_task(_message_author_note(target_entity, msg_id))
 
     ledger = _ledger_load()
@@ -3393,7 +3416,11 @@ async def fire_message_reports(target_entity: str, comment: str,
                 if not await client.is_user_authorized():
                     await client.disconnect()
                     return name, px_name, False, "not authorized"
-                peer = await client.get_entity(target_entity)
+                try:
+                    peer = await client.get_entity(target_entity)
+                except ValueError as ve:
+                    raise RuntimeError(entity_resolve_hint(target_entity)
+                                       or str(ve))
                 ok, err = await _walk_report(
                     client, peer, [msg_id], rk, body)
                 if not ok and "FLOOD" not in err:
@@ -3787,7 +3814,7 @@ async def fire_account_strike(
             + (f" | {html_mod.escape(err[:60])}" if err else ""))
     await push_send_log(
         "Report (аккаунт · account_strike)",
-        [f"🎯 <code>{html_mod.escape(target_entity)}</code>"
+        [f"🎯 <code>{html_mod.escape(str(target_entity))}</code>"
          f"\n⚠️ {rk_meta.get('e', '')} {rk_meta.get('l', rk)}"
          f"\n📡 репорт + блок на каждой сессии"]
         + lines)
@@ -3963,7 +3990,7 @@ async def fire_auto(
     r_meta = REASONS.get(rk, REASONS.get("other", {}))
     methods_str = " + ".join(chosen)
     scout_line = (
-        f"🎯 <code>{html_mod.escape(target_entity)}</code>"
+        f"🎯 <code>{html_mod.escape(str(target_entity))}</code>"
         f"\n🔎 Тип: <b>{tgt_type}</b>"
         + (" · верифицирован ✅" if verified else "")
         + (f" · {len(msg_ids)} постов" if msg_ids else "")
@@ -4122,7 +4149,7 @@ async def fire_combined(
             + (f" | {html_mod.escape(err[:60])}" if err else ""))
     await push_send_log(
         "Report (combined · 3 сигнала)",
-        [f"🎯 <code>{html_mod.escape(target_entity)}</code>"
+        [f"🎯 <code>{html_mod.escape(str(target_entity))}</code>"
          + (f" · msg {msg_id}" if msg_id else "")
          + f"\n⚠️ {rk_meta.get('e', '')} {rk_meta.get('l', rk)}"
          f"\n📡 контент + аккаунт + блок за одно подключение"]
