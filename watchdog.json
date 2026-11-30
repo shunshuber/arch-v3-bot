@@ -9,7 +9,8 @@
    "msg_id": null,
    "raw": "@maletovbot",
    "status": "alive",
-   "until": 1796337742.8871448
+   "until": 1796337742.8871448,
+   "last_ping": 1796078543.673971
   }
  ],
  "dead": {}
