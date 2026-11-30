@@ -79,7 +79,9 @@ SOLVER_SERVICE = os.getenv("SOLVER_SERVICE", "2captcha").strip().lower()
 SOLVER_KEY = os.getenv("SOLVER_KEY", "").strip()
 WEB_COUNT = int(os.getenv("WEB_COUNT") or "8")
 XROCKET_TOKEN = os.getenv("XROCKET_TOKEN", "").strip()
-SUB_CHANNEL_LINK = os.getenv("SUB_CHANNEL_LINK", "").strip()
+SUB_CHANNEL_USERNAME = (os.getenv("SUB_CHANNEL_USERNAME")
+                        or "Arch_Logs").strip().lstrip("@")
+SUB_CHANNEL_LINK = f"https://t.me/{SUB_CHANNEL_USERNAME}"
 BANNER = Path(__file__).parent / "banner.png"
 SESSIONS_DIR = Path(__file__).parent / "sessions"
 PROXIES_FILE = Path(__file__).parent / "proxies.txt"
@@ -5103,6 +5105,12 @@ async def cmd_start(msg: Message, state: FSMContext):
                     + "\n\n\u2705 <b>\u0422\u044b \u043f\u0440\u0438\u0432\u044f\u0437\u0430\u043d \u043a \u043f\u0440\u0438\u0433\u043b\u0430\u0441\u0438\u0432\u0448\u0435\u043c\u0443!</b>\n"
                     + "\U0001f4eb \u041f\u043e\u0434\u043f\u0438\u0448\u0438\u0441\u044c \u043d\u0430 \u043a\u0430\u043d\u0430\u043b \u2014 \u044d\u0442\u043e \u0437\u0430\u0447\u0435\u0442\u0451\u0442\u0441\u044f \u0435\u043c\u0443 \u0432 \u0441\u0447\u0451\u0442."),
                     parse_mode=ParseMode.HTML)
+
+    # mandatory channel: @Arch_Logs (admin bypasses)
+    if not user_is_admin(uid) and not await channel_member(msg.bot, uid):
+        await msg.answer(_cx(channel_text()), parse_mode=ParseMode.HTML,
+                         reply_markup=channel_kb())
+        return
 
     caption = hero_caption(uid)
     await send_hero(
@@ -10337,7 +10345,12 @@ def count_valid_refs(user_id: int) -> int:
 botRefCtx: dict = {"bot": None}
 
 
-# ── required channel gate (restored) ──────────────
+# ── required channel gate: @Arch_Logs ──────────────
+CHANNEL_MEM_TTL = 90
+_CHANNEL_RESOLVED: dict = {"id": 0, "ts": 0.0}
+_CHANNEL_MEM: dict[int, tuple[float, bool]] = {}
+
+
 def get_channel_id() -> int:
     raw = os.getenv("SUB_CHANNEL_ID", "").strip()
     if raw:
@@ -10359,9 +10372,73 @@ def set_channel_id(cid: int) -> None:
     save_subs(subs)
 
 
+async def resolve_channel_id(bot) -> int:
+    """@Arch_Logs is the source of truth. An env id can point at an old
+    channel and then the gate quietly checks the wrong chat."""
+    now = time.time()
+    if _CHANNEL_RESOLVED["id"] and now - _CHANNEL_RESOLVED["ts"] < 3600:
+        return _CHANNEL_RESOLVED["id"]
+    try:
+        chat = await bot.get_chat("@" + SUB_CHANNEL_USERNAME)
+        cid = int(chat.id)
+        _CHANNEL_RESOLVED.update(id=cid, ts=now)
+        if get_channel_id() != cid:
+            try:
+                set_channel_id(cid)
+            except Exception:
+                pass
+        return cid
+    except Exception as e:
+        log.warning("channel resolve @%s: %s", SUB_CHANNEL_USERNAME, e)
+    return get_channel_id()
+
+
+async def channel_member(bot, uid: int) -> bool:
+    """True if uid is subscribed to @Arch_Logs (90 s cache per user)."""
+    now = time.time()
+    hit = _CHANNEL_MEM.get(uid)
+    if hit and now - hit[0] < CHANNEL_MEM_TTL:
+        return hit[1]
+    cid = await resolve_channel_id(bot)
+    ok = False
+    if cid:
+        try:
+            m = await bot.get_chat_member(cid, uid)
+            ok = m.status in ("member", "administrator", "creator")
+        except Exception as e:
+            txt = str(e).lower()
+            # Telegram refused the *check* itself (bot lost admin rights in
+            # the channel). Locking every user out over that would brick the
+            # bot, so fail open and shout in the log.
+            if "not enough rights" in txt or "chat not found" in txt:
+                log.warning("channel rights missing in @%s: %s",
+                            SUB_CHANNEL_USERNAME, e)
+                ok = True
+    _CHANNEL_MEM[uid] = (now, ok)
+    return ok
+
+
+def channel_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Вступить в канал",
+                              icon_custom_emoji_id="5460755126761312667",
+                              url=SUB_CHANNEL_LINK)],
+        [InlineKeyboardButton(text="Я подписался",
+                              icon_custom_emoji_id="5416081784641168838",
+                              callback_data="gate:check")],
+    ])
+
+
+def channel_text() -> str:
+    return (bq(f"<b>{NAME}</b>  ·  доступ")
+            + "\n\n🔒 <b>Только для подписчиков канала</b>:"
+            + f"\n@{SUB_CHANNEL_USERNAME} — логи и обновления"
+            + "\n\nвступи — и жми «я подписался»")
+
+
 @router.my_chat_member()
-async def on_bot_chat_member(cm, ):
-    """Auto-save the private channel id once the bot is added there."""
+async def on_bot_chat_member(cm):
+    """Auto-save the channel id once the bot is added there."""
     chat = cm.chat
     if getattr(cm, "new_status", "") not in ("member", "administrator", "creator"):
         return
@@ -10373,39 +10450,29 @@ async def on_bot_chat_member(cm, ):
 
 
 async def channel_gate(cb: CallbackQuery, state: FSMContext) -> bool:
-    """Require membership in the private channel before any flow."""
+    """Require membership in @Arch_Logs before any flow."""
     if user_is_admin(cb.from_user.id):
         return True
-    cid = get_channel_id()
-    if not cid:
-        await cb.answer(
-            "\U0001f512 \u041a\u0430\u043d\u0430\u043b \u043d\u0430 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0435, \u0437\u0430\u0433\u043b\u044f\u043d\u0438 \u043f\u043e\u0437\u0436\u0435",
-            show_alert=True)
-        return False
-    ok = False
-    try:
-        member = await cb.bot.get_chat_member(cid, cb.from_user.id)
-        ok = member.status in ("member", "administrator", "creator")
-    except Exception as e:
-        log.warning("channel check failed: %s", e)
-    if ok:
+    if await channel_member(cb.bot, cb.from_user.id):
         return True
-    caption = (
-        bq(f"<b>{NAME}</b>  \u00b7  \u0434\u043e\u0441\u0442\u0443\u043f")
-        + "\n\n\U0001f512 <b>\u0422\u043e\u043b\u044c\u043a\u043e \u0434\u043b\u044f \u043f\u043e\u0434\u043f\u0438\u0441\u0447\u0438\u043a\u043e\u0432 \u043a\u0430\u043d\u0430\u043b\u0430</b>:"
-        + "\n\u0432\u0441\u0442\u0443\u043f\u0430\u0439 \u2014 \u0438 \u0436\u043c\u0438 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c"
-    )
-    rows = [
-        [InlineKeyboardButton(text="Вступить в канал", icon_custom_emoji_id="5460755126761312667", url=SUB_CHANNEL_LINK)],
-        [InlineKeyboardButton(text="Я подписался", icon_custom_emoji_id="5416081784641168838", callback_data="menu:launch")],
-    ]
-    try:
-        await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
-    except Exception:
-        pass
+    await ui_edit(cb.message, _cx(channel_text()), channel_kb())
     await state.clear()
-    await cb.answer()
     return False
+
+
+@router.callback_query(F.data == "gate:check")
+async def gate_check(cb: CallbackQuery, state: FSMContext):
+    _CHANNEL_MEM.pop(cb.from_user.id, None)   # fresh answer, not the 90 s cache
+    ok = (user_is_admin(cb.from_user.id)
+          or await channel_member(cb.bot, cb.from_user.id))
+    if not ok:
+        await cb.answer("❌ Подписка не найдена — вступи и нажми ещё раз",
+                        show_alert=True)
+        return
+    await cb.answer("✅ Подписка подтверждена")
+    await state.clear()
+    await ui_edit(cb.message, _cx(hero_caption(cb.from_user.id)),
+                  kb_main(cb.from_user.id))
 
 
 async def count_valid_refs_async(user_id: int) -> int:
