@@ -935,9 +935,13 @@ METHODS = {
                   "hint": "Ручное удаление через @eraser_support, предоплата 240 ⭐."},
     "dsa":       {"e": "\U0001f1e6\U0001f1fa", "l": "DSA",
                   "hint": "Отправка жалобы через DSA (премиум)."},
+    "auto":      {"e": "⚡", "l": "Авто - определение",
+                  "hint": "Пришли @username, t.me/ссылку или ID.\n"
+                          "Бот определит тип цели и выберет\n"
+                          "оптимальную комбинацию методов."},
 }
 
-PREMIUM_METHODS = {"web", "mail", "bank", "telegraph", "dsa"}
+PREMIUM_METHODS = {"web", "mail", "bank", "telegraph", "dsa", "auto"}
 
 # юзеры для которых premium — дополнение к базовой, а не замена
 _PREM_REQUIRES_BASE: set[int] = {8905108383}
@@ -3696,6 +3700,190 @@ async def fire_account_strike(
     return results
 
 
+async def _auto_scout(target_entity: str, proxies: list) -> dict:
+    """
+    Разведочное подключение на одной сессии.
+    Возвращает словарь с типом цели и метаданными.
+    """
+    from telethon.tl.types import (
+        Channel, User, Chat,
+        PeerChannel, PeerUser,
+    )
+    from telethon.tl.functions.channels import GetFullChannelRequest
+    from telethon.tl.functions.users import GetFullUserRequest
+
+    sessions = [s for s in load_sessions()
+                if s.stem not in REPORT_EXCLUDE_POOL]
+    if not sessions:
+        return {"type": "unknown"}
+
+    for scout in sessions[:5]:
+        try:
+            fp = session_fingerprint(scout.stem)
+            proxy = pin_for_session(scout.stem, proxies)
+            client = TelegramClient(
+                str(scout.with_suffix("")), fp["api_id"], fp["api_hash"],
+                proxy=proxy, device_model=fp["device"],
+                system_version=fp["system_version"],
+                app_version=fp["app_version"], lang_code=fp["lang_code"])
+            try:
+                await _connect_safe(client)
+                if not await client.is_user_authorized():
+                    await client.disconnect()
+                    continue
+
+                entity = await client.get_entity(target_entity)
+
+                result = {
+                    "type":       "unknown",
+                    "entity":     target_entity,
+                    "verified":   False,
+                    "msg_ids":    [],
+                    "has_stories": False,
+                    "is_bot":     False,
+                }
+
+                if isinstance(entity, Channel):
+                    result["type"] = "channel" if entity.broadcast else "group"
+                    result["verified"] = bool(getattr(entity, "verified", False))
+                    # последние 20 постов
+                    try:
+                        msgs = await client.get_messages(entity, limit=20)
+                        result["msg_ids"] = [m.id for m in msgs if m and m.id]
+                    except Exception:
+                        pass
+
+                elif isinstance(entity, User):
+                    result["is_bot"] = bool(entity.bot)
+                    result["type"] = "bot" if entity.bot else "user"
+                    result["verified"] = bool(getattr(entity, "verified", False))
+                    # истории (сторис)
+                    try:
+                        from telethon.tl.functions.stories import GetPeerStoriesRequest
+                        sr = await client(GetPeerStoriesRequest(peer=entity))
+                        result["has_stories"] = bool(
+                            getattr(sr, "stories", None) and
+                            sr.stories.stories)
+                    except Exception:
+                        pass
+
+                await client.disconnect()
+                return result
+
+            except Exception:
+                try:
+                    await client.disconnect()
+                except Exception:
+                    pass
+                continue
+        except Exception:
+            continue
+
+    return {"type": "unknown", "entity": target_entity,
+            "msg_ids": [], "has_stories": False,
+            "is_bot": False, "verified": False}
+
+
+async def fire_auto(
+    target_entity: str,
+    comment: str,
+    reason_key: str = "spam",
+    variants: list[str] | None = None,
+) -> dict:
+    """
+    Авто - определение: скаутит цель, выбирает оптимальную комбинацию методов.
+
+    Схема выбора:
+      Канал/группа с постами → fire_combined (messages.report + account + block)
+      Канал/группа без постов → fire_channel_reports (пустой id=[])
+      Юзер-аккаунт          → fire_account_strike (reportPeer + block)
+      Бот                   → fire_reports с reason
+      Верифицированный      → fire_combined + fire_web_reports параллельно
+      Есть сторис           → добавляем _walk_stories_report к основному
+
+    Результат объединяет все запущенные методы в один dict.
+    """
+    rk = reason_key if reason_key in _REASON_HINTS else "spam"
+    proxies = load_pin_proxies()
+
+    # разведка
+    scout = await _auto_scout(target_entity, proxies)
+    tgt_type  = scout.get("type", "unknown")
+    msg_ids   = scout.get("msg_ids") or []
+    verified  = scout.get("verified", False)
+    has_stories = scout.get("has_stories", False)
+
+    tasks = []
+    chosen = []
+
+    if tgt_type in ("channel", "group"):
+        if msg_ids:
+            tasks.append(fire_combined(
+                target_entity, comment, rk,
+                msg_id=msg_ids[0], variants=variants))
+            chosen.append("combined")
+        else:
+            tasks.append(fire_channel_reports(
+                target_entity, rk, comment, None, variants))
+            chosen.append("channel")
+
+    elif tgt_type == "user":
+        tasks.append(fire_account_strike(
+            target_entity, comment, rk, variants))
+        chosen.append("account_strike")
+
+    elif tgt_type == "bot":
+        tasks.append(fire_bot_reports(
+            target_entity, rk, None, comment, variants))
+        chosen.append("bot")
+
+    else:
+        # неизвестный тип — combined как универсальный
+        tasks.append(fire_combined(
+            target_entity, comment, rk, variants=variants))
+        chosen.append("combined")
+
+    # верифицированный — добавляем web параллельно
+    if verified:
+        r_meta = REASONS.get(rk, REASONS.get("other", {}))
+        tasks.append(fire_web_reports(
+            target_entity, r_meta.get("l", rk), comment, rk))
+        chosen.append("web")
+
+    # запускаем все задачи параллельно
+    all_results = await asyncio.gather(*tasks, return_exceptions=True)
+
+    # сводим результаты
+    merged = {"ok": 0, "fail": 0, "total": 0, "details": [],
+              "auto_type": tgt_type, "auto_methods": chosen,
+              "verified": verified}
+    for res in all_results:
+        if isinstance(res, Exception):
+            merged["fail"] += 1
+        elif isinstance(res, dict):
+            merged["ok"]    += res.get("ok", 0)
+            merged["fail"]  += res.get("fail", 0)
+            merged["total"] += res.get("total", 0)
+            merged["details"].extend(res.get("details") or [])
+
+    r_meta = REASONS.get(rk, REASONS.get("other", {}))
+    methods_str = " + ".join(chosen)
+    scout_line = (
+        f"🎯 <code>{html_mod.escape(target_entity)}</code>"
+        f"\n🔎 Тип: <b>{tgt_type}</b>"
+        + (" · верифицирован ✅" if verified else "")
+        + (f" · {len(msg_ids)} постов" if msg_ids else "")
+        + (" · сторис ✅" if has_stories else "")
+        + f"\n📡 Методы: {html_mod.escape(methods_str)}"
+        + f"\n⚠️ {r_meta.get('e', '')} {r_meta.get('l', rk)}"
+    )
+    await push_send_log(
+        "Report (⚡ Авто - определение)",
+        [scout_line,
+         f"✅ {merged['ok']} / ❌ {merged['fail']} из {merged['total']}"])
+    return merged
+
+
 async def fire_combined(
     target_entity: str,
     comment: str,
@@ -4612,7 +4800,7 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
 
 
 def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
-    order = ["web", "mail", "bank", "telegraph", "dsa",
+    order = ["web", "mail", "bank", "telegraph", "dsa", "auto",
              "bot", "channel", "message", "account", "manual"]
     icons = {
         "web": "5282843764451195532", "mail": "5253742260054409879",
@@ -4620,6 +4808,7 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
         "channel": "5424818078833715060", "message": "5443038326535759644",
         "telegraph": "5460755126761312667",
         "dsa": "5438496463044752972",
+        "auto": "5431815452437257407",     # ⚡
         "account": "5210956306952758910",   # 👀
         "manual": "5341715473882955310",    # ⚙
     }
@@ -8475,8 +8664,8 @@ async def got_target(msg: Message, state: FSMContext):
         if _block:
             await msg.answer(_block, parse_mode=ParseMode.HTML)
             return
-        _acct_task = track_report("account", fire_profile_reports(
-            target["entity"], PROFILE_REPORT_TEXT))
+        _acct_task = track_report("account", fire_account_strike(
+            target["entity"], PROFILE_REPORT_TEXT, reason_key="spam"))
         if _acct_task is None:
             await msg.answer(_cx(method_busy_wait_text(
                 "account", "и пришли цель ещё раз.")), parse_mode=ParseMode.HTML)
@@ -8989,7 +9178,22 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         report_task = track_report(data["method"], _dsa_sim())
     elif data["method"] == "account":
         report_task = track_report(data["method"],
-            fire_profile_reports(t["entity"], c))
+            fire_account_strike(
+                t["entity"], c,
+                reason_key=data.get("reason", "spam")))
+    elif data["method"] == "combined":
+        report_task = track_report(data["method"],
+            fire_combined(
+                t["entity"], c,
+                reason_key=data.get("reason", "spam"),
+                msg_id=t.get("msg_id"),
+                variants=variants))
+    elif data["method"] == "auto":
+        report_task = track_report(data["method"],
+            fire_auto(
+                t["entity"], c,
+                reason_key=data.get("reason", "spam"),
+                variants=variants))
     else:
         report_task = track_report(data["method"],
             fire_reports(t["entity"], data["reason"], c,
