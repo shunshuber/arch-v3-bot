@@ -1,0 +1,83 @@
+name: diag-sessions
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      API_ID: ${{ secrets.API_ID }}
+      API_HASH: ${{ secrets.API_HASH }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install -r requirements.txt
+      - name: Probe every session exactly like the bot does
+        run: |
+          df -h .
+          python - <<'PY'
+          import asyncio, os, shutil, sqlite3, sys
+          from pathlib import Path
+          import snoser
+          from telethon import TelegramClient
+
+          SEM = asyncio.Semaphore(4)
+
+          def jmode(p):
+              try:
+                  con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=2)
+                  mode = con.execute("pragma journal_mode").fetchone()[0]
+                  con.close()
+                  return mode
+              except Exception as e:
+                  return f"{type(e).__name__}:{e}"
+
+          async def probe(sess):
+              async with SEM:
+                  st = os.stat(sess)
+                  row = [sess.name, oct(st.st_mode), f"mode={jmode(sess)}"]
+                  fp = snoser.session_fingerprint(sess.stem)
+                  proxy = snoser.pin_for_session(sess.stem, snoser.load_pin_proxies())
+                  client = None
+                  try:
+                      client = TelegramClient(
+                          str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                          proxy=proxy, device_model=fp["device"],
+                          system_version=fp["system_version"],
+                          app_version=fp["app_version"], lang_code=fp["lang_code"])
+                      await asyncio.wait_for(client.connect(), timeout=20)
+                      ok = await client.is_user_authorized()
+                      row.append("connected auth=%s" % ok)
+                  except Exception as e:
+                      row.append(f"{type(e).__name__}: {e}")
+                      try:
+                          tmp = Path("/tmp") / sess.name
+                          shutil.copy2(sess, tmp)
+                          c2 = TelegramClient(
+                              str(tmp.with_suffix("")), fp["api_id"], fp["api_hash"],
+                              proxy=proxy, device_model=fp["device"],
+                              system_version=fp["system_version"],
+                              app_version=fp["app_version"], lang_code=fp["lang_code"])
+                          await asyncio.wait_for(c2.connect(), timeout=20)
+                          row.append("copy-connected")
+                          await c2.disconnect()
+                      except Exception as e2:
+                          row.append(f"copy {type(e2).__name__}: {e2}")
+                  finally:
+                      try:
+                          if client is not None:
+                              await client.disconnect()
+                      except Exception:
+                          pass
+                  print(" | ".join(row), flush=True)
+
+          async def main():
+              await asyncio.gather(*[probe(s) for s in snoser.load_sessions()])
+
+          asyncio.run(main())
+          PY
