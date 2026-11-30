@@ -1,4 +1,16 @@
 {
- "seq": 5,
- "items": []
+ "seq": 6,
+ "items": [
+  {
+   "id": 6,
+   "uid": 5306222101,
+   "kind": "entity",
+   "entity": "maletovbot",
+   "msg_id": null,
+   "raw": "@maletovbot",
+   "status": "alive",
+   "until": 1796337742.8871448
+  }
+ ],
+ "dead": {}
 }
