@@ -4854,11 +4854,13 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
          InlineKeyboardButton(text="\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0430", icon_custom_emoji_id="5409048419211682843", callback_data="menu:subs")],
         [InlineKeyboardButton(text="\u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044b", icon_custom_emoji_id="5427168083074628963", callback_data="menu:refs")],
         [InlineKeyboardButton(text="\u0417\u0435\u0440\u043a\u0430\u043b\u0430", icon_custom_emoji_id="5375338737028841420", callback_data="menu:mirror_list")],
+        [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id="5296369303661067030", callback_data="menu:promo")],
     ]
 
     if ADMIN_ID and user_id == int(ADMIN_ID):
         rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id="5231200819986047254", callback_data="menu:telemetry"),
                      InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id="5296369303661067030", callback_data="menu:grant")])
+        rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id="5427168083074628963", callback_data="promo:admin")])
         rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id="5341715473882955310", callback_data="menu:addsess")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -11937,6 +11939,23 @@ def promo_redeem(user_id: int, code: str) -> tuple[bool, str]:
     return True, granted
 
 
+def promo_what(c: dict) -> str:
+    return (f"+{c.get('value')} дн." if c.get("kind") == "days"
+            else "премиум навсегда")
+
+
+def promo_card_text(code: str, c: dict) -> str:
+    lim = c.get("max_uses") or "∞"
+    exp = (datetime.fromtimestamp(float(c["expires"])).strftime("%d.%m.%Y")
+           if c.get("expires") else "бессрочно")
+    state = "включён" if c.get("active", True) else "отключён"
+    return (bq(f"<b>{NAME}</b> · 🎟 <code>{html_mod.escape(code)}</code>")
+            + f"\n\n{state} · {promo_what(c)}"
+            + f"\nактиваций: <b>{c.get('uses', 0)}</b> / {lim}"
+            + f"\nдо: <b>{exp}</b>"
+            + (f"\nзаметка: {html_mod.escape(c['note'])}" if c.get("note") else ""))
+
+
 def promo_list_text() -> str:
     d = _promo_load()
     if not d["codes"]:
@@ -11947,70 +11966,333 @@ def promo_list_text() -> str:
         state = "✅" if c.get("active", True) else "🚫"
         exp = (datetime.fromtimestamp(float(c["expires"])).strftime("%d.%m.%Y")
                if c.get("expires") else "—")
-        what = (f"+{c.get('value')} дн." if c.get("kind") == "days"
-                else "premium")
-        lines.append(f"{state} <code>{code}</code> · {what} · "
-                     f"{c.get('uses', 0)}/{lim} · до {exp}")
+        lines.append(f"{state} <code>{html_mod.escape(code)}</code> · "
+                     f"{promo_what(c)} · {c.get('uses', 0)}/{lim} · до {exp}")
     return "\n".join(lines)
 
 
+class PromoFSM(StatesGroup):
+    code = State()
+    admin_code = State()
+    admin_value = State()
+    admin_max = State()
+
+
+def kb_back_home() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        text="\u041d\u0430\u0437\u0430\u0434",
+        icon_custom_emoji_id="5416041192905265756",
+        callback_data="back:home")]])
+
+
+def kb_promo_panel() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🎟 Активировать", callback_data="menu:promo")],
+        [InlineKeyboardButton(text="➕ Код на дни", callback_data="promo:new:days"),
+         InlineKeyboardButton(text="💎 Код на премиум", callback_data="promo:new:prem")],
+        [InlineKeyboardButton(text="📋 Список", callback_data="promo:list"),
+         InlineKeyboardButton(text="⚙️ Управление", callback_data="promo:manage")],
+        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
+                              icon_custom_emoji_id="5416041192905265756",
+                              callback_data="back:home")],
+    ])
+
+
+def kb_promo_manage() -> InlineKeyboardMarkup:
+    rows = []
+    for code, c in sorted(_promo_load()["codes"].items()):
+        lim = c.get("max_uses") or "∞"
+        mark = "✅" if c.get("active", True) else "🚫"
+        rows.append([InlineKeyboardButton(
+            text=f"{mark} {code} · {c.get('uses', 0)}/{lim}",
+            callback_data=f"promo:card:{code}")])
+    rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
+                                      icon_custom_emoji_id="5416041192905265756",
+                                      callback_data="promo:admin")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+# user side: menu button → code → result
+@router.callback_query(F.data == "menu:promo")
+async def menu_promo(cb: CallbackQuery, state: FSMContext):
+    await state.set_state(PromoFSM.code)
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+                    + "\n\nПришли код одним сообщением — начислю дни или "
+                      "премиум."),
+        parse_mode=ParseMode.HTML,
+        reply_markup=kb_back_home())
+    await cb.answer()
+
+
+@router.message(PromoFSM.code)
+async def promo_code_msg(msg: Message, state: FSMContext):
+    ok, info = promo_redeem(msg.from_user.id, (msg.text or "").strip())
+    await state.clear()
+    await msg.answer(
+        _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+            + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
+               if ok else "\n\n🔴 " + html_mod.escape(info))),
+        parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+
+
+# admin side: panel + creation wizard + management, all buttons
+@router.callback_query(F.data == "promo:admin")
+async def promo_admin_panel(cb: CallbackQuery, state: FSMContext):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    await state.clear()
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                    + "\n\n" + promo_list_text()),
+        parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+    await cb.answer()
+
+
+@router.callback_query(F.data == "promo:list")
+async def promo_list_cb(cb: CallbackQuery):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                    + "\n\n" + promo_list_text()),
+        parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+    await cb.answer()
+
+
+@router.callback_query(F.data == "promo:manage")
+async def promo_manage_cb(cb: CallbackQuery):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    codes = _promo_load()["codes"]
+    if not codes:
+        await cb.answer("промокодов нет", show_alert=True)
+        return
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Управление")
+                    + "\n\nВыбери код:"),
+        parse_mode=ParseMode.HTML, reply_markup=kb_promo_manage())
+    await cb.answer()
+
+
+@router.callback_query(F.data.startswith("promo:card:"))
+async def promo_card_cb(cb: CallbackQuery):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    code = cb.data.split(":", 2)[2]
+    c = _promo_load()["codes"].get(code)
+    if not c:
+        await cb.answer("код не найден", show_alert=True)
+        return
+    toggle = "Включить" if not c.get("active", True) else "Отключить"
+    await cb.message.edit_caption(
+        caption=_cx(promo_card_text(code, c)),
+        parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text=toggle, callback_data=f"promo:toggle:{code}")],
+            [InlineKeyboardButton(text="🗑 Удалить", callback_data=f"promo:del:{code}")],
+            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
+                                  icon_custom_emoji_id="5416041192905265756",
+                                  callback_data="promo:manage")]]))
+    try:
+        await cb.answer()
+    except Exception:
+        pass
+
+
+@router.callback_query(F.data.startswith("promo:toggle:"))
+async def promo_toggle_cb(cb: CallbackQuery):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    code = cb.data.split(":", 2)[2]
+    d = _promo_load()
+    c = d["codes"].get(code)
+    if not c:
+        await cb.answer("код не найден", show_alert=True)
+        return
+    c["active"] = not c.get("active", True)
+    _promo_save(d)
+    await cb.answer("включён" if c["active"] else "отключён")
+    await promo_card_cb(cb)
+
+
+@router.callback_query(F.data.startswith("promo:del:"))
+async def promo_del_ask(cb: CallbackQuery):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    code = cb.data.split(":", 2)[2]
+    if code not in _promo_load()["codes"]:
+        await cb.answer("код не найден", show_alert=True)
+        return
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Удаление")
+                    + f"\n\nУдалить <code>{html_mod.escape(code)}</code>? "
+                      "Активации по нему больше не пройдут."),
+        parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="Да, удалить", style="danger",
+                                  callback_data=f"promo:delok:{code}")],
+            [InlineKeyboardButton(text="Отмена",
+                                  callback_data=f"promo:card:{code}")]]))
+    await cb.answer()
+
+
+@router.callback_query(F.data.startswith("promo:delok:"))
+async def promo_del_ok(cb: CallbackQuery):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    code = cb.data.split(":", 2)[2]
+    d = _promo_load()
+    if d["codes"].pop(code, None) is None:
+        await cb.answer("код не найден", show_alert=True)
+        return
+    _promo_save(d)
+    await cb.answer("удалён")
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                    + f"\n\n🗑 <code>{html_mod.escape(code)}</code> удалён.\n\n"
+                    + promo_list_text()),
+        parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+
+
+@router.callback_query(F.data.startswith("promo:new:"))
+async def promo_new_cb(cb: CallbackQuery, state: FSMContext):
+    if not user_is_admin(cb.from_user.id):
+        await cb.answer("⛔️", show_alert=True)
+        return
+    kind = cb.data.split(":", 2)[2]
+    if kind not in ("days", "premium"):
+        await cb.answer()
+        return
+    await state.set_state(PromoFSM.admin_code)
+    await state.update_data(kind=kind)
+    await cb.message.edit_caption(
+        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Новый код")
+                    + ("\n\nПришли <b>код</b> (2–32 символа, A-Z 0-9 _ -):"
+                       if kind == "days" else
+                       "\n\nПришли <b>код</b> на премиум (2–32 символа):")),
+        parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+    await cb.answer()
+
+
+@router.message(PromoFSM.admin_code)
+async def promo_new_code(msg: Message, state: FSMContext):
+    if not user_is_admin(msg.from_user.id):
+        await state.clear()
+        return
+    code = (msg.text or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9_-]{2,32}", code):
+        await msg.answer(_cx("🔴 код: 2–32 символа [A-Z0-9_-]"),
+                         parse_mode=ParseMode.HTML)
+        return
+    if code in _promo_load()["codes"]:
+        await msg.answer(_cx("🔴 такой код уже есть"), parse_mode=ParseMode.HTML)
+        return
+    data = await state.get_data()
+    kind = data.get("kind", "days")
+    await state.update_data(code=code)
+    if kind == "days":
+        await state.set_state(PromoFSM.admin_value)
+        await msg.answer(_cx(f"🎟 <code>{html_mod.escape(code)}</code>\n"
+                             "Сколько дней даёт?"), parse_mode=ParseMode.HTML)
+    else:
+        await state.set_state(PromoFSM.admin_max)
+        await msg.answer(_cx(f"🎟 <code>{html_mod.escape(code)}</code>\n"
+                             "Лимит активаций (0 — без лимита):"),
+                         parse_mode=ParseMode.HTML)
+
+
+@router.message(PromoFSM.admin_value)
+async def promo_new_value(msg: Message, state: FSMContext):
+    if not user_is_admin(msg.from_user.id):
+        await state.clear()
+        return
+    try:
+        days = int((msg.text or "").strip())
+        if days < 1:
+            raise ValueError
+    except ValueError:
+        await msg.answer(_cx("🔴 нужно целое число дней >= 1"),
+                         parse_mode=ParseMode.HTML)
+        return
+    await state.update_data(value=days)
+    await state.set_state(PromoFSM.admin_max)
+    await msg.answer(_cx(f"🎟 +{days} дн.\nЛимит активаций (0 — без лимита):"),
+                     parse_mode=ParseMode.HTML)
+
+
+@router.message(PromoFSM.admin_max)
+async def promo_new_max(msg: Message, state: FSMContext):
+    if not user_is_admin(msg.from_user.id):
+        await state.clear()
+        return
+    raw = (msg.text or "").strip()
+    if not raw.isdigit():
+        await msg.answer(_cx("🔴 нужно число (0 — без лимита)"),
+                         parse_mode=ParseMode.HTML)
+        return
+    data = await state.get_data()
+    code = data.get("code") or ""
+    kind = data.get("kind", "days")
+    ok, info = promo_create(code, kind, int(data.get("value") or 0),
+                            max_uses=int(raw))
+    await state.clear()
+    if not ok:
+        await msg.answer(_cx(f"🔴 {html_mod.escape(info)}"),
+                         parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+        return
+    c = _promo_load()["codes"].get(info) or {}
+    await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Код создан")
+                         + "\n\n" + promo_card_text(info, c)),
+                     parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+
+
+# command aliases (kept for muscle memory)
 @router.message(Command("promo"))
-async def cmd_promo(msg: Message):
+async def cmd_promo(msg: Message, state: FSMContext):
     parts = (msg.text or "").split(maxsplit=1)
     if len(parts) < 2:
+        await state.set_state(PromoFSM.code)
         await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
-                             + "\n\n/promo <code>КОД</code>"),
-                         parse_mode=ParseMode.HTML)
+                             + "\n\nПришли код сообщением."),
+                         parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
         return
     ok, info = promo_redeem(msg.from_user.id, parts[1])
     await msg.answer(
         _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
             + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
-               if ok else "\n\n❌ " + html_mod.escape(info))),
-        parse_mode=ParseMode.HTML)
-
-
-@router.message(Command("promo_create"))
-async def cmd_promo_create(msg: Message):
-    if not (msg.from_user and user_is_admin(msg.from_user.id)):
-        return
-    parts = (msg.text or "").split()
-    if len(parts) < 4:
-        await msg.answer(_cx(
-            bq(f"<b>{NAME}</b> · 🎟 Промокоды")
-            + "\n\n/promo_create <code>КОД days N [max_uses]</code>\n"
-            + "/promo_create <code>КОД premium [max_uses]</code>"),
-            parse_mode=ParseMode.HTML)
-        return
-    code, kind = parts[1], parts[2].lower()
-    if kind == "days":
-        try:
-            value = int(parts[3])
-        except ValueError:
-            await msg.answer(_cx("🔴 дни — число"), parse_mode=ParseMode.HTML)
-            return
-        max_uses = int(parts[4]) if len(parts) > 4 and parts[4].isdigit() else 0
-    else:
-        value = 0
-        max_uses = int(parts[3]) if parts[3].isdigit() else 0
-    ok, info = promo_create(code, kind, value, max_uses=max_uses)
-    await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
-                         + ("\n\n✅ создан <code>" + html_mod.escape(info) + "</code>"
-                            if ok else "\n\n🔴 " + html_mod.escape(info))),
-                     parse_mode=ParseMode.HTML)
+               if ok else "\n\n🔴 " + html_mod.escape(info))),
+        parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
 
 
 @router.message(Command("promo_list"))
 async def cmd_promo_list(msg: Message):
-    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+    if not user_is_admin(msg.from_user.id):
         return
     await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
-                         + "\n\n" + promo_list_text()), parse_mode=ParseMode.HTML)
+                         + "\n\n" + promo_list_text()),
+                     parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+
+
+@router.message(Command("promo_create"))
+async def cmd_promo_create(msg: Message):
+    if not user_is_admin(msg.from_user.id):
+        return
+    await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                         + "\n\nСоздавай кнопками:"),
+                     parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
 
 
 @router.message(Command("promo_revoke"))
 async def cmd_promo_revoke(msg: Message):
-    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+    if not user_is_admin(msg.from_user.id):
         return
     parts = (msg.text or "").split()
     if len(parts) < 2:
@@ -12028,7 +12310,7 @@ async def cmd_promo_revoke(msg: Message):
 
 @router.message(Command("promo_delete"))
 async def cmd_promo_delete(msg: Message):
-    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+    if not user_is_admin(msg.from_user.id):
         return
     parts = (msg.text or "").split()
     if len(parts) < 2:
