@@ -19,7 +19,8 @@
    "msg_id": 3,
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
-   "until": 1796339020.5981715
+   "until": 1796339020.5981715,
+   "last_ping": 1796079878.4432502
   }
  ],
  "dead": {}
