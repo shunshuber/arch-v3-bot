@@ -7669,6 +7669,18 @@ async def _watch_notify_alive(it: dict) -> None:
         log.warning("watchdog alive ping failed: %s", e)
 
 
+def _owner_tag(uid: int) -> str:
+    """@username (id) of a watch owner for the admin copy."""
+    try:
+        rec = load_users().get(str(uid)) or {}
+    except Exception:
+        rec = {}
+    un = str(rec.get("username") or "").strip()
+    nm = str(rec.get("name") or "").strip()
+    tag = f"@{un}" if un else (nm or "—")
+    return f"{html_mod.escape(tag)} (<code>{uid}</code>)"
+
+
 async def _watch_notify_dead(it: dict, st: str, reason: str) -> None:
     plain = html_mod.escape(str(it.get("raw") or it["entity"]))
     head = ("🔴 <b>Сообщение удалено</b>" if st == "msg_gone"
@@ -7690,6 +7702,13 @@ async def _watch_notify_dead(it: dict, st: str, reason: str) -> None:
                                 disable_web_page_preview=True)
     except Exception:
         pass
+    # the admin hears about every user's loss: the owner may never report it
+    try:
+        uid = int(it.get("uid") or 0)
+    except (TypeError, ValueError):
+        uid = 0
+    if uid and uid != int(ADMIN_ID or 0):
+        await _admin_send(text + "\n👤 владелец: " + _owner_tag(uid))
 
 
 async def watch_sweep() -> None:
