@@ -1,5 +1,5 @@
 {
- "seq": 9,
+ "seq": 10,
  "items": [
   {
    "id": 8,
@@ -21,6 +21,16 @@
    "status": "alive",
    "until": 1796339020.5981715,
    "last_ping": 1796079878.4432502
+  },
+  {
+   "id": 10,
+   "uid": 8336832157,
+   "kind": "entity",
+   "entity": "Vape_baraholka_Murom",
+   "msg_id": 27375,
+   "raw": "https://t.me/Vape_baraholka_Murom/27375",
+   "status": "alive",
+   "until": 1796340272.9764128
   }
  ],
  "dead": {}
