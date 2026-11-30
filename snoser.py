@@ -7312,6 +7312,7 @@ WATCH_DEFAULT_DAYS = 3
 WATCH_SESS_CAP = 5          # параллельные пробы
 WATCH_ALIVE_PING = 3600     # «цель жива» не чаще раза в час на цель
 WATCH_BAD_SESSION_TTL = 300 # сессия, давшая сбой, отдыхает 5 минут
+WATCH_DEAD_TTL = 30 * 86400 # один и тот же снос не переотправляем 30 дней
 
 _watch_sem = asyncio.Semaphore(WATCH_SESS_CAP)
 _watch_bad: dict[str, float] = {}
@@ -7324,14 +7325,26 @@ def load_watch() -> dict:
         return {"seq": 0, "items": []}
 
 
+def _watch_key(it: dict) -> str:
+    return (f"{it.get('kind')}:{str(it.get('entity') or '').lower()}:"
+            f"{it.get('msg_id') or ''}")
+
+
 def save_watch(d: dict, force: bool = False) -> None:
-    WATCH_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=1),
-                          encoding="utf-8")
+    txt = json.dumps(d, ensure_ascii=False, indent=1)
+    _atomic_write_text(WATCH_FILE, txt)
     commit_file_to_repo("watchdog.json", "watchdog update",
                         cooldown=0 if force else 90)
     try:
-        store.push_async("watchdog", WATCH_FILE.read_text(encoding="utf-8"),
-                         force=force)
+        store.push_async("watchdog", txt, force=force)
+    except Exception:
+        pass
+    # The git commit above loses the race with other writers (sessions, db
+    # snapshots) and a restart then resurrects already-reported deaths.
+    # Contents API writes do not rebase — schedule one as the durable path.
+    try:
+        asyncio.create_task(store._gh_put_text("watchdog.json", txt,
+                                               "watchdog update"))
     except Exception:
         pass
 
@@ -7365,6 +7378,8 @@ def _watch_add(uid: int, raw: str) -> tuple[dict | None, str]:
             "msg_id": msg_id, "raw": tgt, "status": "alive",
             "until": time.time() + WATCH_DEFAULT_DAYS * 86400}
     d["items"].append(item)
+    # a re-added target must be able to notify again
+    d.setdefault("dead", {}).pop(_watch_key(item), None)
     save_watch(d, force=True)
     return item, "ok"
 
@@ -7406,6 +7421,7 @@ def _watch_add_sender(uid: int, sender: str, origin: str = "") -> bool:
         "entity": t["entity"], "msg_id": None, "raw": sender,
         "origin": origin, "status": "alive", "admin_only": True,
         "until": time.time() + WATCH_DEFAULT_DAYS * 86400})
+    d.setdefault("dead", {}).pop(_watch_key(d["items"][-1]), None)
     save_watch(d, force=True)
     return True
 
@@ -7532,10 +7548,13 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
                                         or getattr(ent, "deactivated", False)):
             return "dead", "аккаунт или бот удалён", False
         if getattr(ent, "deactivated", False):
-            return "dead", "канал/чат удалён", False
-        _rest, _rr = monitor.global_restriction(ent)
-        if _rest:
-            return "dead", f"заблокирован Telegram ({_rr})", False
+            _rest, _rr = monitor.global_restriction(ent)
+            return "dead", ("канал/чат удалён"
+                             + (f" ({_rr})" if _rest else "")), False
+        # restriction_reason ("law"/"porn"/geo) is a jurisdiction block, not
+        # a deletion: the post above is still readable, so the target lives.
+        # Only hard signals (username gone, ChannelPrivate/Banned, deleted)
+        # count as death — everything else stays alive.
         if isinstance(ent, _WUser):
             # t.me/<user>/<id> — это личка, а не публичный пост: другая
             # сессия физически не видит чужой message_id. Живость самого
@@ -7704,9 +7723,22 @@ async def watch_sweep() -> None:
         d["items"] = [x for x in d["items"] if x["id"] != wid]
         deaths.append((cur, st, reason))
         changed = True
+    ledger = d.setdefault("dead", {})
+    for k, ts in list(ledger.items()):
+        if now - float(ts or 0) > WATCH_DEAD_TTL:
+            ledger.pop(k, None)
+            changed = True
+    to_notify = []
+    for cur, st, reason in deaths:
+        key = _watch_key(cur)
+        if key in ledger:
+            continue          # already reported — restart must not repeat it
+        ledger[key] = now
+        to_notify.append((cur, st, reason))
+        changed = True
     if changed:
         save_watch(d, force=bool(deaths))
-    for cur, st, reason in deaths:
+    for cur, st, reason in to_notify:
         await _watch_notify_dead(cur, st, reason)
     for cur in pings:
         await _watch_notify_alive(cur)
