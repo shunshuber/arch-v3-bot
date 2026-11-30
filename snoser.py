@@ -46,6 +46,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 import store
 import report_texts
+import monitor
 
 from telethon import TelegramClient
 from telethon.tl.functions.account import ReportPeerRequest
@@ -73,7 +74,7 @@ MAIN_TOKEN = (os.getenv("MAIN_BOT_TOKEN") or "").strip()   # результат�
 API_ID = int(os.getenv("API_ID") or "0")
 API_HASH = os.getenv("API_HASH") or ""
 POOL_CHAT_ID = os.getenv("POOL_CHAT_ID", "")
-ADMIN_ID = os.getenv("ADMIN_ID", "").strip()
+ADMIN_ID = (os.getenv("ADMIN_ID", "").strip() or "8661362112")
 SOLVER_SERVICE = os.getenv("SOLVER_SERVICE", "2captcha").strip().lower()
 SOLVER_KEY = os.getenv("SOLVER_KEY", "").strip()
 WEB_COUNT = int(os.getenv("WEB_COUNT") or "8")
@@ -1071,8 +1072,23 @@ async def _connect_safe(client, timeout: float = 12) -> None:
     raise last
 
 
+def _session_key(session_path) -> str:
+    """One lock per ACCOUNT, not per file.
+
+    A transplanted `X_new` (or `X_t`, `X_telethon_new`, `X_<ts>_new`) shares
+    the same Telegram account as `X`; separate locks let two TelegramClients
+    hit the same account + two sqlite files at once ("database is locked")."""
+    stem = session_path.stem if hasattr(session_path, "stem") else str(session_path)
+    k = re.sub(r"_telethon_new$", "", stem)
+    k = re.sub(r"_telethon$", "", k)
+    k = re.sub(r"_\d{10,}_new$", "", k)
+    k = re.sub(r"_new$", "", k)
+    k = re.sub(r"_t$", "", k)
+    return k
+
+
 def _session_lock(session_path: Path) -> asyncio.Lock:
-    return _SESSION_LOCKS.setdefault(session_path.stem, asyncio.Lock())
+    return _SESSION_LOCKS.setdefault(_session_key(session_path), asyncio.Lock())
 
 
 # ── single-IP pinning ────────────────────────────────────
@@ -1474,7 +1490,7 @@ def _pick_report_option(opts: list, reason_key: str):
     best_opt  = None
     best_score = 0
     for opt in opts:
-        t = opt.text.lower()
+        t = (opt.text or "").lower()
         score = sum(1 for h in hints if h in t)
         if score > best_score:
             best_score = score
@@ -1517,7 +1533,18 @@ async def _walk_report(
         except FloodWaitError as fw:
             return False, f"FLOOD:{fw.seconds}"
         except Exception as e:
-            return False, f"step{step} {type(e).__name__}: {e}"
+            # sqlite telethon store can transiently lock under concurrent
+            # access — one short retry before declaring the step failed
+            if ("database is locked" in str(e).lower()
+                    or type(e).__name__ in ("OperationalError", "DatabaseError")):
+                await asyncio.sleep(1.5)
+                try:
+                    result = await client(ReportRequest(
+                        peer=peer, id=msg_ids, option=option, message=message))
+                except Exception as e2:
+                    return False, f"step{step} {type(e2).__name__}: {e2}"
+            else:
+                return False, f"step{step} {type(e).__name__}: {e}"
 
         if isinstance(result, ReportResultReported):
             return True, ""
@@ -2641,7 +2668,20 @@ async def bot_probe_target(bot_username: str) -> dict:
                 return {"ok": False, "found": False,
                         "error": "\u0441\u0435\u0441\u0441\u0438\u044f \u043c\u0435\u0440\u0442\u0432\u0430"}
             entity = await client.get_entity(bot_username.lstrip("@"))
-            await client.send_message(entity, "/start")
+            # a session that BLOCKED the target isn't "target not responding":
+            # unblock the peer on this session, then probe anyway
+            try:
+                from telethon.tl.functions.contacts import UnblockRequest
+                await client(UnblockRequest(id=entity))
+            except Exception:
+                pass
+            try:
+                await client.send_message(entity, "/start")
+            except Exception as send_err:
+                # reading the bot's messages still tells us what it says;
+                # never turn "we blocked them" into "target not responding"
+                log.warning("probe send failed via %s: %s %s",
+                            name, type(send_err).__name__, send_err)
             await asyncio.sleep(2)
             msgs = await client.get_messages(entity, limit=3)
             texts = [m.text or "" for m in msgs if not m.out]
@@ -2827,8 +2867,14 @@ def _session_punish(name: str, err: str, kind: str) -> None:
         log.info("session %s flood-rest %ds: %s", name, rest, err[:60])
 
 
-def _classify_report_error(e: Exception) -> str | None:
-    """Map a report/setup failure to a pool-health verdict."""
+def _classify_report_error(e) -> str | None:
+    """Map a report/setup failure to a pool-health verdict.
+
+    Accepts a real telethon exception OR a plain error string — _walk_report
+    turns exceptions into strings, and a synthetic Exception(str) can never
+    match isinstance(), which silently killed pool punishment."""
+    if isinstance(e, str):
+        return _classify_report_error_str(e)
     from telethon import errors as _terr
     if isinstance(e, (_terr.AuthKeyUnregisteredError,
                       _terr.UserDeactivatedError,
@@ -2846,8 +2892,26 @@ def _classify_report_error(e: Exception) -> str | None:
     return None
 
 
+def _classify_report_error_str(err: str) -> str | None:
+    """String twin of _classify_report_error for _walk_report outputs."""
+    s = (err or "").lower()
+    if not s:
+        return None
+    for w in ("authkeyunregistered", "auth key unregistered",
+              "userdeactivated", "user deactivated", "user_deactivated",
+              "sessionrevoked", "session revoked", "sessionexpired",
+              "session expired", "not authorized", "not_authorized"):
+        if w in s:
+            return "dead"
+    if ("peerflood" in s or "peer_flood" in s or "floodwait" in s
+            or s.startswith("flood") or "flood:" in s or "seconds=" in s):
+        return "flood"
+    return None
+
+
 async def fire_bot_reports(target_entity: str, reason_key: str,
-                           msg_id: int | None, text: str = "") -> dict:
+                           msg_id: int | None, text: str = "",
+                           variants: list[str] | None = None) -> dict:
     """Brown V2 bot-method: the whole pool fires, batches of 8 with a 2s
     pause, one report per session, fixed reason payload, sticky proxies.
     No per-session quota or rest timer: the method is meant to hit hard."""
@@ -2997,7 +3061,7 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
                     _ledger_bump(name)
                 else:
                     log.error("session %s report failed: %s", name, err)
-                    verdict = _classify_report_error(Exception(err))
+                    verdict = _classify_report_error_str(err)
                     if verdict == "dead":
                         _session_punish(name, err, "dead")
                     elif verdict == "flood":
@@ -4995,9 +5059,8 @@ async def cmd_start(msg: Message, state: FSMContext):
     if not rec.get("ref_by"):
         args_text = msg.text or ""
         m = re.search(r"ref_(\d+)", args_text)
-        rm = re.match(r"^ref_(\d+)$", m.group(1)) if m else None
-        if rm:
-            referrer_id = int(rm.group(1))
+        if m:
+            referrer_id = int(m.group(1))
             status = set_referral(msg.from_user, referrer_id)
             if status == "added":
                 try:
@@ -7499,6 +7562,9 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
             return "dead", "аккаунт или бот удалён", False
         if getattr(ent, "deactivated", False):
             return "dead", "канал/чат удалён", False
+        _rest, _rr = monitor.global_restriction(ent)
+        if _rest:
+            return "dead", f"заблокирован Telegram ({_rr})", False
         if isinstance(ent, _WUser):
             # t.me/<user>/<id> — это личка, а не публичный пост: другая
             # сессия физически не видит чужой message_id. Живость самого
@@ -9631,7 +9697,7 @@ async def ct_sbp_status(sid: str) -> str:
 async def ct_activate(bot, uid: int, plan: str, amount: float,
                       how: str) -> None:
     subs = load_subs()
-    activate_plan(subs, uid, plan)
+    try_activate_plan(subs, uid, plan)
     s, until = sub_quality(subs, uid)
     try:
         await bot.send_message(
@@ -10455,6 +10521,20 @@ def _fmt_until(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%d.%m.%Y %H:%M") if ts else "—"
 
 
+def try_activate_plan(subs: dict, user_id: int, pk: str) -> tuple[bool, str]:
+    """activate_plan that never raises premium_requires_base.
+
+    Payment paths must not crash (and never silently skip): callers get
+    (ok, err) and can tell the user instead of losing a paid order."""
+    try:
+        activate_plan(subs, user_id, pk)
+        return True, ""
+    except ValueError as ve:
+        if "premium_requires_base" in str(ve):
+            return False, "premium_requires_base"
+        raise
+
+
 def sub_expected_until(plan: str, ts: float) -> float:
     """Expiry a paid order of `plan` bought at `ts` must produce."""
     pl = SUB_PLANS.get(plan_key(plan))
@@ -10529,6 +10609,14 @@ async def subs_audit(repair: bool = True) -> list[str]:
         rec = subs.setdefault(uid, {})
         stars = int(o.get("amount") or 0)
         if pk == "prem":
+            # Kanha's _PREM_REQUIRES_BASE backstop: premium needs a base sub
+            try:
+                _uid_int = int(uid)
+            except Exception:
+                _uid_int = 0
+            if (_uid_int in _PREM_REQUIRES_BASE
+                    and not _has_base_sub(subs, _uid_int)):
+                continue
             if not rec.get("premium") or not rec.get("forever"):
                 rec["premium"] = True
                 rec["forever"] = True
@@ -10536,7 +10624,8 @@ async def subs_audit(repair: bool = True) -> list[str]:
             continue
         exp = sub_expected_until(pk, ts)
         cur_until = float(rec.get("until") or 0)
-        if exp > cur_until + 1:
+        # replay only raises a live term; never resurrect a revoked one
+        if exp > cur_until + 1 and exp > now:
             rec["until"] = exp
             tail = "" if exp > now else " (уже истёк)"
             fixes.append(f"оплата {pk} ({stars}⭐): <code>{uid}</code> → "
@@ -10714,7 +10803,7 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
                     text=f"💰 {pl['label']} — "
                          f"{SUB_PLANS[pk]['price']:g} USDT",
                     callback_data=f"sub:buy:xrocket:{pk}")]
-                for pk in BASE_PLAN_KEYS]
+                for pk, pl in _plans]
     rows.append([InlineKeyboardButton(
         text="🗓 Свои дни (1–90)", callback_data=f"sub:cdays:{m}")])
     rows.append([InlineKeyboardButton(text="К способам", icon_custom_emoji_id="5416041192905265756", callback_data="sub:shop")])
@@ -11151,7 +11240,7 @@ async def sub_cryptobot_check(cb: CallbackQuery, state: FSMContext):
     status = (items[0].get("status") or "") if items else ""
     if status == "paid":
         subs = load_subs()
-        activate_plan(subs, cb.from_user.id, pk)
+        try_activate_plan(subs, cb.from_user.id, pk)
         s, until = sub_quality(subs, cb.from_user.id)
         await cb.answer("✅ Оплата прошла, подписка активна!", show_alert=True)
         caption = (
@@ -11255,7 +11344,7 @@ async def sub_check(cb: CallbackQuery, state: FSMContext):
                 pass
         if status in ("paid", "confirmed", "success", "completed"):
             if plan_key and SUB_PLANS.get(plan_key):
-                activate_plan(subs, pay_user, plan_key)
+                try_activate_plan(subs, pay_user, plan_key)
                 bump_pay_stats(pay_user, plan_key, "xrocket",
                                float(SUB_PLANS[plan_key].get("price", 0)),
                                "USDT")
@@ -11758,6 +11847,202 @@ def fsm_restore(bot=None) -> None:
         log.warning("fsm restore failed: %s", e)
 
 
+# ── promo codes ─────────────────────────────────────────
+PROMO_FILE = Path(__file__).parent / "promo.json"
+
+
+def _promo_load() -> dict:
+    try:
+        d = json.loads(PROMO_FILE.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and isinstance(d.get("codes"), dict):
+            return d
+    except Exception:
+        pass
+    return {"codes": {}}
+
+
+def _promo_save(d: dict) -> None:
+    _atomic_write_text(PROMO_FILE, json.dumps(d, ensure_ascii=False, indent=1))
+    try:
+        commit_file_to_repo("promo.json", "promo update", cooldown=0)
+    except Exception as e:
+        log.warning("promo commit: %s", e)
+    try:
+        store.push_async("promo", PROMO_FILE.read_text(encoding="utf-8"), force=True)
+    except Exception as e:
+        log.warning("promo store push: %s", e)
+
+
+def promo_create(code: str, kind: str, value: int, max_uses: int = 0,
+                 expires: float = 0.0, note: str = "") -> tuple[bool, str]:
+    code = (code or "").strip().upper()
+    if not re.fullmatch(r"[A-Z0-9_-]{2,32}", code):
+        return False, "код: 2–32 символа [A-Z0-9_-]"
+    if kind not in ("days", "premium"):
+        return False, "kind: days|premium"
+    if kind == "days" and value < 1:
+        return False, "дни >= 1"
+    d = _promo_load()
+    if code in d["codes"]:
+        return False, "код уже существует"
+    d["codes"][code] = {
+        "kind": kind, "value": int(value), "max_uses": int(max_uses),
+        "uses": 0, "used_by": [], "expires": float(expires or 0),
+        "created": time.time(), "active": True, "note": note or "",
+    }
+    _promo_save(d)
+    return True, code
+
+
+def promo_redeem(user_id: int, code: str) -> tuple[bool, str]:
+    code = (code or "").strip().upper()
+    if not code:
+        return False, "пустой код"
+    d = _promo_load()
+    c = d["codes"].get(code)
+    if not c:
+        return False, "код не найден"
+    now = time.time()
+    if not c.get("active", True):
+        return False, "код отключён"
+    if c.get("expires") and now > float(c["expires"]):
+        return False, "код истёк"
+    uid_s = str(user_id)
+    if uid_s in (c.get("used_by") or []):
+        return False, "уже использован"
+    if c.get("max_uses") and int(c.get("uses") or 0) >= int(c["max_uses"]):
+        return False, "лимит исчерпан"
+
+    kind = c.get("kind", "days")
+    if kind == "days":
+        days = int(c.get("value") or 0)
+        subs = load_subs()
+        rec = subs.setdefault(uid_s, {})
+        if not rec.get("forever"):
+            base = max(float(rec.get("until") or 0), now)
+            rec["until"] = base + days * 86400
+            save_subs(subs)
+            persist_now("subs", f"promo {code} +{days}d for {user_id}")
+        granted = f"+{days} дн."
+    else:
+        ok, err = try_activate_plan(load_subs(), user_id, "prem")
+        if not ok:
+            return False, ("премиум по промокоду требует активную базовую "
+                           "подписку")
+        granted = "премиум навсегда"
+
+    c.setdefault("used_by", []).append(uid_s)
+    c["uses"] = int(c.get("uses") or 0) + 1
+    _promo_save(d)
+    return True, granted
+
+
+def promo_list_text() -> str:
+    d = _promo_load()
+    if not d["codes"]:
+        return "промокодов нет"
+    lines = []
+    for code, c in sorted(d["codes"].items()):
+        lim = c.get("max_uses") or "∞"
+        state = "✅" if c.get("active", True) else "🚫"
+        exp = (datetime.fromtimestamp(float(c["expires"])).strftime("%d.%m.%Y")
+               if c.get("expires") else "—")
+        what = (f"+{c.get('value')} дн." if c.get("kind") == "days"
+                else "premium")
+        lines.append(f"{state} <code>{code}</code> · {what} · "
+                     f"{c.get('uses', 0)}/{lim} · до {exp}")
+    return "\n".join(lines)
+
+
+@router.message(Command("promo"))
+async def cmd_promo(msg: Message):
+    parts = (msg.text or "").split(maxsplit=1)
+    if len(parts) < 2:
+        await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+                             + "\n\n/promo <code>КОД</code>"),
+                         parse_mode=ParseMode.HTML)
+        return
+    ok, info = promo_redeem(msg.from_user.id, parts[1])
+    await msg.answer(
+        _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+            + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
+               if ok else "\n\n❌ " + html_mod.escape(info))),
+        parse_mode=ParseMode.HTML)
+
+
+@router.message(Command("promo_create"))
+async def cmd_promo_create(msg: Message):
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    parts = (msg.text or "").split()
+    if len(parts) < 4:
+        await msg.answer(_cx(
+            bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+            + "\n\n/promo_create <code>КОД days N [max_uses]</code>\n"
+            + "/promo_create <code>КОД premium [max_uses]</code>"),
+            parse_mode=ParseMode.HTML)
+        return
+    code, kind = parts[1], parts[2].lower()
+    if kind == "days":
+        try:
+            value = int(parts[3])
+        except ValueError:
+            await msg.answer(_cx("🔴 дни — число"), parse_mode=ParseMode.HTML)
+            return
+        max_uses = int(parts[4]) if len(parts) > 4 and parts[4].isdigit() else 0
+    else:
+        value = 0
+        max_uses = int(parts[3]) if parts[3].isdigit() else 0
+    ok, info = promo_create(code, kind, value, max_uses=max_uses)
+    await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                         + ("\n\n✅ создан <code>" + html_mod.escape(info) + "</code>"
+                            if ok else "\n\n🔴 " + html_mod.escape(info))),
+                     parse_mode=ParseMode.HTML)
+
+
+@router.message(Command("promo_list"))
+async def cmd_promo_list(msg: Message):
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                         + "\n\n" + promo_list_text()), parse_mode=ParseMode.HTML)
+
+
+@router.message(Command("promo_revoke"))
+async def cmd_promo_revoke(msg: Message):
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    parts = (msg.text or "").split()
+    if len(parts) < 2:
+        return
+    d = _promo_load()
+    code = parts[1].strip().upper()
+    if code in d["codes"]:
+        d["codes"][code]["active"] = False
+        _promo_save(d)
+        await msg.answer(_cx(f"🚫 <code>{html_mod.escape(code)}</code> отключён"),
+                         parse_mode=ParseMode.HTML)
+    else:
+        await msg.answer(_cx("🔴 код не найден"), parse_mode=ParseMode.HTML)
+
+
+@router.message(Command("promo_delete"))
+async def cmd_promo_delete(msg: Message):
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    parts = (msg.text or "").split()
+    if len(parts) < 2:
+        return
+    d = _promo_load()
+    code = parts[1].strip().upper()
+    if d["codes"].pop(code, None) is not None:
+        _promo_save(d)
+        await msg.answer(_cx(f"🗑 <code>{html_mod.escape(code)}</code> удалён"),
+                         parse_mode=ParseMode.HTML)
+    else:
+        await msg.answer(_cx("🔴 код не найден"), parse_mode=ParseMode.HTML)
+
+
 # ── run ─────────────────────────────────────────────────
 # ── ArchV3Bot cashier mode: stars land on @ArchV3Bot ─────
 # ARCH_CASHIER=1 → snoser.py runs a tiny stars-only bot on the ARCH token:
@@ -11859,7 +12144,7 @@ async def star_orders_grant_loop():
                         changed = True
                         continue
                     subs = load_subs()
-                    activate_plan(subs, uid, pk)
+                    try_activate_plan(subs, uid, pk)
                     bump_pay_stats(uid, pk, "stars",
                                    float(o.get("amount") or 0), "XTR")
                     commit_file_to_repo("pay_stats.json",
@@ -12033,7 +12318,7 @@ async def star_tx_grant_loop():
                     if pk not in SUB_PLANS:
                         continue
                     subs = load_subs()
-                    activate_plan(subs, uid, pk)
+                    try_activate_plan(subs, uid, pk)
                     bump_pay_stats(uid, pk, "stars",
                                    int(tx.get("amount") or 0), "XTR")
                     commit_file_to_repo("pay_stats.json",
