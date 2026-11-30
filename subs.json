@@ -15,6 +15,10 @@
   "until": 1796074779.1290004,
   "free_reports": 1
  },
+ "8325273558": {
+  "until": 2658490539.1779356,
+  "free_reports": 1
+ },
  "8885570193": {
   "until": 1796418061.573808,
   "free_reports": 1
@@ -39,6 +43,12 @@
  "7388684990": {
   "until": 1795084853.2723446,
   "free_reports": 1
+ },
+ "8905108383": {
+  "until": 1795389230.117498,
+  "free_reports": 1,
+  "forever": true,
+  "premium": true
  },
  "8633643558": {
   "until": 1889814189.5768094,
@@ -119,12 +129,6 @@
  "8709208282": {
   "free_reports": 1,
   "until": 0.0
- },
- "6783917438": {
-  "free_reports": 1,
-  "until": 1795946868.0404541,
-  "premium": true,
-  "forever": true
  },
  "8896785169": {
   "free_reports": 1,
@@ -352,7 +356,7 @@
  },
  "5306222101": {
   "free_reports": 1,
-  "until": 1795833317.630462
+  "until": 1796103047.754821
  },
  "996450869": {
   "free_reports": 1,
@@ -362,22 +366,30 @@
   "free_reports": 1,
   "until": 0.0
  },
- "8858928318": {
-  "premium": true,
+ "None": {
   "forever": true,
-  "until": 0.0
+  "until": 0.0,
+  "free_reports": 0
  },
- "8325273558": {
-  "until": 2658490539.1779356,
-  "free_reports": 1
- },
- "911641189": {
-  "until": 1795684681.3218856
- },
- "8905108383": {
-  "until": 1795389230.117498,
+ "6783917438": {
+  "until": 1796091182.5556853,
   "free_reports": 1,
   "forever": true,
   "premium": true
- }
+ },
+ "8858928318": {
+  "premium": true,
+  "forever": true,
+  "until": 0.0,
+  "free_reports": 0
+ },
+ "911641189": {
+  "until": 1795684681.3218856,
+  "free_reports": 0
+ },
+ "8394631079": {
+  "until": 1796090562.808594,
+  "free_reports": 0
+ },
+ "__channel_id": -1004458766049
 }
