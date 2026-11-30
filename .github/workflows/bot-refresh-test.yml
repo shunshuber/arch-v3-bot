@@ -1,0 +1,43 @@
+name: bot-refresh-test
+
+# SAFE test launch on a separate bot token. No writes:
+# contents: read (no push), store disabled (no LOGS_CHAT_ID), empty
+# GITHUB_TOKEN, own concurrency group, short timeout. Production arch-v3
+# concurrency is untouched.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: arch-v3-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN_TEST }}
+      MAIN_BOT_TOKEN: ${{ secrets.BOT_TOKEN_TEST }}
+      ARCH_BOT_TOKEN: ""
+      ADMIN_ID: ${{ secrets.ADMIN_ID || '8661362112' }}
+      API_ID: ${{ secrets.API_ID }}
+      API_HASH: ${{ secrets.API_HASH }}
+      MAINTENANCE: "0"
+      LOGS_CHAT_ID: ""
+      GITHUB_TOKEN: ""
+      WEB_COUNT: "8"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run test bot
+        run: |
+          python snoser.py
