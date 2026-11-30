@@ -17,7 +17,6 @@ import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
-import random
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -74,7 +73,7 @@ MAIN_TOKEN = (os.getenv("MAIN_BOT_TOKEN") or "").strip()   # результат�
 API_ID = int(os.getenv("API_ID") or "0")
 API_HASH = os.getenv("API_HASH") or ""
 POOL_CHAT_ID = os.getenv("POOL_CHAT_ID", "")
-ADMIN_ID = (os.getenv("ADMIN_ID", "").strip() or "8661362112")
+ADMIN_ID = os.getenv("ADMIN_ID", "").strip()
 SOLVER_SERVICE = os.getenv("SOLVER_SERVICE", "2captcha").strip().lower()
 SOLVER_KEY = os.getenv("SOLVER_KEY", "").strip()
 WEB_COUNT = int(os.getenv("WEB_COUNT") or "8")
@@ -940,6 +939,31 @@ METHODS = {
 
 PREMIUM_METHODS = {"web", "mail", "bank", "telegraph", "dsa"}
 
+# юзеры для которых premium — дополнение к базовой, а не замена
+_PREM_REQUIRES_BASE: set[int] = {8905108383}
+
+_ACCT_REASON_MAP: dict[str, type] = {
+    "spam":     InputReportReasonSpam,
+    "fake":     InputReportReasonFake,
+    "violence": InputReportReasonViolence,
+    "fraud":    InputReportReasonFake,
+    "other":    InputReportReasonSpam,
+}
+
+
+def _has_base_sub(subs: dict, user_id: int) -> bool:
+    """Активная базовая подписка (until > now или forever), без учёта premium."""
+    rec = subs.get(str(user_id), {})
+    return bool(rec.get("forever") or float(rec.get("until") or 0) > time.time())
+
+
+def _visible_plans(user_id: int, subs: dict) -> list[tuple[str, dict]]:
+    """SUB_PLANS.items() с фильтром prem для _PREM_REQUIRES_BASE без базовой."""
+    plans = list(SUB_PLANS.items())
+    if user_id in _PREM_REQUIRES_BASE and not _has_base_sub(subs, user_id):
+        plans = [(k, v) for k, v in plans if k != "prem"]
+    return plans
+
 
 def has_premium(subs: dict, user_id: int) -> bool:
     if user_is_admin(user_id):
@@ -1402,9 +1426,115 @@ BANK_COMPLAINT = (
 )
 
 
+_REASON_HINTS: dict[str, list[str]] = {
+    # EN + RU — server returns either depending on session lang_code
+    "spam":      ["spam", "scam", "phish", "unsolicited",
+                  "спам", "мошен", "нежелательн", "рассылк"],
+    "fraud":     ["fraud", "scam", "fake sale", "decepti",
+                  "мошен", "обман", "фейковая продаж", "фейк продаж"],
+    "violence":  ["violen", "terror", "extremi", "harm",
+                  "насили", "угроз", "террор", "экстрем", "вред"],
+    "porn":      ["adult", "porn", "sexual", "explicit", "18+",
+                  "порно", "сексуальн", "для взрослых", "непристойн", "контент 18"],
+    "child":     ["child", "minor", "abuse", "csam", "underage",
+                  "дет", "несовершеннолет", "детская порно", "ребён", "ребенок"],
+    "copyright": ["copyright", "dmca", "pirac", "intellectual",
+                  "авторск", "пиратств", "интеллектуальн", "нарушение прав"],
+    "drugs":     ["drug", "narcot", "illegal good", "substance",
+                  "наркот", "незаконн товар", "вещество", "запрещённ"],
+    "personal":  ["personal data", "privac", "doxx", "identity",
+                  "личные данные", "персональн", "конфиденц", "деанон"],
+    "fake":      ["impersonat", "fake account", "impost",
+                  "выдаёт себя", "выдает себя", "самозванец", "поддельный аккаунт"],
+    "sexwork":   ["prostitut", "escort", "sex work", "adult service",
+                  "проститу", "эскорт", "интим услуг", "секс услуг"],
+    "other":     ["other", "violation", "terms",
+                  "другое", "иное", "нарушение правил"],
+}
+
+_REASON_FALLBACK_BYTES: dict[str, bytes] = {
+    "spam": b"9", "fraud": b"a", "violence": b"3", "porn": b"5",
+    "child": b"2", "copyright": b"7", "drugs": b"4",
+    "personal": b"6", "fake": b"8", "sexwork": b"5", "other": b"a",
+}
+
+
+def _pick_report_option(opts: list, reason_key: str):
+    """
+    Match server menu option by text — scoring approach.
+    Counts how many hints match the option text; highest score wins.
+    Falls back to random if nothing matches.
+    Works for both EN and RU server responses.
+    """
+    hints = _REASON_HINTS.get(reason_key, ["другое", "other"])
+    best_opt  = None
+    best_score = 0
+    for opt in opts:
+        t = opt.text.lower()
+        score = sum(1 for h in hints if h in t)
+        if score > best_score:
+            best_score = score
+            best_opt = opt
+    return best_opt if best_opt else random.choice(opts)
+
+
+async def _walk_report(
+    client,
+    peer,
+    msg_ids: list[int],
+    reason_key: str,
+    body: str,
+    max_steps: int = 6,
+) -> tuple[bool, str]:
+    """
+    Correct messages.report state machine — layer 189+ (current layer 225).
+
+    Three constructors the server can return:
+      ReportResultChooseOption  — pick from .options[], loop
+      ReportResultAddComment    — pass .option token + body, loop
+      ReportResultReported      — done ✓
+
+    Old code used getattr(r, "options") / getattr(r, "option") which
+    silently mismapped AddComment and caused OPTION_INVALID on many targets.
+    """
+    from telethon.tl.functions.messages import ReportRequest
+    from telethon.tl.types import (
+        ReportResultChooseOption,
+        ReportResultAddComment,
+        ReportResultReported,
+    )
+    from telethon.errors import FloodWaitError
+    option  = b""
+    message = ""
+    for step in range(max_steps):
+        try:
+            result = await client(ReportRequest(
+                peer=peer, id=msg_ids, option=option, message=message))
+        except FloodWaitError as fw:
+            return False, f"FLOOD:{fw.seconds}"
+        except Exception as e:
+            return False, f"step{step} {type(e).__name__}: {e}"
+
+        if isinstance(result, ReportResultReported):
+            return True, ""
+        elif isinstance(result, ReportResultChooseOption):
+            option  = _pick_report_option(result.options, reason_key).option
+            message = ""
+        elif isinstance(result, ReportResultAddComment):
+            option  = result.option
+            message = body
+        else:
+            return False, f"step{step} {type(result).__name__}"
+    return False, f"max_steps={max_steps}"
+
+
+# backward-compat alias used by callers that haven't been updated yet
+async def _report_three_step(client, entity, reason_key: str, text: str) -> tuple[bool, str]:
+    return await _walk_report(client, entity, [], reason_key, text)
+
+
 def _first_report_option(reply) -> bytes | None:
-    """Telegram returns ONE token in `.option`, not a list in `.options`.
-    Accept both shapes for older clients, but never pick at random."""
+    """Legacy helper kept for any remaining callers."""
     one = getattr(reply, "option", None)
     if one:
         return one if isinstance(one, bytes) else str(one).encode()
@@ -1414,25 +1544,6 @@ def _first_report_option(reply) -> bytes | None:
         val = getattr(first, "option", first)
         return val if isinstance(val, bytes) else str(val).encode()
     return None
-
-
-async def _report_three_step(client, entity, reason_key: str, text: str) -> tuple[bool, str]:
-    """BR 3-step flow: let the server hand us the category tree
-    (category -> subcategory -> text), with a bytes-reason fallback."""
-    from telethon.tl.functions.messages import ReportRequest
-    fallback = REASON_BYTES
-    try:
-        r1 = await client(ReportRequest(peer=entity, id=[], option=b"",
-                                        message=""))
-        cat = _first_report_option(r1) or fallback.get(reason_key, b"a")
-        r2 = await client(ReportRequest(peer=entity, id=[], option=cat,
-                                        message=""))
-        sub = _first_report_option(r2) or cat
-        await client(ReportRequest(peer=entity, id=[], option=sub,
-                                   message=text))
-        return True, ""
-    except Exception as e:
-        return False, f"{type(e).__name__}: {e}"
 
 
 async def code_flood(phone: str, count: int = 25) -> dict:
@@ -2630,10 +2741,66 @@ def _ledger_bump(name: str) -> int:
     return e["day_count"]
 
 
+# ── report dedup cache ───────────────────────────────────────────────────────
+# Telegram игнорирует повторную жалобу от той же сессии на ту же цель ~24ч.
+# Кэш в памяти: {session_stem: {target_key: timestamp}}
+_report_dedup: dict[str, dict[str, float]] = {}
+_DEDUP_TTL = 86_400  # 24h
+
+
+def _dedup_check(name: str, target_key: str) -> bool:
+    """True — эта сессия уже репортила этот target в течение TTL."""
+    ts = _report_dedup.get(name, {}).get(target_key, 0.0)
+    return time.time() - ts < _DEDUP_TTL
+
+
+def _dedup_mark(name: str, target_key: str) -> None:
+    """Зафиксировать успешный репорт. Попутно чистим старые записи."""
+    now = time.time()
+    bucket = _report_dedup.setdefault(name, {})
+    _report_dedup[name] = {k: v for k, v in bucket.items()
+                           if now - v < _DEDUP_TTL}
+    _report_dedup[name][target_key] = now
+
+
+def _dedup_key(target_entity: str, msg_id: int | None = None) -> str:
+    return f"{target_entity}:{msg_id or ''}"
+
+
+def _flood_rest_secs(err: str) -> int:
+    """
+    Scale flood rest time by severity extracted from error string.
+    'FLOOD:30' or 'FLOOD 30s' or 'seconds=30' all parse to 30s.
+
+    Tiers:
+      PeerFlood          → 24h (global spam flag on session)
+      FloodWait > 300s   → 12h
+      FloodWait 60-300s  → 2h
+      FloodWait < 60s    → 30min
+      unknown flood      → 1h
+    """
+    err_l = err.lower()
+    if "peerflood" in err_l or "peer_flood" in err_l:
+        return 86400  # 24h
+    # parse seconds from common formats: "FLOOD 123s", "FLOOD:123", "seconds=123"
+    import re as _re
+    m = _re.search(r"(?:flood[: ]|seconds=)(\d+)", err_l)
+    if m:
+        s = int(m.group(1))
+        if s > 300:
+            return 43200   # 12h
+        if s >= 60:
+            return 7200    # 2h
+        return 1800        # 30min
+    return 3600            # 1h default
+
+
 def _session_punish(name: str, err: str, kind: str) -> None:
-    """Dead -> session_status.json; flooded -> rest timer in the ledger.
-    NO_SESSION_KICK=1 (default) — dead verdicts are log-only, the session
-    stays in the pool and is retried on the next run."""
+    """
+    Dead → session_status.json (permanent until revive).
+    Flood → scaled rest_until in report_ledger.json (temporary).
+    NO_SESSION_KICK=1 (default) — dead verdicts log-only, session stays in pool.
+    """
     if kind == "dead" and os.getenv("NO_SESSION_KICK", "1") != "0":
         log.warning("kick suppressed (NO_SESSION_KICK): %s | %s", name, err)
         return
@@ -2644,12 +2811,16 @@ def _session_punish(name: str, err: str, kind: str) -> None:
             st["suspect"] = [s for s in (st.get("suspect") or []) if s != name]
             _status_save(st)
     elif kind == "flood":
+        rest = _flood_rest_secs(err)
         led = _ledger_load()
         e = led.get(name) or {}
-        e["rest_until"] = int(time.time()) + 12 * 3600
+        prev = e.get("rest_until") or 0
+        # never shorten an existing rest
+        e["rest_until"] = max(int(prev), int(time.time()) + rest)
         e["last_rest_reason"] = err[:80]
         led[name] = e
         _ledger_save(led)
+        log.info("session %s flood-rest %ds: %s", name, rest, err[:60])
 
 
 def _classify_report_error(e: Exception) -> str | None:
@@ -2815,31 +2986,18 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
                     _session_punish(name, "not authorized", "dead")
                     return name, px_name, False, "not authorized"
                 entity = await client.get_entity(target_entity)
-                try:
-                    await client(ReportPeerRequest(
-                        peer=entity,
-                        reason=reason_cls(),
-                        message=text,
-                    ))
+                ok, err = await _walk_report(
+                    client, entity, [], reason_key, text)
+                if ok:
                     log.info("reported via %s (proxy: %s)", name, px_name)
-                    ok, err = True, ""
                     _ledger_bump(name)
-                except Exception as e:
-                    log.error("session %s report failed: %s", name, e)
-                    # BR 3-step flow: let the server hand us the category
-                    # tree before giving up on this session
-                    ok3, err3 = await _report_three_step(
-                        client, entity, reason_key, text)
-                    if ok3:
-                        ok, err = True, ""
-                        _ledger_bump(name)
-                    else:
-                        ok, err = False, f"{type(e).__name__}: {e}"
-                        verdict = _classify_report_error(e)
+                else:
+                    log.error("session %s report failed: %s", name, err)
+                    verdict = _classify_report_error(Exception(err))
                     if verdict == "dead":
-                        _session_punish(name, str(e), "dead")
+                        _session_punish(name, err, "dead")
                     elif verdict == "flood":
-                        _session_punish(name, str(e), "flood")
+                        _session_punish(name, err, "flood")
                 await client.disconnect()
                 return name, px_name, ok, err
             except Exception as e:
@@ -2903,6 +3061,28 @@ CHANNEL_BATCH_SIZE = 16
 CHANNEL_ATTEMPTS = 2
 
 
+async def _batch_sleep(outs: list, batch_len: int,
+                       base_lo: float = 0.6, base_hi: float = 1.5) -> None:
+    """
+    Flood-aware пауза между батчами.
+    Считаем долю FLOOD в последнем батче:
+      > 50% → base + 20s extra
+      > 30% → base + 10s extra
+      ≤ 30% → только base
+    """
+    if not outs or batch_len == 0:
+        await asyncio.sleep(random.uniform(base_lo, base_hi))
+        return
+    last = outs[-batch_len:]
+    flood_n = sum(
+        1 for r in last
+        if not isinstance(r, Exception) and "FLOOD" in (r[3] if len(r) > 3 else "")
+    )
+    rate = flood_n / batch_len
+    extra = 20.0 if rate > 0.5 else (10.0 if rate > 0.3 else 0.0)
+    await asyncio.sleep(random.uniform(base_lo, base_hi) + extra)
+
+
 async def fire_channel_reports(target_entity: str, reason_key: str, comment: str,
                                msg_id: int | None,
                                variants: list[str] | None = None) -> dict:
@@ -2928,17 +3108,18 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
 
     pool = list(CHANNEL_TEXTS.get(rk) or []) + list(report_texts.GENERAL_TEXTS)
     msg_ids = [msg_id] if msg_id else []
+    tgt_key = _dedup_key(target_entity, msg_id)
 
     async def worker(sess: Path, idx: int) -> tuple[str, str, int, str]:
         name = sess.stem
+        # dedup: skip if already reported this target within 24h
+        if _dedup_check(name, tgt_key):
+            return name, "—", 0, "dedup"
         proxy = pin_for_session(name, proxies)
         px_name = proxy[1] if proxy else "direct"
-        if variants:
-            body = variants[idx % len(variants)]
-        elif comment:
-            body = comment
-        else:
-            body = random.choice(pool) if pool else ""
+        body = (variants[idx % len(variants)] if variants
+                else comment if comment
+                else random.choice(pool) if pool else "")
         body = body[:200]
         sent = 0
         last = "ОТКЛОНЕНО"
@@ -2958,56 +3139,32 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
                     return name, px_name, 0, "not authorized"
                 peer = await client.get_entity(target_entity)
                 for _attempt in range(CHANNEL_ATTEMPTS):
-                    try:
-                        try:
-                            r1 = await client(ReportRequest(
-                                peer=peer, id=msg_ids, option=b"", message=""))
-                            cat = _first_report_option(r1) or fallback_reason
-                            r2 = await client(ReportRequest(
-                                peer=peer, id=msg_ids, option=cat,
-                                message=""))
-                            sub = _first_report_option(r2) or cat
-                            await client(ReportRequest(
-                                peer=peer, id=msg_ids, option=sub,
-                                message=body))
-                        except Exception:
-                            if msg_ids:
-                                await client(ReportRequest(
-                                    peer=peer, id=msg_ids,
-                                    reason=reason_main, message=body))
-                            else:
-                                await client(ReportPeerRequest(
-                                    peer=peer, reason=reason_main,
-                                    message=body))
+                    ok, err = await _walk_report(
+                        client, peer, msg_ids, rk, body)
+                    if ok:
                         sent += 1
+                        _dedup_mark(name, tgt_key)
                         await asyncio.sleep(random.uniform(0.1, 0.25))
-                    except FloodWaitError as e:
-                        last = f"FLOOD {e.seconds}s"
-                        break
-                    except Exception as e:
-                        last = f"{type(e).__name__}: {e}"
-                        break
+                    else:
+                        last = err
+                        if "FLOOD" in err:
+                            _session_punish(name, err, "flood")
+                            break
                 await client.disconnect()
                 return name, px_name, sent, ("" if sent else last)
-            except FloodWaitError as e:
-                try:
-                    if client:
-                        await client.disconnect()
-                except Exception:
-                    pass
-                return name, px_name, sent, f"FLOOD {e.seconds}s"
             except Exception as e:
                 try:
                     if client:
                         await client.disconnect()
                 except Exception:
                     pass
+                err_s = f"{type(e).__name__}: {e}"
                 verdict = _classify_report_error(e)
                 if verdict == "dead":
-                    _session_punish(name, str(e), "dead")
+                    _session_punish(name, err_s, "dead")
                 elif verdict == "flood":
-                    _session_punish(name, str(e), "flood")
-                return name, px_name, sent, f"{type(e).__name__}: {e}"
+                    _session_punish(name, err_s, "flood")
+                return name, px_name, sent, err_s
 
     outs: list[tuple[str, str, int, str]] = []
     for i in range(0, len(sessions), CHANNEL_BATCH_SIZE):
@@ -3019,7 +3176,7 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
             outs.append(("?", "-", 0, f"{type(r).__name__}: {r}")
                         if isinstance(r, Exception) else r)
         if i + CHANNEL_BATCH_SIZE < len(sessions):
-            await asyncio.sleep(random.uniform(0.6, 1.2))
+            await _batch_sleep(outs, len(batch))
 
     lines = []
     for name, px_name, sent, err in outs:
@@ -3108,17 +3265,22 @@ async def fire_message_reports(target_entity: str, comment: str,
 
     pool = report_texts.GENERAL_TEXTS or []
 
+    rk       = reason_key if reason_key in _REASON_HINTS else "other"
+    tgt_key  = _dedup_key(target_entity, msg_id)
+    gen_pool = list(report_texts.GENERAL_TEXTS or [""])
+    cat_pool = list(CHANNEL_TEXTS.get(rk) or [])
+    txt_pool = cat_pool + gen_pool or [""]
+
     async def worker(sess: Path, idx: int) -> tuple[str, str, bool, str]:
         name = sess.stem
-        proxy = pin_for_session(name, proxies)
+        if _dedup_check(name, tgt_key):
+            return name, "—", False, "dedup"
+        proxy   = pin_for_session(name, proxies)
         px_name = proxy[1] if proxy else "direct"
-        option = reason_byte
-        if variants:
-            body = variants[idx % len(variants)]
-        elif comment:
-            body = comment
-        else:
-            body = random.choice(pool) if pool else comment
+        body = (variants[idx % len(variants)] if variants
+                else comment if comment
+                else random.choice(txt_pool))
+        body = body[:200]
         async with _session_lock(sess):
             client = None
             try:
@@ -3133,50 +3295,46 @@ async def fire_message_reports(target_entity: str, comment: str,
                 if not await client.is_user_authorized():
                     await client.disconnect()
                     return name, px_name, False, "not authorized"
-                chat = await client.get_entity(target_entity)
-                try:
-                    r1 = await client(ReportRequest(
-                        peer=chat, id=[msg_id], option=b"", message=""))
-                    cat = _first_report_option(r1) or option
-                    r2 = await client(ReportRequest(
-                        peer=chat, id=[msg_id], option=cat, message=""))
-                    sub = _first_report_option(r2) or cat
-                    await client(ReportRequest(
-                        peer=chat, id=[msg_id], option=sub, message=body))
-                except Exception:
-                    # Brown fallback: hardcoded random byte, same text
-                    await client(ReportRequest(
-                        peer=chat, id=[msg_id], option=option,
-                        message=body))
-                await asyncio.sleep(random.uniform(0.01, 0.08))
+                peer = await client.get_entity(target_entity)
+                ok, err = await _walk_report(
+                    client, peer, [msg_id], rk, body)
+                if not ok and "FLOOD" not in err:
+                    await asyncio.sleep(random.uniform(0.5, 1.2))
+                    ok, err = await _walk_report(
+                        client, peer, [msg_id], rk, body)
+                if ok:
+                    _ledger_bump(name)
+                    _dedup_mark(name, tgt_key)
+                elif "FLOOD" in err:
+                    _session_punish(name, err, "flood")
+                await asyncio.sleep(random.uniform(0.05, 0.2))
                 await client.disconnect()
-                _ledger_bump(name)
-                return name, px_name, True, ""
+                return name, px_name, ok, ("" if ok else err)
             except Exception as e:
                 try:
                     if client:
                         await client.disconnect()
                 except Exception:
                     pass
+                err_s = f"{type(e).__name__}: {e}"
                 verdict = _classify_report_error(e)
                 if verdict == "dead":
-                    _session_punish(name, str(e), "dead")
+                    _session_punish(name, err_s, "dead")
                 elif verdict == "flood":
-                    _session_punish(name, str(e), "flood")
-                return name, px_name, False, f"{type(e).__name__}: {e}"
+                    _session_punish(name, err_s, "flood")
+                return name, px_name, False, err_s
 
     outs: list[tuple[str, str, bool, str]] = []
-    batch_size = 16
-    for i in range(0, len(sessions), batch_size):
-        batch = sessions[i:i + batch_size]
+    for i in range(0, len(sessions), CHANNEL_BATCH_SIZE):
+        batch = sessions[i:i + CHANNEL_BATCH_SIZE]
         part = await asyncio.gather(
             *[worker(s, i + j) for j, s in enumerate(batch)],
             return_exceptions=True)
         for r in part:
             outs.append(("?", "-", False, f"{type(r).__name__}: {r}")
                         if isinstance(r, Exception) else r)
-        if i + batch_size < len(sessions):
-            await asyncio.sleep(random.uniform(0.6, 1.2))
+        if i + CHANNEL_BATCH_SIZE < len(sessions):
+            await _batch_sleep(outs, len(batch))
 
     lines = []
     for s, why in skipped:
@@ -3425,6 +3583,269 @@ async def web_send_one(session, i, subject, message_text, px: tuple | None,
     except Exception as e:
         log.error("web complaint #%d (%s) failed: %s", i, px_name, e)
         return False, f"{type(e).__name__}: {e}"
+
+
+async def fire_account_strike(
+    target_entity: str,
+    comment: str,
+    reason_key: str = "spam",
+    variants: list[str] | None = None,
+) -> dict:
+    """
+    Account-specific blast: account.reportPeer + contacts.block на каждой сессии.
+
+    Это точная пара сигналов что официальный клиент шлёт через action bar
+    при нажатии 'Report Spam' в личке. account.reportPeer бьёт по очереди
+    аккаунт-модерации (не контент). contacts.block добавляет блок-сигнал
+    к spam score аккаунта. Текущие методы шлют только репорт без блока.
+    """
+    rk = reason_key if reason_key in _ACCT_REASON_MAP else "spam"
+    reason_cls = _ACCT_REASON_MAP[rk]
+
+    dead = set(_status_load().get("dead") or [])
+    led  = _ledger_load()
+    sessions = [
+        s for s in load_sessions()
+        if s.stem not in REPORT_EXCLUDE_POOL
+        and s.stem not in dead
+        and session_usable(s.stem, led)[0]
+    ]
+    proxies = load_pin_proxies()
+    results = {"ok": 0, "fail": 0, "total": len(sessions), "details": []}
+    if not sessions or not API_ID or not API_HASH:
+        return results
+
+    gen_pool = list(report_texts.GENERAL_TEXTS or [""])
+    tgt_key  = _dedup_key(target_entity)
+
+    async def worker(sess: Path, idx: int) -> tuple[str, str, bool, str]:
+        name = sess.stem
+        if _dedup_check(name, tgt_key):
+            return name, "—", False, "dedup"
+        proxy   = pin_for_session(name, proxies)
+        px_name = proxy[1] if proxy else "direct"
+        body = (variants[idx % len(variants)] if variants
+                else comment if comment
+                else random.choice(gen_pool))
+        body = body[:200]
+        async with _session_lock(sess):
+            client = None
+            try:
+                fp = session_fingerprint(name)
+                client = TelegramClient(
+                    str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                    proxy=proxy, device_model=fp["device"],
+                    system_version=fp["system_version"],
+                    app_version=fp["app_version"],
+                    lang_code=fp["lang_code"])
+                await _connect_safe(client)
+                if not await client.is_user_authorized():
+                    await client.disconnect()
+                    return name, px_name, False, "not authorized"
+                peer = await client.get_entity(target_entity)
+                await client(ReportPeerRequest(
+                    peer=peer, reason=reason_cls(), message=body))
+                await client(BlockRequest(id=peer))
+                _ledger_bump(name)
+                _dedup_mark(name, tgt_key)
+                await asyncio.sleep(random.uniform(0.3, 0.8))
+                await client.disconnect()
+                return name, px_name, True, ""
+            except Exception as e:
+                try:
+                    if client:
+                        await client.disconnect()
+                except Exception:
+                    pass
+                err_s = f"{type(e).__name__}: {e}"
+                verdict = _classify_report_error(e)
+                if verdict == "dead":
+                    _session_punish(name, err_s, "dead")
+                elif verdict == "flood":
+                    _session_punish(name, err_s, "flood")
+                return name, px_name, False, err_s
+
+    outs: list[tuple[str, str, bool, str]] = []
+    for i in range(0, len(sessions), CHANNEL_BATCH_SIZE):
+        batch = sessions[i:i + CHANNEL_BATCH_SIZE]
+        part  = await asyncio.gather(
+            *[worker(s, i + j) for j, s in enumerate(batch)],
+            return_exceptions=True)
+        for r in part:
+            outs.append(("?", "-", False, f"{type(r).__name__}: {r}")
+                        if isinstance(r, Exception) else r)
+        if i + CHANNEL_BATCH_SIZE < len(sessions):
+            await _batch_sleep(outs, len(batch), base_lo=2.0, base_hi=4.0)
+
+    rk_meta = REASONS.get(rk, {})
+    lines = []
+    for name, px_name, ok, err in outs:
+        results["ok" if ok else "fail"] += 1
+        results["details"].append(
+            {"name": name, "proxy": px_name, "ok": ok, "err": err})
+        lines.append(
+            f"{'✅' if ok else '❌'} <code>{name}</code>"
+            f" | {html_mod.escape(px_name)}"
+            + (f" | {html_mod.escape(err[:60])}" if err else ""))
+    await push_send_log(
+        "Report (аккаунт · account_strike)",
+        [f"🎯 <code>{html_mod.escape(target_entity)}</code>"
+         f"\n⚠️ {rk_meta.get('e', '')} {rk_meta.get('l', rk)}"
+         f"\n📡 репорт + блок на каждой сессии"]
+        + lines)
+    return results
+
+
+async def fire_combined(
+    target_entity: str,
+    comment: str,
+    reason_key: str = "spam",
+    msg_id: int | None = None,
+    variants: list[str] | None = None,
+) -> dict:
+    """
+    Координатор: одно подключение на сессию, три сигнала за него.
+
+    За одно TCP-соединение каждая сессия делает:
+      1. messages.report (channel/message → очередь контент-модерации)
+      2. account.reportPeer  (→ очередь аккаунт-модерации)
+      3. contacts.block      (→ блок-сигнал)
+
+    Экономит подключения в 2-3 раза vs запуска методов по отдельности.
+    Оба типа очередей получают сигнал за одну сессию.
+    """
+    rk       = reason_key if reason_key in _REASON_HINTS else "spam"
+    acct_cls = _ACCT_REASON_MAP.get(rk, InputReportReasonSpam)
+    msg_ids  = [msg_id] if msg_id else []
+    tgt_key  = _dedup_key(target_entity, msg_id)
+
+    dead = set(_status_load().get("dead") or [])
+    led  = _ledger_load()
+    sessions = [
+        s for s in load_sessions()
+        if s.stem not in REPORT_EXCLUDE_POOL
+        and s.stem not in dead
+        and session_usable(s.stem, led)[0]
+    ]
+    proxies = load_pin_proxies()
+    results = {"ok": 0, "fail": 0, "total": len(sessions), "details": []}
+    if not sessions or not API_ID or not API_HASH:
+        return results
+
+    gen_pool = list(report_texts.GENERAL_TEXTS or [""])
+    cat_pool = list(CHANNEL_TEXTS.get(rk) or [])
+    txt_pool = cat_pool + gen_pool or [""]
+
+    async def worker(sess: Path, idx: int) -> tuple[str, str, int, str]:
+        name = sess.stem
+        if _dedup_check(name, tgt_key):
+            return name, "—", 0, "dedup"
+        proxy   = pin_for_session(name, proxies)
+        px_name = proxy[1] if proxy else "direct"
+        body = (variants[idx % len(variants)] if variants
+                else comment if comment
+                else random.choice(txt_pool))
+        body = body[:200]
+        signals = 0
+        last    = ""
+        async with _session_lock(sess):
+            client = None
+            try:
+                fp = session_fingerprint(name)
+                client = TelegramClient(
+                    str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                    proxy=proxy, device_model=fp["device"],
+                    system_version=fp["system_version"],
+                    app_version=fp["app_version"],
+                    lang_code=fp["lang_code"])
+                await _connect_safe(client)
+                if not await client.is_user_authorized():
+                    await client.disconnect()
+                    return name, px_name, 0, "not authorized"
+
+                peer = await client.get_entity(target_entity)
+
+                # сигнал 1: messages.report (контент)
+                ok1, err1 = await _walk_report(
+                    client, peer, msg_ids, rk, body)
+                if ok1:
+                    signals += 1
+                elif "FLOOD" in err1:
+                    _session_punish(name, err1, "flood")
+                    await client.disconnect()
+                    return name, px_name, 0, err1
+                else:
+                    last = err1
+
+                # сигнал 2: account.reportPeer (аккаунт)
+                try:
+                    await client(ReportPeerRequest(
+                        peer=peer, reason=acct_cls(), message=body))
+                    signals += 1
+                except Exception as e2:
+                    last = last or f"acct: {type(e2).__name__}"
+
+                # сигнал 3: contacts.block
+                try:
+                    await client(BlockRequest(id=peer))
+                    signals += 1
+                except Exception:
+                    pass
+
+                if signals > 0:
+                    _ledger_bump(name)
+                    _dedup_mark(name, tgt_key)
+
+                await asyncio.sleep(random.uniform(0.3, 0.7))
+                await client.disconnect()
+                return name, px_name, signals, ("" if signals else last)
+
+            except Exception as e:
+                try:
+                    if client:
+                        await client.disconnect()
+                except Exception:
+                    pass
+                err_s = f"{type(e).__name__}: {e}"
+                verdict = _classify_report_error(e)
+                if verdict == "dead":
+                    _session_punish(name, err_s, "dead")
+                elif verdict == "flood":
+                    _session_punish(name, err_s, "flood")
+                return name, px_name, signals, err_s
+
+    outs: list[tuple[str, str, int, str]] = []
+    for i in range(0, len(sessions), CHANNEL_BATCH_SIZE):
+        batch = sessions[i:i + CHANNEL_BATCH_SIZE]
+        part  = await asyncio.gather(
+            *[worker(s, i + j) for j, s in enumerate(batch)],
+            return_exceptions=True)
+        for r in part:
+            outs.append(("?", "-", 0, f"{type(r).__name__}: {r}")
+                        if isinstance(r, Exception) else r)
+        if i + CHANNEL_BATCH_SIZE < len(sessions):
+            await _batch_sleep(outs, len(batch), base_lo=1.5, base_hi=3.0)
+
+    rk_meta = REASONS.get(rk, {})
+    lines   = []
+    for name, px_name, signals, err in outs:
+        ok = signals > 0
+        results["ok" if ok else "fail"] += 1
+        results["details"].append(
+            {"name": name, "proxy": px_name, "ok": ok, "err": err})
+        lines.append(
+            f"{'✅' if ok else '❌'} <code>{name}</code>"
+            f" | {html_mod.escape(px_name)}"
+            f" | {signals}/3"
+            + (f" | {html_mod.escape(err[:60])}" if err else ""))
+    await push_send_log(
+        "Report (combined · 3 сигнала)",
+        [f"🎯 <code>{html_mod.escape(target_entity)}</code>"
+         + (f" · msg {msg_id}" if msg_id else "")
+         + f"\n⚠️ {rk_meta.get('e', '')} {rk_meta.get('l', rk)}"
+         f"\n📡 контент + аккаунт + блок за одно подключение"]
+        + lines)
+    return results
 
 
 async def fire_web_reports(target_text: str, reason_label: str, comment: str,
@@ -9808,6 +10229,9 @@ def activate_plan(subs: dict, user_id: int, plan_key: str) -> dict:
     if pl is None:
         log.warning("activate_plan: unknown plan %s — ignored", plan_key)
         return subs.setdefault(str(user_id), {})
+    if plan_key == "prem" and user_id in _PREM_REQUIRES_BASE:
+        if not _has_base_sub(subs, user_id):
+            raise ValueError("premium_requires_base")
     rec = subs.setdefault(str(user_id), {})
     if plan_key == "prem":
         rec["premium"] = True
@@ -10041,17 +10465,22 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
         await cb.answer("⚠️ Метод ещё на тесте", show_alert=True)
         return
     m = cb.data.rsplit(":", 1)[1]
+    _subs   = load_subs()
+    _plans  = _visible_plans(cb.from_user.id, _subs)
+    _prem_hidden = cb.from_user.id in _PREM_REQUIRES_BASE and \
+                   not _has_base_sub(_subs, cb.from_user.id)
+    _prem_note = ("\n\n⚠️ <i>Премиум доступен только при активной базовой подписке.</i>"
+                  if _prem_hidden else "")
     if m == "xtr":
         caption = (
             bq(f"<b>{NAME}</b>  —  ⭐ Telegram Stars")
             + "\n\nТарифы:"
         )
-        for pk in BASE_PLAN_KEYS:
-            pl = SUB_PLANS[pk]
+        for pk, pl in _plans:
             caption += f"\n• <b>{pl['label']}</b> — <b>{STARS_PRICES[pk]} ⭐</b>"
+        caption += _prem_note
         rows = []
-        for pk in BASE_PLAN_KEYS:
-            pl = SUB_PLANS[pk]
+        for pk, pl in _plans:
             link = await arch_star_link(pk, cb.from_user.id)
             rows.append([InlineKeyboardButton(
                 text=f"⭐ {pl['label']} — {STARS_PRICES[pk]}",
@@ -10061,24 +10490,24 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
             bq(f"<b>{NAME}</b>  —  💳 Карта РФ / СБП")
             + "\n\nОплата рублями через Cloudtips: карта любого банка РФ или СБП.\nТарифы:"
         )
-        for pk in BASE_PLAN_KEYS:
-            pl = SUB_PLANS[pk]
+        for pk, pl in _plans:
             caption += f"\n• <b>{pl['label']}</b> — <b>{ct_price_rub(pk):.0f} ₽</b>"
+        caption += _prem_note
         rows = [[InlineKeyboardButton(
-                    text=f"💰 {SUB_PLANS[pk]['label']} — "
+                    text=f"💰 {pl['label']} — "
                          f"{ct_price_rub(pk):.0f} ₽",
                     callback_data=f"sub:buy:ct:{pk}")]
-                for pk in BASE_PLAN_KEYS]
+                for pk, pl in _plans]
     else:
         caption = (
             bq(f"<b>{NAME}</b>  —  🚀 xRocket")
             + "\n\nИнвойс в USDT через @xrocket.\nТарифы:"
         )
-        for pk in BASE_PLAN_KEYS:
-            pl = SUB_PLANS[pk]
+        for pk, pl in _plans:
             caption += f"\n• <b>{pl['label']}</b> — <b>{pl['price']:g} USDT</b>"
+        caption += _prem_note
         rows = [[InlineKeyboardButton(
-                    text=f"💰 {SUB_PLANS[pk]['label']} — "
+                    text=f"💰 {pl['label']} — "
                          f"{SUB_PLANS[pk]['price']:g} USDT",
                     callback_data=f"sub:buy:xrocket:{pk}")]
                 for pk in BASE_PLAN_KEYS]
@@ -10448,7 +10877,13 @@ async def sub_ct_ok(cb: CallbackQuery, state: FSMContext):
         return
     uid = int(uid_s)
     subs = load_subs()
-    activate_plan(subs, uid, pk)
+    try:
+        activate_plan(subs, uid, pk)
+    except ValueError as ve:
+        if "premium_requires_base" in str(ve):
+            await cb.answer("❌ Нельзя: сначала нужна базовая подписка", show_alert=True)
+            return
+        raise
     pend = load_ct_pending()
     _rec_amt = float((pend.get(str(uid)) or {}).get("amount", 0))
     bump_pay_stats(uid, pk, "cloudtips", _rec_amt, "RUB")
@@ -10554,7 +10989,17 @@ async def on_successful_payment(msg: Message):
     subs = load_subs()
     if pk in SUB_PLANS:
         subs = load_subs()
-        activate_plan(subs, uid, pk)
+        try:
+            activate_plan(subs, uid, pk)
+        except ValueError as ve:
+            if "premium_requires_base" in str(ve):
+                await msg.answer(
+                    _cx(bq(f"<b>{NAME}</b>  —  ⚠️ Премиум недоступен")
+                        + "\n\nСначала нужна базовая подписка. "
+                        "После её покупки премиум станет доступен."),
+                    parse_mode=ParseMode.HTML)
+                return
+            raise
         bump_pay_stats(uid, pk, "stars",
                        float(sp.total_amount or 0), "XTR")
         commit_file_to_repo("pay_stats.json", "pay stats: stars", cooldown=0)
