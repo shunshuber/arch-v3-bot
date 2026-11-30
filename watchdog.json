@@ -1,5 +1,5 @@
 {
- "seq": 11,
+ "seq": 10,
  "items": [
   {
    "id": 8,
@@ -30,19 +30,8 @@
    "msg_id": 27375,
    "raw": "https://t.me/Vape_baraholka_Murom/27375",
    "status": "alive",
-   "until": 1796340272.9764128
-  },
-  {
-   "id": 11,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": "astrakhanow",
-   "msg_id": null,
-   "raw": "@astrakhanow",
-   "origin": "https://t.me/Vape_baraholka_Murom/27375",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796340359.225434
+   "until": 1796340272.9764128,
+   "last_ping": 1796081155.5530186
   }
  ],
  "dead": {}
