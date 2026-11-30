@@ -1,16 +1,5 @@
 {
  "seq": 7,
- "items": [
-  {
-   "id": 7,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": "herbalife_288",
-   "msg_id": null,
-   "raw": "https://t.me/herbalife_288",
-   "status": "alive",
-   "until": 1796337959.668745
-  }
- ],
+ "items": [],
  "dead": {}
 }
