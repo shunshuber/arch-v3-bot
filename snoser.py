@@ -7804,25 +7804,30 @@ async def watch_menu(cb: CallbackQuery, state: FSMContext):
         await cb.answer("🔒 Нужна подписка", show_alert=True)
         return
     if act.startswith("mute:"):
+        await cb.answer()          # ack first: a slow save must not eat the tap
         try:
             wid = int(act.split(":", 1)[1])
         except ValueError:
-            await cb.answer()
             return
         d = load_watch()
         hit = next((it for it in d["items"]
                     if it["id"] == wid and it["uid"] == uid), None)
         if hit is None:
-            await cb.answer("цель уже снята", show_alert=True)
+            # цель уже снята (снесли или убрали) — старый пинг надо закрыть
+            await ui_edit(cb.message, _cx(
+                bq(f"<b>{NAME}</b>  —  👁 Сторож")
+                + "\n\n⚪️ <b>Цель уже снята со сторожа</b>"
+                + "\nуведомлений по ней больше не будет"), None)
             return
         hit["silent"] = True
         hit["last_ping"] = time.time()
         save_watch(d, force=True)
-        try:
-            await cb.message.edit_reply_markup(reply_markup=None)
-        except Exception:
-            pass
-        await cb.answer("🔕 больше не пишу, пока цель жива")
+        plain = html_mod.escape(str(hit.get("raw") or hit["entity"]))
+        await ui_edit(cb.message, _cx(
+            bq(f"<b>{NAME}</b>  —  👁 Сторож")
+            + "\n\n🔕 <b>Тишина включена</b>"
+            + f"\n🎯 <code>{plain}</code>"
+            + "\n\nНапишу только если цель снесут."), None)
         return
     if act == "add":
         await safe_edit(cb.message, _cx(
@@ -12275,6 +12280,23 @@ def fsm_restore(bot=None) -> None:
             log.info("fsm restored: %d flows", n)
     except Exception as e:
         log.warning("fsm restore failed: %s", e)
+
+
+# ── global error surface ────────────────────────────────
+@router.errors()
+async def on_handler_error(ev) -> bool:
+    """Never leave a button press without an answer: a silent handler looks
+    like a dead bot to the user."""
+    e = getattr(ev, "exception", None)
+    log.error("handler error: %r", e)
+    upd = getattr(ev, "update", None)
+    cq = getattr(upd, "callback_query", None)
+    if cq is not None:
+        try:
+            await cq.answer("⚠️ сбой на сервере, попробуй ещё раз", show_alert=False)
+        except Exception:
+            pass
+    return True
 
 
 # ── run ─────────────────────────────────────────────────
