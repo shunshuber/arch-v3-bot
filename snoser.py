@@ -253,6 +253,29 @@ def bqe(text: str) -> str:
     return f"<blockquote expandable>{text}</blockquote>"
 
 
+async def ui_edit(msg, text: str, markup=None) -> None:
+    """Universal screen update: caption on media, text on text, else new msg.
+
+    Every button screen can be attached to a photo/gif (hero) or to a plain
+    text reply (promo, reports, admin results). `edit_caption` on a text
+    message raises TelegramBadRequest and the handler dies silently — the
+    button just "does nothing"."""
+    try:
+        if getattr(msg, "caption", None):
+            await msg.edit_caption(caption=text, parse_mode=ParseMode.HTML,
+                                   reply_markup=markup)
+        else:
+            await msg.edit_text(text=text, parse_mode=ParseMode.HTML,
+                                reply_markup=markup)
+        return
+    except Exception as e:
+        log.warning("ui_edit: %s", e)
+    try:
+        await msg.answer(text, parse_mode=ParseMode.HTML, reply_markup=markup)
+    except Exception:
+        pass
+
+
 def hero_caption(user_id: int = 0) -> str:
     return bq("\u041c\u0435\u043d\u044e:")
 
@@ -5179,7 +5202,12 @@ def sessions_rest_left() -> int:
 async def menu_launch(cb: CallbackQuery, state: FSMContext):
     botRefCtx["bot"] = cb.bot   # ref counting needs the bot anywhere
     await cb.answer()   # ack NOW — GitHub reads below may exceed Telegram's 10s
-    if await wash_active_seconds():
+    try:
+        _wash_eta = await wash_active_seconds()
+    except Exception as e:
+        log.warning("wash gate: %s", e)
+        _wash_eta = 0
+    if _wash_eta:
         await cb.message.answer(
             "Сессии на данный момент обновляются. Подождите 5 минут.")
         return
@@ -5187,15 +5215,14 @@ async def menu_launch(cb: CallbackQuery, state: FSMContext):
         return
     if not await sub_gate(cb, state):
         return
-    await refs_check_and_grant(cb)
+    try:
+        await refs_check_and_grant(cb)
+    except Exception as e:
+        log.warning("refs grant on launch: %s", e)
     await state.clear()
     prem = has_premium(load_subs(), cb.from_user.id)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u041a\u0430\u043a\u0443\u044e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u043c\u0435\u0442\u043e\u0434\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044c?</b>"),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_tiers(prem),
-    )
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
+                    + "\n\n\U0001f3af <b>\u041a\u0430\u043a\u0443\u044e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u043c\u0435\u0442\u043e\u0434\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044c?</b>"), kb_tiers(prem))
     await state.set_state(Report.tier)
 
 
@@ -5206,12 +5233,8 @@ async def got_tier(cb: CallbackQuery, state: FSMContext):
         await cb.answer("\u2b50 \u041d\u0443\u0436\u043d\u0430 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0430 \u041f\u0440\u0435\u043c\u0438\u0443\u043c", show_alert=True)
         return
     await state.update_data(tier=tier)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_methods(tier),
-    )
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
+                    + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier))
     await state.set_state(Report.method)
     await cb.answer()
 
@@ -5220,11 +5243,8 @@ async def got_tier(cb: CallbackQuery, state: FSMContext):
 async def back_tiers(cb: CallbackQuery, state: FSMContext):
     prem = has_premium(load_subs(), cb.from_user.id)
     await state.set_state(Report.tier)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u041a\u0430\u043a\u0443\u044e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u043c\u0435\u0442\u043e\u0434\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044c?</b>"),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_tiers(prem))
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
+                    + "\n\n\U0001f3af <b>\u041a\u0430\u043a\u0443\u044e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u043c\u0435\u0442\u043e\u0434\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044c?</b>"), kb_tiers(prem))
     await cb.answer()
 
 
@@ -5250,8 +5270,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
     m = METHODS[key]
     if key == "manual":
         usd, rub = manual_price()
-        await cb.message.edit_caption(
-            caption=_cx((
+        await ui_edit(cb.message, _cx((
                 bq(f"<b>{NAME}</b>")
                 + "\n\n🛠 <b>Ручное удаление</b>\n\n"
                 + "Напиши <code>@eraser_support</code> за ручным удалением — "
@@ -5259,9 +5278,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                 + "Работаем <b>только по предоплате</b>.\n\n"
                 + f"💳 Цена: <b>{MANUAL_STARS} ⭐</b> "
                   f"(≈ <b>{usd:.2f} $</b> / <b>{rub} ₽</b>)"
-            )),
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            )), InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(
                     text="@eraser_support",
                     url="https://t.me/eraser_support")],
@@ -5273,48 +5290,36 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
         await cb.answer()
         return
     if key in ("telegraph", "account"):
-        await cb.message.edit_caption(
-            caption=_cx((
+        await ui_edit(cb.message, _cx((
                 bq(f"<b>{NAME}</b>")
                 + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
                 + "\U0001f50d " + m["hint"]
-            )),
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            )), InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")],
-            ]),
-        )
+            ]))
         await state.set_state(Report.target)
         await cb.answer()
         return
     if key == "bank":
-        await cb.message.edit_caption(
-            caption=_cx((
+        await ui_edit(cb.message, _cx((
                 bq(f"<b>{NAME}</b>")
                 + "\n\n\U0001f3e6 <b>\u0411\u0430\u043d\u043a (115-\u0424\u0417)</b>\n\n"
                 + "\u0412\u044b\u0431\u0435\u0440\u0438 \u0431\u0430\u043d\u043a \u0434\u043b\u044f \u0437\u0430\u044f\u0432\u043a\u0438 \u043d\u0430 \u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u043A\u0443 \u043A\u0430\u0440\u0442\u044B:"
-            )),
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            )), InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(text="\u0422-\u0411\u0430\u043D\u043A", callback_data="bank:tbank"),
                  InlineKeyboardButton(text="\u0410\u043B\u044C\u0444\u0430", callback_data="bank:alfa")],
                 [InlineKeyboardButton(text="\u0421\u0431\u0435\u0440", callback_data="bank:sber"),
                  InlineKeyboardButton(text="\u041E\u0437\u043E\u043D", callback_data="bank:ozon")],
                 [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")],
-            ]),
-        )
+            ]))
         await state.set_state(Report.bank)
         await cb.answer()
         return
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
             + "\u26a0\ufe0f \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0436\u0430\u043b\u043e\u0431\u044b:"
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_reasons(key),
-    )
+        )), kb_reasons(key))
     await state.set_state(Report.reason)
     await cb.answer()
 
@@ -5323,11 +5328,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
 async def back_methods(cb: CallbackQuery, state: FSMContext):
     tier = (await state.get_data()).get("tier") or "normal"
     await state.set_state(Report.method)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b>") + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_methods(tier),
-    )
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>") + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier))
     await cb.answer()
 
 
@@ -5370,8 +5371,7 @@ async def menu_refs(cb: CallbackQuery, state: FSMContext):
         InlineKeyboardButton(text="Проверить заново", icon_custom_emoji_id="5413879192267805083", callback_data="menu:refs"),
         InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home"),
     ]])
-    await cb.message.edit_caption(caption=_cx(text), parse_mode=ParseMode.HTML,
-                                  reply_markup=kb)
+    await ui_edit(cb.message, _cx(text), kb)
     await cb.answer()
 
 
@@ -5443,13 +5443,9 @@ async def menu_profile(cb: CallbackQuery):
         + f"\n\U0001f511 {sub_line}"
         + "\n\n\U0001f50c \u0434\u0432\u0438\u0436\u043e\u043a \u0430\u043a\u0442\u0438\u0432\u0435\u043d \u00b7 \u043e\u043d\u043b\u0430\u0439\u043d 24/7"
     )
-    await cb.message.edit_caption(
-        caption=_cx(text),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
-        ]),
-    )
+        ]))
     await cb.answer()
 
 
@@ -5468,13 +5464,9 @@ async def menu_info(cb: CallbackQuery):
         )
         + "\n\n<i>v3.1 \u00b7 \u043c\u0438\u043d\u0438\u043c\u0430\u043b</i>"
     )
-    await cb.message.edit_caption(
-        caption=_cx(text),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
-        ]),
-    )
+        ]))
     await cb.answer()
 
 
@@ -5485,16 +5477,13 @@ async def menu_grant(cb: CallbackQuery, state: FSMContext):
         await cb.answer()
         return
     await state.set_state(GrantFSM.uid)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>  ·  \U0001f511 Grant")
             + "\n\nПришли <b>ID пользователя</b>, которому выдаём подписку:\n"
             + "<i>например:</i> <code>8661362112</code>"
             + "\n\n(kwargs): отправь цифру, а следующим сообщением — кол-во дней.\n"
             + "Если вместо числа пришлёшь слово <code>forever</code> сроками — подпишу навсегда."
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="💎 Премиум (навсегда)",
                                   callback_data="grant:premium")],
             [InlineKeyboardButton(text="Отозвать подписку", style="danger",
@@ -5512,14 +5501,11 @@ async def grant_premium_start(cb: CallbackQuery, state: FSMContext):
         return
     await state.set_state(GrantFSM.uid)
     await state.update_data(grant_premium=True)
-    await cb.message.edit_caption(
-        caption=_cx(
+    await ui_edit(cb.message, _cx(
             bq(f"<b>{NAME}</b>  ·  💎 Премиум")
             + "\n\nПришли <b>ID</b> или <code>@username</code>, "
               "кому выдать премиум навсегда."
-            + "\n\nПодтверди следующим сообщением <code>yes</code>."),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            + "\n\nПодтверди следующим сообщением <code>yes</code>."), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
                                   icon_custom_emoji_id="5416041192905265756",
                                   callback_data="back:home")]]))
@@ -5650,13 +5636,10 @@ async def grant_revoke_menu(cb: CallbackQuery, state: FSMContext):
         await cb.answer()
         return
     await state.set_state(GrantFSM.revoke_uid)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>  ·  \U0001f6ab Отзыв подписки")
             + "\n\nПришли <b>ID</b> или <code>@username</code> — покажу, что снимаю."
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
         ]))
     await cb.answer()
@@ -6343,16 +6326,13 @@ async def _finish_login(msg: Message, state: FSMContext,
 @router.callback_query(AddSession.choose, F.data == "addsess:code")
 async def addsess_code(cb: CallbackQuery, state: FSMContext):
     await state.set_state(AddSession.code_phone)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>  ·  📱 Сессия через код")
             + "\n\nПришли <b>номер</b> аккаунта:\n"
             + "<code>+79991234567</code>\n\n"
             + "Бот запросит код входа — пришли его следующим сообщением, "
             + "затем 2FA-пароль, если включён."
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
                                   callback_data="back:home")],
         ]))
@@ -6566,17 +6546,14 @@ async def addsess_trans(cb: CallbackQuery, state: FSMContext):
         await cb.answer()
         return
     await state.set_state(AddSession.trans)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>  \u00B7  \U0001F9EC \u041F\u0435\u0440\u0435\u0441\u0430\u0434\u043A\u0430 \u0441\u0435\u0441\u0441\u0438\u0438")
             + "\n\n\u041F\u0440\u0438\u0448\u043B\u0438 <b>\u0421\u042B\u0420\u0423\u042E \u043A\u0443\u043F\u043B\u0435\u043D\u043D\u0443\u044E .session</b> (lolz \u0438 \u0442.\u043F.)."
             + "\n\u042F \u0441\u0430\u043C: \u043A\u0438\u043A\u043D\u0443 \u0447\u0443\u0436\u0438\u0435 \u0441\u0435\u0441\u0441\u0438\u0438, \u0437\u0430\u043F\u0440\u043E\u0448\u0443 \u043A\u043E\u0434,"
             + "\n\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u044E \u0435\u0433\u043E \u0438\u0437 \u0434\u0438\u0430\u043B\u043E\u0433\u0430 \u0441 Telegram (777000) \u0432\u043D\u0443\u0442\u0440\u0438 \u0430\u043A\u043A\u0430\u0443\u043D\u0442\u0430,"
             + "\n\u043F\u0435\u0440\u0435\u0441\u0430\u0436\u0443 \u043D\u0430 \u0447\u0438\u0441\u0442\u044B\u0439 \u0444\u0438\u043D\u0433\u0435\u0440\u043F\u0440\u0438\u043D\u0442 + \u043F\u0438\u043D \u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u043B\u044E 2FA."
             + "\n\n\u0421\u044B\u0440\u043E\u0439 \u0444\u0430\u0439\u043B \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0446\u0435\u043B \u043F\u0440\u0438 \u043B\u044E\u0431\u043E\u0439 \u043E\u0448\u0438\u0431\u043A\u0435."
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
         ]))
     await cb.answer()
@@ -6957,11 +6934,7 @@ async def back_home(cb: CallbackQuery, state: FSMContext):
                 pass
     await state.clear()
     caption = hero_caption(cb.from_user.id)
-    await cb.message.edit_caption(
-        caption=_cx(caption),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_main(cb.from_user.id),
-    )
+    await ui_edit(cb.message, _cx(caption), kb_main(cb.from_user.id))
     await cb.answer()
 
 
@@ -7016,14 +6989,11 @@ async def menu_mirror_add(cb: CallbackQuery, state: FSMContext):
         await cb.answer(f"лимит зеркал ({MIRROR_MAX})", show_alert=True)
         return
     await state.set_state(MirrorCreateFSM.token)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>  \u00b7  🪞 Зеркало")
             + "\n\n\U0001f4e5 Пришли <b>BotFather token</b> зеркала:"
             + "\n<i>формат:</i> <code>1234:ABC...</code>"
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="menu:mirror_list")],
         ]))
     await cb.answer()
@@ -7046,8 +7016,7 @@ async def menu_mirror_list(cb: CallbackQuery, state: FSMContext):
         + f"\n\nВаши зеркала: <b>{len(mirrors)}</b> / {MIRROR_MAX}"
         + "\n<i>каждое зеркало работает как отдельный Arch V3</i>"
     )
-    await cb.message.edit_caption(caption=_cx(text), parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=kb_rows))
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=kb_rows))
     await cb.answer()
 
 
@@ -8861,18 +8830,14 @@ async def got_bank(cb: CallbackQuery, state: FSMContext):
         await cb.answer("\u274c", show_alert=True)
         return
     await state.update_data(bank=key)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n\U0001f3e6 <b>{BANK_NAMES[key]}</b>\n\n"
             + "\U0001f4b3 \u041f\u0440\u0438\u0448\u043B\u0438 <b>\u0434\u0430\u043D\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B</b> \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C:\n"
             + "\u2022 <code>4276 3801 2345 6789, 12/27, \u0418\u0432\u0430\u043D\u043E\u0432 \u0418.</code>"
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")],
-        ]),
-    )
+        ]))
     await state.set_state(Report.bank_card)
     await cb.answer()
 
@@ -8989,17 +8954,13 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     m = METHODS[data["method"]]
     r = reason_meta(key)
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n{r['e']} <b>{r['l']}</b>\n\n"
             + f"\U0001f50d {m['hint']}"
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        )), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:reasons")],
-        ]),
-    )
+        ]))
     await state.set_state(Report.target)
     await cb.answer()
 
@@ -9008,15 +8969,11 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
 async def back_reasons(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     m = METHODS.get(data.get("method", "message"), METHODS["message"])
-    await cb.message.edit_caption(
-        caption=_cx((
+    await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
             + "\u26a0\ufe0f \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0436\u0430\u043b\u043e\u0431\u044b:"
-        )),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_reasons(data.get("method") or ""),
-    )
+        )), kb_reasons(data.get("method") or ""))
     await state.set_state(Report.reason)
     await cb.answer()
 
@@ -10389,8 +10346,7 @@ async def channel_gate(cb: CallbackQuery, state: FSMContext) -> bool:
         [InlineKeyboardButton(text="Я подписался", icon_custom_emoji_id="5416081784641168838", callback_data="menu:launch")],
     ]
     try:
-        await cb.message.edit_caption(caption=_cx(caption), parse_mode=ParseMode.HTML,
-                                      reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     except Exception:
         pass
     await state.clear()
@@ -10488,8 +10444,7 @@ async def sub_gate(cb: CallbackQuery, state: FSMContext) -> bool:
     ]
     await state.clear()
     try:
-        await cb.message.edit_caption(caption=_cx(caption), parse_mode=ParseMode.HTML,
-                                      reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     except Exception:
         pass
     await cb.answer()
@@ -10743,8 +10698,7 @@ async def sub_shop(cb: CallbackQuery, state: FSMContext):
         [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id="5456140674028019486", callback_data="sub:pm:xr")],
         [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
     ]
-    await cb.message.edit_caption(caption=_cx(caption), parse_mode=ParseMode.HTML,
-                                  reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+    await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
 
 
@@ -10809,8 +10763,7 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
     rows.append([InlineKeyboardButton(
         text="🗓 Свои дни (1–90)", callback_data=f"sub:cdays:{m}")])
     rows.append([InlineKeyboardButton(text="К способам", icon_custom_emoji_id="5416041192905265756", callback_data="sub:shop")])
-    await cb.message.edit_caption(caption=_cx(caption), parse_mode=ParseMode.HTML,
-                                  reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+    await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
 
 
@@ -10822,12 +10775,9 @@ async def sub_custom_start(cb: CallbackQuery, state: FSMContext):
         return
     await state.update_data(custom_pay=m)
     await state.set_state(SubCustom.days)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b>  —  🗓 Свои дни")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>  —  🗓 Свои дни")
                     + "\n\nПришли число дней подписки: <b>1–90</b>."
-                    + "\nЦена посчитается по тарифу и округлится вверх."),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                    + "\nЦена посчитается по тарифу и округлится вверх."), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
                                   icon_custom_emoji_id="5416041192905265756",
                                   callback_data=f"sub:pm:{m}")]]))
@@ -10961,10 +10911,7 @@ async def sub_buy(cb: CallbackQuery, state: FSMContext):
                     text="Назад",
                     icon_custom_emoji_id="5416041192905265756",
                     callback_data="sub:pm:ct")]]
-        await cb.message.edit_caption(
-            caption=_cx(caption), parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
-        )
+        await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
         await cb.answer()
         return
 
@@ -10998,14 +10945,11 @@ async def sub_buy(cb: CallbackQuery, state: FSMContext):
         + f"\n🧾 <b>Invoice:</b> <code>{inv_id}</code>\n\n"
         + "Оплати в @xrocket по кнопке,\nзатем вернись и нажми <b>🔍 Проверить</b>."
     )
-    await cb.message.edit_caption(
-        caption=_cx(caption), parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+    await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Оплатить", icon_custom_emoji_id="5409048419211682843", url=pay_url)],
             [InlineKeyboardButton(text="Проверить", icon_custom_emoji_id="5231012545799666522", callback_data=f"sub:check:{inv_id}")],
             [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="sub:pm:xr")],
-        ]),
-    )
+        ]))
     await cb.answer()
 
 
@@ -11148,9 +11092,7 @@ async def menu_telemetry(cb: CallbackQuery):
         return
     await cb.answer()
     try:
-        await cb.message.edit_caption(
-            caption=_cx(telemetry_text()), parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+        await ui_edit(cb.message, _cx(telemetry_text()), InlineKeyboardMarkup(inline_keyboard=[[
                 InlineKeyboardButton(
                     text="\u041d\u0430\u0437\u0430\u0434",
                     icon_custom_emoji_id="5416041192905265756",
@@ -11249,9 +11191,7 @@ async def sub_cryptobot_check(cb: CallbackQuery, state: FSMContext):
             bq(f"<b>{NAME}</b>  —  Подписка ок")
             + f"\n\n✅ Состояние: <b>{s}</b> ({until})\nМожно пользоваться!"
         )
-        await cb.message.edit_caption(
-            caption=_cx(caption), parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+        await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
                 [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
             ]))
         await push_send_log(
@@ -11357,8 +11297,7 @@ async def sub_check(cb: CallbackQuery, state: FSMContext):
                 + f"\n\n\u2705 \u0421\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u0435: <b>{s}</b> ({until})\n"
                 + "\u041c\u043e\u0436\u043d\u043e \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c\u0441\u044f!"
             )
-            await cb.message.edit_caption(caption=_cx(caption), parse_mode=ParseMode.HTML,
-                                          reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
                                               [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
                                           ]))
             return
@@ -11619,12 +11558,9 @@ def kb_promo_manage() -> InlineKeyboardMarkup:
 @router.callback_query(F.data == "menu:promo")
 async def menu_promo(cb: CallbackQuery, state: FSMContext):
     await state.set_state(PromoFSM.code)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
                     + "\n\nПришли код одним сообщением — начислю дни или "
-                      "премиум."),
-        parse_mode=ParseMode.HTML,
-        reply_markup=kb_back_home())
+                      "премиум."), kb_back_home())
     await cb.answer()
 
 
@@ -11646,10 +11582,8 @@ async def promo_admin_panel(cb: CallbackQuery, state: FSMContext):
         await cb.answer("⛔️", show_alert=True)
         return
     await state.clear()
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
-                    + "\n\n" + promo_list_text()),
-        parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                    + "\n\n" + promo_list_text()), kb_promo_panel())
     await cb.answer()
 
 
@@ -11658,10 +11592,8 @@ async def promo_list_cb(cb: CallbackQuery):
     if not user_is_admin(cb.from_user.id):
         await cb.answer("⛔️", show_alert=True)
         return
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
-                    + "\n\n" + promo_list_text()),
-        parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+                    + "\n\n" + promo_list_text()), kb_promo_panel())
     await cb.answer()
 
 
@@ -11674,10 +11606,8 @@ async def promo_manage_cb(cb: CallbackQuery):
     if not codes:
         await cb.answer("промокодов нет", show_alert=True)
         return
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Управление")
-                    + "\n\nВыбери код:"),
-        parse_mode=ParseMode.HTML, reply_markup=kb_promo_manage())
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Управление")
+                    + "\n\nВыбери код:"), kb_promo_manage())
     await cb.answer()
 
 
@@ -11692,10 +11622,7 @@ async def promo_card_cb(cb: CallbackQuery):
         await cb.answer("код не найден", show_alert=True)
         return
     toggle = "Включить" if not c.get("active", True) else "Отключить"
-    await cb.message.edit_caption(
-        caption=_cx(promo_card_text(code, c)),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+    await ui_edit(cb.message, _cx(promo_card_text(code, c)), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text=toggle, callback_data=f"promo:toggle:{code}")],
             [InlineKeyboardButton(text="🗑 Удалить", callback_data=f"promo:del:{code}")],
             [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
@@ -11733,12 +11660,9 @@ async def promo_del_ask(cb: CallbackQuery):
     if code not in _promo_load()["codes"]:
         await cb.answer("код не найден", show_alert=True)
         return
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Удаление")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Удаление")
                     + f"\n\nУдалить <code>{html_mod.escape(code)}</code>? "
-                      "Активации по нему больше не пройдут."),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                      "Активации по нему больше не пройдут."), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Да, удалить", style="danger",
                                   callback_data=f"promo:delok:{code}")],
             [InlineKeyboardButton(text="Отмена",
@@ -11758,11 +11682,9 @@ async def promo_del_ok(cb: CallbackQuery):
         return
     _promo_save(d)
     await cb.answer("удалён")
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокоды")
                     + f"\n\n🗑 <code>{html_mod.escape(code)}</code> удалён.\n\n"
-                    + promo_list_text()),
-        parse_mode=ParseMode.HTML, reply_markup=kb_promo_panel())
+                    + promo_list_text()), kb_promo_panel())
 
 
 @router.callback_query(F.data.startswith("promo:new:"))
@@ -11776,12 +11698,10 @@ async def promo_new_cb(cb: CallbackQuery, state: FSMContext):
         return
     await state.set_state(PromoFSM.admin_code)
     await state.update_data(kind=kind)
-    await cb.message.edit_caption(
-        caption=_cx(bq(f"<b>{NAME}</b> · 🎟 Новый код")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Новый код")
                     + ("\n\nПришли <b>код</b> (2–32 символа, A-Z 0-9 _ -):"
                        if kind == "days" else
-                       "\n\nПришли <b>код</b> на премиум (2–32 символа):")),
-        parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+                       "\n\nПришли <b>код</b> на премиум (2–32 символа):")), kb_back_home())
     await cb.answer()
 
 

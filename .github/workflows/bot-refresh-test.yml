@@ -25,6 +25,8 @@ jobs:
       ADMIN_ID: ${{ secrets.ADMIN_ID || '8661362112' }}
       API_ID: ${{ secrets.API_ID }}
       API_HASH: ${{ secrets.API_HASH }}
+      SUB_CHANNEL_ID: ${{ secrets.SUB_CHANNEL_ID }}
+      SUB_CHANNEL_LINK: ${{ secrets.SUB_CHANNEL_LINK }}
       MAINTENANCE: "0"
       LOGS_CHAT_ID: ""
       GITHUB_TOKEN: ""
