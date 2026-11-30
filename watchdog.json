@@ -41,7 +41,8 @@
    "msg_id": 765165,
    "raw": "https://t.me/Trip_skanq/765165",
    "status": "alive",
-   "until": 1796340395.5257397
+   "until": 1796340395.5257397,
+   "last_ping": 1796081215.5534742
   },
   {
    "id": 12,
