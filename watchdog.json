@@ -1,16 +1,5 @@
 {
  "seq": 8,
- "items": [
-  {
-   "id": 8,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": -1002498725440,
-   "msg_id": 1666558,
-   "raw": "https://t.me/c/2498725440/1666558",
-   "status": "alive",
-   "until": 1796338415.1731658
-  }
- ],
+ "items": [],
  "dead": {}
 }
