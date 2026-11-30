@@ -11452,403 +11452,6 @@ async def _fsm_render_state(cb: CallbackQuery, e: dict) -> None:
         log.warning("fsm render failed: %s", e2)
 
 
-@router.callback_query()
-async def stale_cb(cb: CallbackQuery, state: FSMContext):
-    # Known flow buttons are routed by data even with a stale/missing state —
-    # they must never fall through into the "expired session" dead end.
-    d0 = cb.data or ""
-    if d0.startswith("txt:"):
-        await state.set_state(Report.text_choice)
-        if d0 == "txt:custom":
-            await txt_custom(cb, state)
-        else:
-            await txt_ai(cb, state)
-        return
-    if d0.startswith("tier:"):
-        await fb_tier(cb, state)
-        return
-    if d0.startswith("method:"):
-        await fb_method(cb, state)
-        return
-    if d0.startswith("confirm:"):
-        await fb_confirm(cb, state)
-        return
-    if d0.startswith("reason:"):
-        await state.set_state(Report.reason)
-        await got_reason(cb, state)
-        return
-    if d0 == "skip_comment":
-        await state.set_state(Report.comment)
-        await skip_comment(cb, state)
-        return
-    if d0 in ("cmt:custom", "cmt:auto", "cmt:menu", "cmt:back"):
-        await state.set_state(Report.comment)
-        if d0 == "cmt:custom":
-            await cmt_custom(cb, state)
-        elif d0 == "cmt:auto":
-            await cmt_auto(cb, state)
-        elif d0 == "cmt:menu":
-            await cmt_menu(cb, state)
-        else:
-            await cmt_back(cb, state)
-        return
-    # a press on a screen whose flow state is gone: pull the persisted
-    # state back live, re-render its screen — dead screens stop dead-ending
-    try:
-        d = cb.data or ""
-        if _REPORT_CB_RE.match(d):
-            dp = globals().get("_DP")
-            ent = await _fsm_last_entry(cb.from_user.id)
-            if dp is not None:
-                from aiogram.fsm.storage.base import StorageKey
-                from aiogram.fsm.storage.memory import MemoryStorageRecord
-                key = StorageKey(
-                    bot_id=int((ent or {}).get("bot_id") or 0)
-                    or int(getattr(_BOT, "id", 0) or 0),
-                    chat_id=cb.from_user.id, user_id=cb.from_user.id)
-                live = dp.storage.storage.get(key)
-                live_state = getattr(live, "state", None)
-                if live_state:
-                    # a real flow is live — this press came from a dead
-                    # screen; re-render the live flow's current screen
-                    ent = {"state": live_state,
-                           "data": getattr(live, "data", None) or {},
-                           "bot_id": key.bot_id}
-                elif ent:
-                    dp.storage.storage[key] = MemoryStorageRecord(
-                        state=ent.get("state"), data=ent.get("data") or {})
-                    try:
-                        dp.storage._flush()
-                    except Exception:
-                        pass
-                if ent:
-                    await _fsm_render_state(cb, ent)
-                    try:
-                        await push_send_log(
-                            "Flow resurrected",
-                            [f"\U0001f464 {html_mod.escape(cb.from_user.full_name or '?')} "
-                             f"(<code>{cb.from_user.id}</code>)",
-                             f"\U0001f501 <code>{html_mod.escape(ent.get('state') or '?')}</code> ← "
-                             f"<code>{html_mod.escape(d)}</code>"])
-                    except Exception:
-                        pass
-                    await cb.answer("✅ Флоу восстановлен — жми кнопку на новом сообщении",
-                                    show_alert=True)
-                    return
-    except Exception as e:
-        log.warning("stale revive failed: %s", e)
-    try:
-        await push_send_log(
-            "Stale callback",
-            [f"\U0001f464 {html_mod.escape(cb.from_user.full_name or '?')} "
-             f"(<code>{cb.from_user.id}</code>)",
-             f"\U0001f518 <code>{html_mod.escape(cb.data or '?')}</code>"])
-    except Exception:
-        pass
-    await cb.answer("\u26a0\ufe0f \u0421\u0435\u0441\u0441\u0438\u044f \u0438\u0441\u0442\u0435\u043a\u043b\u0430. /start", show_alert=True)
-
-
-# ── maintenance gate ────────────────────────────────────────
-# Every non-admin user gets "under maintenance" on ANY action (/start,
-# buttons, text); the boss (8661362112) and ADMIN_ID env keep full access.
-# Switch off with MAINTENANCE=0 env (GitHub secret / .env).
-
-# ── premium custom emoji (pack: t.me/addemoji/tgmacicons) ──
-_CUSTOM_EMOJI = {
-    '⚡': '5456140674028019486',
-    '⚡️': '5456140674028019486',
-    '🚀': '5456140674028019486',
-    '☄': '5224607267797606837',
-    '⛔': '5260293700088511294',
-    '⛔️': '5260293700088511294',
-    '🚫': '5240241223632954241',
-    '❗': '5274099962655816924',
-    '❗️': '5274099962655816924',
-    '‼': '5440660757194744323',
-    '⁉': '5314504236132747481',
-    '❓': '5436113877181941026',
-    '⚠': '5447644880824181073',
-    '⚠️': '5447644880824181073',
-    '🌐': '5447410659077661506',
-    '💬': '5443038326535759644',
-    '💭': '5467538555158943525',
-    '📊': '5231200819986047254',
-    '📈': '5244837092042750681',
-    '📉': '5246762912428603768',
-    '✔': '5206607081334906820',
-    '✅': '5206607081334906820',
-    '❌': '5210952531676504517',
-    '🔔': '5458603043203327669',
-    '🔕': '5458603043203327669',
-    '📣': '5424818078833715060',
-    '🗣': '5460795800101594035',
-    '🔍': '5231012545799666522',
-    '🔎': '5231012545799666522',
-    '🛡': '5251203410396458957',
-    '🔗': '5271604874419647061',
-    '💻': '5282843764451195532',
-    '🖥': '5282843764451195532',
-    '©': '5323442290708985472',
-    'ℹ': '5334544901428229844',
-    'ℹ️': '5334544901428229844',
-    '👍': '5337080053119336309',
-    '❤': '5337080053119336309',
-    '❤️': '5337080053119336309',
-    '💕': '5337080053119336309',
-    '⏸': '5359543311897998264',
-    '💯': '5341498088408234504',
-    '🔄': '5375338737028841420',
-    '🔝': '5415655814079723871',
-    '⬆': '5415655814079723871',
-    '⬆️': '5415655814079723871',
-    '⬇': '5406745015365943482',
-    '⬇️': '5406745015365943482',
-    '🆕': '5382357040008021292',
-    '🔜': '5440621591387980068',
-    '⏳': '5386367538735104399',
-    '⌛': '5440621591387980068',
-    '🕐': '5440621591387980068',
-    '🕒': '5440621591387980068',
-    '📍': '5391032818111363540',
-    '🗺': '5391032818111363540',
-    '➕': '5397916757333654639',
-    '➡': '5416117059207572332',
-    '➡️': '5416117059207572332',
-    '▶': '5264919878082509254',
-    '🔴': '5411225014148014586',
-    '🟢': '5416081784641168838',
-    '🔥': '5424972470023104089',
-    '💥': '5276032951342088188',
-    '💰': '5409048419211682843',
-    '💵': '5409048419211682843',
-    '💲': '5409048419211682843',
-    '💸': '5233326571099534068',
-    '💶': '5233326571099534068',
-    '💷': '5290017777174722330',
-    '💱': '5402186569006210455',
-    '🎙': '5294339927318739359',
-    '🎤': '5294339927318739359',
-    '🤫': '5431609822288033666',
-    '👎': '5449875686837726134',
-    '👀': '5210956306952758910',
-    '🙂': '5461117441612462242',
-    '🙃': '5461117441612462242',
-    '📎': '5305265301917549162',
-    '🖇': '5305265301917549162',
-    '⚙': '5341715473882955310',
-    '⚙️': '5341715473882955310',
-    '🔧': '5341715473882955310',
-    '🔒': '5296369303661067030',
-    '🔓': '5296369303661067030',
-    '🔐': '5296369303661067030',
-    '🎮': '5361741454685256344',
-    '🔈': '5388632425314140043',
-    '🔊': '5388632425314140043',
-    '☀': '5402477260982731644',
-    '☀️': '5402477260982731644',
-    '☁': '5399913388845322366',
-    '☁️': '5399913388845322366',
-    '🌙': '5449569374065152798',
-    '❄': '5449449325434266744',
-    '🌈': '5409109841538994759',
-    '🗓': '5413879192267805083',
-    '📅': '5413879192267805083',
-    '💡': '5422439311196834318',
-    '🥇': '5440539497383087970',
-    '🥈': '5447203607294265305',
-    '🥉': '5453902265922376865',
-    '🎵': '5463107823946717464',
-    '🎶': '5463107823946717464',
-    '🆓': '5406756500108501710',
-    '✏': '5395444784611480792',
-    '✏️': '5395444784611480792',
-    '📝': '5395444784611480792',
-    '🚨': '5395695537687123235',
-    '🏠': '5416041192905265756',
-    '🚩': '5460755126761312667',
-    '🎉': '5461151367559141950',
-    '🎊': '5461151367559141950',
-    '💎': '5427168083074628963',
-    '⭐': '5438496463044752972',
-    '⭐️': '5438496463044752972',
-    '🌟': '5438496463044752972',
-    '✨': '5325547803936572038',
-    '👑': '5217822164362739968',
-    '🗑': '5445267414562389170',
-    '🔖': '5222444124698853913',
-    '📕': '5222444124698853913',
-    '📖': '5222444124698853913',
-    '📚': '5222444124698853913',
-    '✉': '5253742260054409879',
-    '✉️': '5253742260054409879',
-    '📩': '5253742260054409879',
-    '🛍': '5229064374403998351',
-    '🕯': '5451882707875276247',
-    '🆒': '5222079954421818267',
-    '🥸': '5391112412445288650',
-    '🤡': '5269531045165816230',
-    '📌': '5397782960512444700',
-    '🇷🇺': '5231449120635370684',
-    '🖊': '5395444784611480792',
-    '👤': '5461117441612462242',
-    '👥': '5461117441612462242',
-    '📱': '5443038326535759644',
-}
-
-def _cx(text: str) -> str:
-    """Swap plain emoji chars for <tg-emoji> custom entities (premium pack
-    tgmacicons). Idempotent: existing <tg-emoji> blocks pass through."""
-    if not text:
-        return text
-    parts = re.split(r"(<tg-emoji\s[^>]*>.*?</tg-emoji>)", text)
-    for i, part in enumerate(parts):
-        if i % 2 == 1:
-            continue
-        for ch, eid in _CUSTOM_EMOJI.items():
-            if ch in part:
-                part = part.replace(
-                    ch, f'<tg-emoji emoji-id="{eid}">{ch}</tg-emoji>')
-        parts[i] = part
-    return re.sub(r"</tg-emoji>\ufe0f", "</tg-emoji>",
-                   "".join(parts))
-
-
-MAINTENANCE_ADMIN_IDS = {int(ADMIN_ID)} if ADMIN_ID.isdigit() else set()
-
-
-def _make_maintenance_gate():
-    on = os.getenv("MAINTENANCE", "1") != "0"
-    ids = set(MAINTENANCE_ADMIN_IDS)
-    if ADMIN_ID:
-        try:
-            ids.add(int(ADMIN_ID))
-        except ValueError:
-            pass
-    text = ("\U0001f6e0 \u0411\u043e\u0442 \u043d\u0430 \u0442\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0445 \u0440\u0430\u0431\u043e\u0442\u0430\u0445. "
-            "\u0421\u043a\u043e\u0440\u043e \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f \u2014 \u0437\u0430\u0433\u043b\u044f\u043d\u0438 \u0447\u0443\u0442\u044c \u043f\u043e\u0437\u0436\u0435.")
-
-    async def _gate(handler, event, data):
-        if not on:
-            return await handler(event, data)
-        if event.message is not None:
-            uid = getattr(getattr(event.message, "from_user", None), "id", None)
-            if uid in ids:
-                return await handler(event, data)
-            try:
-                await event.message.answer(
-                    _cx(text), parse_mode=ParseMode.HTML)
-            except Exception as e:
-                log.debug("maintenance notice failed: %s", e)
-            return
-        if event.callback_query is not None:
-            uid = getattr(getattr(event.callback_query, "from_user", None),
-                          "id", None)
-            if uid in ids:
-                return await handler(event, data)
-            try:
-                await event.callback_query.answer(text, show_alert=True)
-            except Exception as e:
-                log.debug("maintenance cb-notice failed: %s", e)
-            return
-        return  # other update types from non-admins: held silently
-
-    return _gate
-
-
-
-# ── fsm persistence: flows survive restarts ─────────────
-FSM_FILE = Path(__file__).parent / "fsm_state.json"
-
-
-class PersistStorage(MemoryStorage):
-    """MemoryStorage with instant persistence: every state/data change is
-    flushed to FSM_FILE and committed to the repo, so restarts and
-    deploys resume user flows instead of killing them."""
-
-    def _flush(self) -> None:
-        try:
-            entries = []
-            for k, rec in self.storage.items():
-                st = getattr(rec, "state", None)
-                dat = getattr(rec, "data", None) or {}
-                if st is None and not dat:
-                    continue
-                entries.append({
-                    "bot_id": k.bot_id, "chat_id": k.chat_id,
-                    "user_id": k.user_id,
-                    "thread_id": getattr(k, "thread_id", 0) or 0,
-                    "biz": getattr(k, "business_connection_id", None) or "",
-                    "destiny": getattr(k, "destiny", "default") or "default",
-                    "state": getattr(st, "state", st) if st is not None else None,
-                    "data": dat,
-                })
-            text = json.dumps({"v": 1, "entries": entries},
-                              ensure_ascii=False, default=str)
-            try:
-                if FSM_FILE.exists() and FSM_FILE.read_text(
-                        encoding="utf-8") == text:
-                    return
-            except Exception:
-                pass
-            FSM_FILE.write_text(text, encoding="utf-8")
-            commit_file_to_repo("fsm_state.json", "fsm update", cooldown=15)
-        except Exception as e:
-            log.warning("fsm flush failed: %s", e)
-
-    async def set_state(self, key, state=None):
-        await super().set_state(key, state)
-        self._flush()
-
-    async def set_data(self, key, data):
-        await super().set_data(key, data)
-        self._flush()
-
-    async def update_data(self, key, data):
-        r = await super().update_data(key, data)
-        self._flush()
-        return r
-
-
-
-
-def fsm_restore(bot=None) -> None:
-    try:
-        if not FSM_FILE.exists():
-            return
-        j = json.loads(FSM_FILE.read_text(encoding="utf-8"))
-        dp = globals().get("_DP")
-        if dp is None:
-            return
-        from aiogram.fsm.storage.base import StorageKey
-        from aiogram.fsm.storage.memory import MemoryStorageRecord
-        bid = getattr(bot, "id", None)
-        n = 0
-        for e in j.get("entries", []):
-            try:
-                if bid and e.get("bot_id") != bid:
-                    continue
-                kw = {"bot_id": e["bot_id"], "chat_id": e["chat_id"],
-                      "user_id": e["user_id"]}
-                if e.get("thread_id"):
-                    kw["thread_id"] = e["thread_id"]
-                if e.get("biz"):
-                    kw["business_connection_id"] = e["biz"]
-                if e.get("destiny") and e["destiny"] != "default":
-                    kw["destiny"] = e["destiny"]
-                key = StorageKey(**kw)
-            except Exception:
-                continue
-            if key in dp.storage.storage:
-                continue   # live state wins over the persisted snapshot
-            dp.storage.storage[key] = MemoryStorageRecord(
-                state=e.get("state"), data=e.get("data") or {})
-            n += 1
-        if n:
-            log.info("fsm restored: %d flows", n)
-    except Exception as e:
-        log.warning("fsm restore failed: %s", e)
-
-
 # ── promo codes ─────────────────────────────────────────
 PROMO_FILE = Path(__file__).parent / "promo.json"
 
@@ -12323,6 +11926,403 @@ async def cmd_promo_delete(msg: Message):
                          parse_mode=ParseMode.HTML)
     else:
         await msg.answer(_cx("🔴 код не найден"), parse_mode=ParseMode.HTML)
+
+
+@router.callback_query()
+async def stale_cb(cb: CallbackQuery, state: FSMContext):
+    # Known flow buttons are routed by data even with a stale/missing state —
+    # they must never fall through into the "expired session" dead end.
+    d0 = cb.data or ""
+    if d0.startswith("txt:"):
+        await state.set_state(Report.text_choice)
+        if d0 == "txt:custom":
+            await txt_custom(cb, state)
+        else:
+            await txt_ai(cb, state)
+        return
+    if d0.startswith("tier:"):
+        await fb_tier(cb, state)
+        return
+    if d0.startswith("method:"):
+        await fb_method(cb, state)
+        return
+    if d0.startswith("confirm:"):
+        await fb_confirm(cb, state)
+        return
+    if d0.startswith("reason:"):
+        await state.set_state(Report.reason)
+        await got_reason(cb, state)
+        return
+    if d0 == "skip_comment":
+        await state.set_state(Report.comment)
+        await skip_comment(cb, state)
+        return
+    if d0 in ("cmt:custom", "cmt:auto", "cmt:menu", "cmt:back"):
+        await state.set_state(Report.comment)
+        if d0 == "cmt:custom":
+            await cmt_custom(cb, state)
+        elif d0 == "cmt:auto":
+            await cmt_auto(cb, state)
+        elif d0 == "cmt:menu":
+            await cmt_menu(cb, state)
+        else:
+            await cmt_back(cb, state)
+        return
+    # a press on a screen whose flow state is gone: pull the persisted
+    # state back live, re-render its screen — dead screens stop dead-ending
+    try:
+        d = cb.data or ""
+        if _REPORT_CB_RE.match(d):
+            dp = globals().get("_DP")
+            ent = await _fsm_last_entry(cb.from_user.id)
+            if dp is not None:
+                from aiogram.fsm.storage.base import StorageKey
+                from aiogram.fsm.storage.memory import MemoryStorageRecord
+                key = StorageKey(
+                    bot_id=int((ent or {}).get("bot_id") or 0)
+                    or int(getattr(_BOT, "id", 0) or 0),
+                    chat_id=cb.from_user.id, user_id=cb.from_user.id)
+                live = dp.storage.storage.get(key)
+                live_state = getattr(live, "state", None)
+                if live_state:
+                    # a real flow is live — this press came from a dead
+                    # screen; re-render the live flow's current screen
+                    ent = {"state": live_state,
+                           "data": getattr(live, "data", None) or {},
+                           "bot_id": key.bot_id}
+                elif ent:
+                    dp.storage.storage[key] = MemoryStorageRecord(
+                        state=ent.get("state"), data=ent.get("data") or {})
+                    try:
+                        dp.storage._flush()
+                    except Exception:
+                        pass
+                if ent:
+                    await _fsm_render_state(cb, ent)
+                    try:
+                        await push_send_log(
+                            "Flow resurrected",
+                            [f"\U0001f464 {html_mod.escape(cb.from_user.full_name or '?')} "
+                             f"(<code>{cb.from_user.id}</code>)",
+                             f"\U0001f501 <code>{html_mod.escape(ent.get('state') or '?')}</code> ← "
+                             f"<code>{html_mod.escape(d)}</code>"])
+                    except Exception:
+                        pass
+                    await cb.answer("✅ Флоу восстановлен — жми кнопку на новом сообщении",
+                                    show_alert=True)
+                    return
+    except Exception as e:
+        log.warning("stale revive failed: %s", e)
+    try:
+        await push_send_log(
+            "Stale callback",
+            [f"\U0001f464 {html_mod.escape(cb.from_user.full_name or '?')} "
+             f"(<code>{cb.from_user.id}</code>)",
+             f"\U0001f518 <code>{html_mod.escape(cb.data or '?')}</code>"])
+    except Exception:
+        pass
+    await cb.answer("\u26a0\ufe0f \u0421\u0435\u0441\u0441\u0438\u044f \u0438\u0441\u0442\u0435\u043a\u043b\u0430. /start", show_alert=True)
+
+
+# ── maintenance gate ────────────────────────────────────────
+# Every non-admin user gets "under maintenance" on ANY action (/start,
+# buttons, text); the boss (8661362112) and ADMIN_ID env keep full access.
+# Switch off with MAINTENANCE=0 env (GitHub secret / .env).
+
+# ── premium custom emoji (pack: t.me/addemoji/tgmacicons) ──
+_CUSTOM_EMOJI = {
+    '⚡': '5456140674028019486',
+    '⚡️': '5456140674028019486',
+    '🚀': '5456140674028019486',
+    '☄': '5224607267797606837',
+    '⛔': '5260293700088511294',
+    '⛔️': '5260293700088511294',
+    '🚫': '5240241223632954241',
+    '❗': '5274099962655816924',
+    '❗️': '5274099962655816924',
+    '‼': '5440660757194744323',
+    '⁉': '5314504236132747481',
+    '❓': '5436113877181941026',
+    '⚠': '5447644880824181073',
+    '⚠️': '5447644880824181073',
+    '🌐': '5447410659077661506',
+    '💬': '5443038326535759644',
+    '💭': '5467538555158943525',
+    '📊': '5231200819986047254',
+    '📈': '5244837092042750681',
+    '📉': '5246762912428603768',
+    '✔': '5206607081334906820',
+    '✅': '5206607081334906820',
+    '❌': '5210952531676504517',
+    '🔔': '5458603043203327669',
+    '🔕': '5458603043203327669',
+    '📣': '5424818078833715060',
+    '🗣': '5460795800101594035',
+    '🔍': '5231012545799666522',
+    '🔎': '5231012545799666522',
+    '🛡': '5251203410396458957',
+    '🔗': '5271604874419647061',
+    '💻': '5282843764451195532',
+    '🖥': '5282843764451195532',
+    '©': '5323442290708985472',
+    'ℹ': '5334544901428229844',
+    'ℹ️': '5334544901428229844',
+    '👍': '5337080053119336309',
+    '❤': '5337080053119336309',
+    '❤️': '5337080053119336309',
+    '💕': '5337080053119336309',
+    '⏸': '5359543311897998264',
+    '💯': '5341498088408234504',
+    '🔄': '5375338737028841420',
+    '🔝': '5415655814079723871',
+    '⬆': '5415655814079723871',
+    '⬆️': '5415655814079723871',
+    '⬇': '5406745015365943482',
+    '⬇️': '5406745015365943482',
+    '🆕': '5382357040008021292',
+    '🔜': '5440621591387980068',
+    '⏳': '5386367538735104399',
+    '⌛': '5440621591387980068',
+    '🕐': '5440621591387980068',
+    '🕒': '5440621591387980068',
+    '📍': '5391032818111363540',
+    '🗺': '5391032818111363540',
+    '➕': '5397916757333654639',
+    '➡': '5416117059207572332',
+    '➡️': '5416117059207572332',
+    '▶': '5264919878082509254',
+    '🔴': '5411225014148014586',
+    '🟢': '5416081784641168838',
+    '🔥': '5424972470023104089',
+    '💥': '5276032951342088188',
+    '💰': '5409048419211682843',
+    '💵': '5409048419211682843',
+    '💲': '5409048419211682843',
+    '💸': '5233326571099534068',
+    '💶': '5233326571099534068',
+    '💷': '5290017777174722330',
+    '💱': '5402186569006210455',
+    '🎙': '5294339927318739359',
+    '🎤': '5294339927318739359',
+    '🤫': '5431609822288033666',
+    '👎': '5449875686837726134',
+    '👀': '5210956306952758910',
+    '🙂': '5461117441612462242',
+    '🙃': '5461117441612462242',
+    '📎': '5305265301917549162',
+    '🖇': '5305265301917549162',
+    '⚙': '5341715473882955310',
+    '⚙️': '5341715473882955310',
+    '🔧': '5341715473882955310',
+    '🔒': '5296369303661067030',
+    '🔓': '5296369303661067030',
+    '🔐': '5296369303661067030',
+    '🎮': '5361741454685256344',
+    '🔈': '5388632425314140043',
+    '🔊': '5388632425314140043',
+    '☀': '5402477260982731644',
+    '☀️': '5402477260982731644',
+    '☁': '5399913388845322366',
+    '☁️': '5399913388845322366',
+    '🌙': '5449569374065152798',
+    '❄': '5449449325434266744',
+    '🌈': '5409109841538994759',
+    '🗓': '5413879192267805083',
+    '📅': '5413879192267805083',
+    '💡': '5422439311196834318',
+    '🥇': '5440539497383087970',
+    '🥈': '5447203607294265305',
+    '🥉': '5453902265922376865',
+    '🎵': '5463107823946717464',
+    '🎶': '5463107823946717464',
+    '🆓': '5406756500108501710',
+    '✏': '5395444784611480792',
+    '✏️': '5395444784611480792',
+    '📝': '5395444784611480792',
+    '🚨': '5395695537687123235',
+    '🏠': '5416041192905265756',
+    '🚩': '5460755126761312667',
+    '🎉': '5461151367559141950',
+    '🎊': '5461151367559141950',
+    '💎': '5427168083074628963',
+    '⭐': '5438496463044752972',
+    '⭐️': '5438496463044752972',
+    '🌟': '5438496463044752972',
+    '✨': '5325547803936572038',
+    '👑': '5217822164362739968',
+    '🗑': '5445267414562389170',
+    '🔖': '5222444124698853913',
+    '📕': '5222444124698853913',
+    '📖': '5222444124698853913',
+    '📚': '5222444124698853913',
+    '✉': '5253742260054409879',
+    '✉️': '5253742260054409879',
+    '📩': '5253742260054409879',
+    '🛍': '5229064374403998351',
+    '🕯': '5451882707875276247',
+    '🆒': '5222079954421818267',
+    '🥸': '5391112412445288650',
+    '🤡': '5269531045165816230',
+    '📌': '5397782960512444700',
+    '🇷🇺': '5231449120635370684',
+    '🖊': '5395444784611480792',
+    '👤': '5461117441612462242',
+    '👥': '5461117441612462242',
+    '📱': '5443038326535759644',
+}
+
+def _cx(text: str) -> str:
+    """Swap plain emoji chars for <tg-emoji> custom entities (premium pack
+    tgmacicons). Idempotent: existing <tg-emoji> blocks pass through."""
+    if not text:
+        return text
+    parts = re.split(r"(<tg-emoji\s[^>]*>.*?</tg-emoji>)", text)
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            continue
+        for ch, eid in _CUSTOM_EMOJI.items():
+            if ch in part:
+                part = part.replace(
+                    ch, f'<tg-emoji emoji-id="{eid}">{ch}</tg-emoji>')
+        parts[i] = part
+    return re.sub(r"</tg-emoji>\ufe0f", "</tg-emoji>",
+                   "".join(parts))
+
+
+MAINTENANCE_ADMIN_IDS = {int(ADMIN_ID)} if ADMIN_ID.isdigit() else set()
+
+
+def _make_maintenance_gate():
+    on = os.getenv("MAINTENANCE", "1") != "0"
+    ids = set(MAINTENANCE_ADMIN_IDS)
+    if ADMIN_ID:
+        try:
+            ids.add(int(ADMIN_ID))
+        except ValueError:
+            pass
+    text = ("\U0001f6e0 \u0411\u043e\u0442 \u043d\u0430 \u0442\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0445 \u0440\u0430\u0431\u043e\u0442\u0430\u0445. "
+            "\u0421\u043a\u043e\u0440\u043e \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f \u2014 \u0437\u0430\u0433\u043b\u044f\u043d\u0438 \u0447\u0443\u0442\u044c \u043f\u043e\u0437\u0436\u0435.")
+
+    async def _gate(handler, event, data):
+        if not on:
+            return await handler(event, data)
+        if event.message is not None:
+            uid = getattr(getattr(event.message, "from_user", None), "id", None)
+            if uid in ids:
+                return await handler(event, data)
+            try:
+                await event.message.answer(
+                    _cx(text), parse_mode=ParseMode.HTML)
+            except Exception as e:
+                log.debug("maintenance notice failed: %s", e)
+            return
+        if event.callback_query is not None:
+            uid = getattr(getattr(event.callback_query, "from_user", None),
+                          "id", None)
+            if uid in ids:
+                return await handler(event, data)
+            try:
+                await event.callback_query.answer(text, show_alert=True)
+            except Exception as e:
+                log.debug("maintenance cb-notice failed: %s", e)
+            return
+        return  # other update types from non-admins: held silently
+
+    return _gate
+
+
+
+# ── fsm persistence: flows survive restarts ─────────────
+FSM_FILE = Path(__file__).parent / "fsm_state.json"
+
+
+class PersistStorage(MemoryStorage):
+    """MemoryStorage with instant persistence: every state/data change is
+    flushed to FSM_FILE and committed to the repo, so restarts and
+    deploys resume user flows instead of killing them."""
+
+    def _flush(self) -> None:
+        try:
+            entries = []
+            for k, rec in self.storage.items():
+                st = getattr(rec, "state", None)
+                dat = getattr(rec, "data", None) or {}
+                if st is None and not dat:
+                    continue
+                entries.append({
+                    "bot_id": k.bot_id, "chat_id": k.chat_id,
+                    "user_id": k.user_id,
+                    "thread_id": getattr(k, "thread_id", 0) or 0,
+                    "biz": getattr(k, "business_connection_id", None) or "",
+                    "destiny": getattr(k, "destiny", "default") or "default",
+                    "state": getattr(st, "state", st) if st is not None else None,
+                    "data": dat,
+                })
+            text = json.dumps({"v": 1, "entries": entries},
+                              ensure_ascii=False, default=str)
+            try:
+                if FSM_FILE.exists() and FSM_FILE.read_text(
+                        encoding="utf-8") == text:
+                    return
+            except Exception:
+                pass
+            FSM_FILE.write_text(text, encoding="utf-8")
+            commit_file_to_repo("fsm_state.json", "fsm update", cooldown=15)
+        except Exception as e:
+            log.warning("fsm flush failed: %s", e)
+
+    async def set_state(self, key, state=None):
+        await super().set_state(key, state)
+        self._flush()
+
+    async def set_data(self, key, data):
+        await super().set_data(key, data)
+        self._flush()
+
+    async def update_data(self, key, data):
+        r = await super().update_data(key, data)
+        self._flush()
+        return r
+
+
+
+
+def fsm_restore(bot=None) -> None:
+    try:
+        if not FSM_FILE.exists():
+            return
+        j = json.loads(FSM_FILE.read_text(encoding="utf-8"))
+        dp = globals().get("_DP")
+        if dp is None:
+            return
+        from aiogram.fsm.storage.base import StorageKey
+        from aiogram.fsm.storage.memory import MemoryStorageRecord
+        bid = getattr(bot, "id", None)
+        n = 0
+        for e in j.get("entries", []):
+            try:
+                if bid and e.get("bot_id") != bid:
+                    continue
+                kw = {"bot_id": e["bot_id"], "chat_id": e["chat_id"],
+                      "user_id": e["user_id"]}
+                if e.get("thread_id"):
+                    kw["thread_id"] = e["thread_id"]
+                if e.get("biz"):
+                    kw["business_connection_id"] = e["biz"]
+                if e.get("destiny") and e["destiny"] != "default":
+                    kw["destiny"] = e["destiny"]
+                key = StorageKey(**kw)
+            except Exception:
+                continue
+            if key in dp.storage.storage:
+                continue   # live state wins over the persisted snapshot
+            dp.storage.storage[key] = MemoryStorageRecord(
+                state=e.get("state"), data=e.get("data") or {})
+            n += 1
+        if n:
+            log.info("fsm restored: %d flows", n)
+    except Exception as e:
+        log.warning("fsm restore failed: %s", e)
 
 
 # ── run ─────────────────────────────────────────────────
