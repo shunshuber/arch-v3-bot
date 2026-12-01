@@ -11,6 +11,7 @@ import os
 import random
 import re
 import shutil
+import signal
 import sqlite3
 import subprocess
 import threading
@@ -75,6 +76,10 @@ API_ID = int(os.getenv("API_ID") or "0")
 API_HASH = os.getenv("API_HASH") or ""
 POOL_CHAT_ID = os.getenv("POOL_CHAT_ID", "")
 ADMIN_ID = (os.getenv("ADMIN_ID", "").strip() or "8661362112")
+# a mirror child serves users with its own token but must not run the shared
+# background loops (watchdog would kick targets twice, star grant twice, etc.)
+MIRROR_CHILD = os.getenv("MIRROR_CHILD", "") == "1"
+MIRROR_ID = os.getenv("MIRROR_ID", "").strip()
 SOLVER_SERVICE = os.getenv("SOLVER_SERVICE", "2captcha").strip().lower()
 SOLVER_KEY = os.getenv("SOLVER_KEY", "").strip()
 WEB_COUNT = int(os.getenv("WEB_COUNT") or "8")
@@ -7257,51 +7262,303 @@ async def captcha_solve(cb: CallbackQuery, state: FSMContext):
 
 
 # ── rewards (promo only, wheel/case disabled) ───────────
-# ── mirrors (🪞) — главный бот рождает саб-ботов ───────
+# ── mirrors (🪞) — real sub-bots on the owner's own BotFather token ──────
 class MirrorCreateFSM(StatesGroup):
     token = State()
 
 
-@router.callback_query(F.data == "menu:mirror_add")
-async def menu_mirror_add(cb: CallbackQuery, state: FSMContext):
+_MIRROR_ICON = {"running": "🟢", "stopped": "⚪", "crashed": "🔴", "dead": "🔴"}
+_MIRROR_WORD = {"running": "работает", "stopped": "остановлено",
+                "crashed": "упало", "dead": "не запущено"}
+
+
+def _mirror_mod():
     try:
-        from mirror import count_mirrors, MIRROR_MAX
-        n = count_mirrors(cb.from_user.id)
-    except ImportError:
-        await cb.answer("mirrors module missing")
-        return
-    if n >= MIRROR_MAX:
-        await cb.answer(f"лимит зеркал ({MIRROR_MAX})", show_alert=True)
-        return
-    await state.set_state(MirrorCreateFSM.token)
-    await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>  \u00b7  🪞 Зеркало")
-            + "\n\n\U0001f4e5 Пришли <b>BotFather token</b> зеркала:"
-            + "\n<i>формат:</i> <code>1234:ABC...</code>"
-        )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="menu:mirror_list")],
-        ]))
+        import mirror
+        return mirror
+    except Exception:
+        return None
+
+
+def _mirror_dur(sec: float) -> str:
+    sec = int(max(0, sec))
+    if sec < 60:
+        return f"{sec} с"
+    if sec < 3600:
+        return f"{sec // 60} мин"
+    if sec < 86400:
+        return f"{sec // 3600} ч {sec % 3600 // 60} мин"
+    return f"{sec // 86400} дн {sec % 86400 // 3600} ч"
+
+
+def _mirror_state_text(m: dict) -> str:
+    st = m.get("state") or "dead"
+    out = f"{_MIRROR_ICON.get(st, '⚪')} {_MIRROR_WORD.get(st, st)}"
+    if m.get("running"):
+        out += f" · {_mirror_dur(m.get('uptime') or 0)}"
+    return out
+
+
+def _mirror_allowed(cb, mirror, mid: str) -> dict | None:
+    """Owner or admin only; None means 'not yours, stay quiet'."""
+    rec = mirror.get(mid)
+    if not rec:
+        return None
+    if (int(rec.get("owner") or 0) != int(cb.from_user.id)
+            and str(cb.from_user.id) != str(ADMIN_ID)):
+        return None
+    return rec
+
+
+def _mirror_card_kb(mid: str, running: bool, username: str) -> InlineKeyboardMarkup:
+    if running:
+        row1 = [InlineKeyboardButton(text="Перезапустить", icon_custom_emoji_id="5312241539987020022",
+                                     callback_data=f"mirror:restart:{mid}"),
+                InlineKeyboardButton(text="Остановить", icon_custom_emoji_id="5330115548907461569",
+                                     callback_data=f"mirror:stop:{mid}")]
+    else:
+        row1 = [InlineKeyboardButton(text="Запустить", icon_custom_emoji_id="5456140674028019486",
+                                     callback_data=f"mirror:start:{mid}")]
+    return InlineKeyboardMarkup(inline_keyboard=[
+        row1,
+        [InlineKeyboardButton(text="Открыть", url=f"https://t.me/{username}"),
+         InlineKeyboardButton(text="Логи", icon_custom_emoji_id="5296369303661067030",
+                              callback_data=f"mirror:logs:{mid}")],
+        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id="5330115548907461569",
+                              callback_data=f"mirror:del:{mid}"),
+         InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+                              callback_data="menu:mirror_list")],
+    ])
+
+
+def _mirror_card_text(m: dict) -> str:
+    st = m.get("state") or "dead"
+    out = [bq(f"<b>{NAME}</b>  ·  🪞 Зеркало"), ""]
+    out.append(f"🪞 <b>@{html_mod.escape(str(m.get('username') or '?'))}</b>")
+    out.append(_mirror_state_text(m))
+    out.append(f"перезапусков: <b>{m.get('restarts') or 0}</b>")
+    if m.get("pid"):
+        out.append(f"pid: <code>{m['pid']}</code>")
+    if m.get("created"):
+        out.append("создано: " + datetime.fromtimestamp(m["created"]).strftime("%d.%m %H:%M"))
+    if m.get("last_error"):
+        out.append(f"\n❗ <i>{html_mod.escape(str(m['last_error'])[:180])}</i>")
+    out.append("\n<i>зеркало — отдельный Arch V3: свои юзеры через вашего бота, "
+               "общая база и пул</i>")
+    return "\n".join(out)
+
+
+async def _mirror_paint(cb, mid: str) -> None:
+    mirror = _mirror_mod()
+    m = mirror.status(mid)
+    await ui_edit(cb.message, _cx(_mirror_card_text(m)),
+                  _mirror_card_kb(mid, m["running"], m["username"]))
     await cb.answer()
 
 
 @router.callback_query(F.data == "menu:mirror_list")
 async def menu_mirror_list(cb: CallbackQuery, state: FSMContext):
-    try:
-        from mirror import list_mirrors_for, register_mirror, start_mirror, count_mirrors, MIRROR_MAX
-    except ImportError:
-        await cb.answer("mirrors module missing")
+    mirror = _mirror_mod()
+    if not mirror:
+        await cb.answer("модуль зеркал недоступен", show_alert=True)
         return
-    mirrors = list_mirrors_for(cb.from_user.id)
-    kb_rows = [[InlineKeyboardButton(
-        text=f"🪞 @{m['username']}", url=f"https://t.me/{m['username']}")] for m in mirrors]
-    kb_rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id="5341715473882955310", callback_data="menu:mirror_add")])
-    kb_rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")])
-    text = (
-        bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
-        + f"\n\nВаши зеркала: <b>{len(mirrors)}</b> / {MIRROR_MAX}"
-        + "\n<i>каждое зеркало работает как отдельный Arch V3</i>"
-    )
-    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=kb_rows))
+    if MIRROR_CHILD:
+        await cb.answer("в зеркале управление зеркалами выключено", show_alert=True)
+        return
+    mirrors = mirror.for_owner(cb.from_user.id)
+    states = [mirror.status(m["id"]) for m in mirrors]
+    alive = sum(1 for s in states if s["running"])
+    rows = [[InlineKeyboardButton(
+        text=f"🪞 @{s['username']} · {_MIRROR_ICON.get(s['state'], '⚪')}",
+        callback_data=f"mirror:card:{s['id']}")] for s in states]
+    if str(cb.from_user.id) == str(ADMIN_ID):
+        rows.append([InlineKeyboardButton(text="Все зеркала", icon_custom_emoji_id="5375338737028841420",
+                                          callback_data="mirror:all")])
+    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id="5341715473882955310",
+                                      callback_data="menu:mirror_add")])
+    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+                                      callback_data="back:home")])
+    text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
+            + f"\n\nВаших зеркал: <b>{len(mirrors)}</b> / {mirror.MIRROR_MAX}"
+            + f" · работают: <b>{alive}</b>")
+    if not mirrors:
+        text += "\n<i>пока пусто — добавьте токен от BotFather</i>"
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=rows))
+    await cb.answer()
+
+
+@router.callback_query(F.data == "mirror:all")
+async def mirror_all(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    if not mirror or str(cb.from_user.id) != str(ADMIN_ID):
+        await cb.answer()
+        return
+    rows = []
+    for s in mirror.all_mirrors():
+        st = mirror.status(s["id"])
+        owner = f"<code>{s.get('owner')}</code>"
+        rows.append([InlineKeyboardButton(
+            text=f"🪞 @{st['username']} · {_MIRROR_ICON.get(st['state'], '⚪')} · {owner}",
+            callback_data=f"mirror:card:{s['id']}")])
+    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+                                      callback_data="menu:mirror_list")])
+    alive = sum(1 for s in mirror.all_mirrors() if mirror.status(s["id"])["running"])
+    text = (bq(f"<b>{NAME}</b>  ·  🪞 Все зеркала")
+            + f"\n\nвсего: <b>{len(mirror.all_mirrors())}</b> · работают: <b>{alive}</b>")
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=rows))
+    await cb.answer()
+
+
+@router.callback_query(F.data.startswith("mirror:card:"))
+async def mirror_card(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror or not _mirror_allowed(cb, mirror, mid):
+        await cb.answer()
+        return
+    await _mirror_paint(cb, mid)
+
+
+@router.callback_query(F.data.startswith("mirror:start:"))
+async def mirror_start(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror or not _mirror_allowed(cb, mirror, mid):
+        await cb.answer()
+        return
+    mirror.set_enabled(mid, True)
+    ok, err = mirror.spawn(mid)
+    if not ok:
+        await cb.answer(f"не поднялось: {err}", show_alert=True)
+        return
+    await _mirror_paint(cb, mid)
+
+
+@router.callback_query(F.data.startswith("mirror:stop:"))
+async def mirror_stop(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror or not _mirror_allowed(cb, mirror, mid):
+        await cb.answer()
+        return
+    mirror.set_enabled(mid, False)
+    mirror.stop(mid)
+    await _mirror_paint(cb, mid)
+
+
+@router.callback_query(F.data.startswith("mirror:restart:"))
+async def mirror_restart(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror or not _mirror_allowed(cb, mirror, mid):
+        await cb.answer()
+        return
+    mirror.set_enabled(mid, True)
+    mirror.stop(mid)
+    await asyncio.sleep(2)
+    ok, err = mirror.spawn(mid)
+    await cb.answer("перезапущено" if ok else f"ошибка: {err}")
+    await _mirror_paint(cb, mid)
+
+
+@router.callback_query(F.data.startswith("mirror:logs:"))
+async def mirror_logs(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror or not _mirror_allowed(cb, mirror, mid):
+        await cb.answer()
+        return
+    m = mirror.status(mid)
+    lines = mirror.tail(mid, 12)
+    body = html_mod.escape("\n".join(lines)) if lines else "лог пуст — зеркало ещё не запускалось"
+    text = (bq(f"<b>{NAME}</b>  ·  🪞 @{html_mod.escape(str(m['username']))}")
+            + f"\n{_mirror_state_text(m)}"
+            + f"\n\n<pre>{body[-1800:]}</pre>")
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Обновить", icon_custom_emoji_id="5312241539987020022",
+                              callback_data=f"mirror:logs:{mid}")],
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+                              callback_data=f"mirror:card:{mid}")],
+    ]))
+    await cb.answer()
+
+
+@router.callback_query(F.data.startswith("mirror:del:"))
+async def mirror_del(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror:
+        await cb.answer()
+        return
+    rec = _mirror_allowed(cb, mirror, mid)
+    if not rec:
+        await cb.answer()
+        return
+    text = (bq(f"<b>{NAME}</b>  ·  🪞 Удаление")
+            + f"\n\nУдалить <b>@{html_mod.escape(str(rec.get('username')))}</b>?"
+            + "\n<i>процесс будет остановлен, токен удалён из реестра. "
+              "Сам бот в BotFather останется.</i>")
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id="5330115548907461569",
+                              callback_data=f"mirror:del2:{mid}")],
+        [InlineKeyboardButton(text="Отмена", icon_custom_emoji_id="5416041192905265756",
+                              callback_data=f"mirror:card:{mid}")],
+    ]))
+    await cb.answer()
+
+
+@router.callback_query(F.data.startswith("mirror:del2:"))
+async def mirror_del2(cb: CallbackQuery):
+    mirror = _mirror_mod()
+    mid = cb.data.rsplit(":", 1)[-1]
+    if not mirror:
+        await cb.answer()
+        return
+    rec = _mirror_allowed(cb, mirror, mid)
+    if not rec:
+        await cb.answer()
+        return
+    name = rec.get("username")
+    mirror.remove(mid)
+    await cb.answer("удалено")
+    mirrors = mirror.for_owner(cb.from_user.id)
+    rows = [[InlineKeyboardButton(
+        text=f"🪞 @{mirror.status(m['id'])['username']} · "
+             f"{_MIRROR_ICON.get(mirror.status(m['id'])['state'], '⚪')}",
+        callback_data=f"mirror:card:{m['id']}")] for m in mirrors]
+    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id="5341715473882955310",
+                                      callback_data="menu:mirror_add")])
+    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+                                      callback_data="back:home")])
+    text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
+            + f"\n\n@{html_mod.escape(str(name))} удалено."
+            + f"\nВаших зеркал: <b>{len(mirrors)}</b> / {mirror.MIRROR_MAX}")
+    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=rows))
+
+
+@router.callback_query(F.data == "menu:mirror_add")
+async def menu_mirror_add(cb: CallbackQuery, state: FSMContext):
+    mirror = _mirror_mod()
+    if not mirror:
+        await cb.answer("модуль зеркал недоступен", show_alert=True)
+        return
+    if MIRROR_CHILD:
+        await cb.answer("в зеркале управление зеркалами выключено", show_alert=True)
+        return
+    n = mirror.count(cb.from_user.id)
+    if n >= mirror.MIRROR_MAX:
+        await cb.answer(f"лимит зеркал ({mirror.MIRROR_MAX})", show_alert=True)
+        return
+    await state.set_state(MirrorCreateFSM.token)
+    await ui_edit(cb.message, _cx((
+            bq(f"<b>{NAME}</b>  ·  🪞 Зеркало")
+            + "\n\n📥 Пришли <b>BotFather token</b> зеркала:"
+            + "\n<i>формат:</i> <code>1234:ABC...</code>"
+            + "\n<i>токен шифруется перед записью в реестр</i>"
+        )), InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+                                  callback_data="menu:mirror_list")],
+        ]))
     await cb.answer()
 
 
@@ -7309,33 +7566,51 @@ async def menu_mirror_list(cb: CallbackQuery, state: FSMContext):
 async def mirror_token(msg: Message, state: FSMContext):
     raw = (msg.text or "").strip()
     await state.clear()
-    try:
-        from mirror import validate_token, register_mirror, start_mirror, count_mirrors, MIRROR_MAX
-    except ImportError:
+    mirror = _mirror_mod()
+    if not mirror:
+        return
+    if MIRROR_CHILD:
+        await msg.answer("в зеркале управление зеркалами выключено")
         return
     if ":" not in raw or len(raw) < 30:
-        await msg.answer(_cx("❌ Неверный формат токена. `1234:ABC...`"), parse_mode=ParseMode.HTML)
+        await msg.answer(_cx("❌ Неверный формат токена. <code>1234:ABC...</code>"),
+                         parse_mode=ParseMode.HTML)
         return
     wait = await msg.answer("⏳ Проверяю токен...")
-    bot_username = await validate_token(raw)
+    bot_username = await mirror.validate_token(raw)
     try:
         await wait.delete()
     except Exception:
         pass
     if not bot_username:
-        await msg.answer("❌ Токен невалидный.")
+        await msg.answer("❌ Токен невалидный: Bot API не подтвердил.")
         return
-    ok = register_mirror(msg.from_user.id, raw, bot_username)
-    if not ok:
-        n = count_mirrors(msg.from_user.id)
-        await msg.answer(_cx(f"❌ Токен уже есть / лимит ({n})"),
+    mid, err = mirror.register(msg.from_user.id, raw, bot_username)
+    if not mid:
+        await msg.answer(_cx(f"❌ Не добавлено: {html_mod.escape(err)}"),
                          parse_mode=ParseMode.HTML)
         return
-    start_mirror(raw)
-    n = count_mirrors(msg.from_user.id)
-    await msg.answer(_cx(
-        f"✅ Зеркало работает!\n🤖 @{bot_username}\n📊 Всего зеркал: {n}"),
-        parse_mode=ParseMode.HTML)
+    ok, spawn_err = mirror.spawn(mid)
+    m = mirror.status(mid)
+    text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркало добавлено")
+            + f"\n\n🤖 <b>@{html_mod.escape(bot_username)}</b>"
+            + f"\n{_mirror_state_text(m)}")
+    if not ok:
+        text += f"\n❗ <i>{html_mod.escape(spawn_err)}</i>"
+    text += f"\nВсего зеркал: <b>{mirror.count(msg.from_user.id)}</b> / {mirror.MIRROR_MAX}"
+    await msg.answer(_cx(text), parse_mode=ParseMode.HTML,
+                     reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                         [InlineKeyboardButton(text="Открыть", url=f"https://t.me/{bot_username}")],
+                         [InlineKeyboardButton(text="Карточка", icon_custom_emoji_id="5375338737028841420",
+                                               callback_data=f"mirror:card:{mid}")],
+                     ]))
+    try:
+        asyncio.create_task(push_send_log("🪞 Зеркало добавлено", [
+            f"@{bot_username} · <code>{mid}</code>",
+            f"владелец: {_owner_tag(msg.from_user.id)}",
+        ]))
+    except Exception:
+        pass
 
 
 @router.message(Captcha.solve, F.text.regexp(r"^/promo\s+(\S+)$"))
@@ -13453,6 +13728,41 @@ class _SlowUpdate:
                             type(event).__name__)
 
 
+async def _mirror_child_loop(dp) -> None:
+    """Serve mirror users with the mirror's own token.
+
+    Same files, same handlers, no background loops: the watchdog, the star
+    grant loop and the transplant worker must run exactly once per pool, and
+    that is the main process."""
+    global _BOT
+    log.info("mirror child %s: own token, shared files, no background loops", MIRROR_ID)
+    try:
+        loop = asyncio.get_running_loop()
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            # graceful stop: polling is closed before the process dies, so a
+            # restart does not leave Telegram holding the old getUpdates slot
+            loop.add_signal_handler(
+                sig, lambda: asyncio.ensure_future(dp.stop_polling()))
+    except (NotImplementedError, AttributeError, RuntimeError):
+        pass
+    while True:
+        bot = Bot(token=BOT_TOKEN)
+        _BOT = bot
+        try:
+            store.init(bot, BOT_TOKEN)
+            await dp.start_polling(bot)
+            break
+        except TelegramNetworkError as e:
+            log.error("mirror network down: %s — retry in 5s", e)
+        except Exception as e:
+            log.error("mirror polling crashed: %s — retry in 5s", e)
+        try:
+            await bot.session.close()
+        except Exception:
+            pass
+        await asyncio.sleep(5)
+
+
 async def main():
     if not BOT_TOKEN:
         log.error("BOT_TOKEN missing")
@@ -13460,7 +13770,7 @@ async def main():
     if ARCH_CASHIER:
         await cashier_main()
         return
-    dp = Dispatcher(storage=PersistStorage())
+    dp = Dispatcher(storage=MemoryStorage() if MIRROR_CHILD else PersistStorage())
     globals()["_DP"] = dp
     dp.include_router(router)
     # ── maintenance gate: boss only, everyone else gets the notice ──────
@@ -13471,26 +13781,26 @@ async def main():
     log.info("%s starting... sessions=%d proxies=%d paid=%d",
              NAME, n, p, len(load_paid_proxies()))
 
+    if MIRROR_CHILD:
+        await _mirror_child_loop(dp)
+        return
+
 
     # paid static proxies are the pin pool now \u2014 the free farm stays FROZEN
     # (proxies.txt kept as fallback; harvesting only via method-test.yml)
     log.info("paid proxies: %d | free fallback: %d",
              len(load_paid_proxies()), len(load_proxies()))
 
-    # mirror sub-bots: restart any previously-registered mirrors before main polling
-    try:
-        from mirror import _mirror_store, start_mirror
-        mstore = _mirror_store()
-        for tok, vminfo in mstore.items():
-            try:
-                start_mirror(tok)
-            except Exception as e:
-                log.warning("mirror %s failed to start: %s", vminfo.get("username"), e)
-        n_mirrors = sum(1 for v in mstore.values())
-        if n_mirrors:
-            log.info("mirrors started: %d", n_mirrors)
-    except Exception as e:
-        log.warning("mirror submodule unavailable: %s", e)
+    # mirror sub-bots: real child processes, restarted and supervised here
+    if not MIRROR_CHILD:
+        try:
+            import mirror
+            started = mirror.spawn_all()
+            log.info("mirror supervisor: %d/%d running", started,
+                     len(mirror.all_mirrors()))
+            asyncio.create_task(mirror.supervise())
+        except Exception as e:
+            log.warning("mirror supervisor unavailable: %s", e)
 
     # retry the whole polling loop on network hiccups
     global _BOT, _BOT_STARTED

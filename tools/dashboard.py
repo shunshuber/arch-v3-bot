@@ -331,6 +331,26 @@ def collect_promo():
             "activations": sum(r["uses"] for r in rows), "rows": rows[:15]}
 
 
+def collect_mirrors():
+    data = load_json("mirrors.json", {})
+    recs = []
+    if isinstance(data, dict):
+        if data.get("version") == 2:
+            recs = list((data.get("mirrors") or {}).values())
+        else:
+            recs = list(data.values())
+    recs = [r for r in recs if isinstance(r, dict)]
+    owners = Counter(str(r.get("owner")) for r in recs)
+    rows = [{
+        "name": r.get("username") or "?",
+        "owner": mask(r.get("owner")) if r.get("owner") else "—",
+        "created": iso(r.get("created") or NOW)[:10],
+        "state": "включено" if r.get("enabled", True) else "выключено",
+        "restarts": int(r.get("restarts") or 0),
+    } for r in recs]
+    return {"total": len(recs), "owners": len(owners), "rows": rows}
+
+
 def collect_methods():
     cool = load_json("method_cooldown.json", {})
     methods = Counter()
@@ -745,6 +765,7 @@ def build_html(stats):
     wd = stats["watchdog"]
     promo = stats["promo"]
     meth = stats["methods"]
+    mirrors = stats["mirrors"]
 
     bot, refresh, watch = h["bot"], h["refresh"], h["watch"]
     live_ok = bot["ok"] and not (bot["pending"] or 0) > 50 and not bot["webhook"]
@@ -820,6 +841,14 @@ def build_html(stats):
 
     ref_rows = [[f'<span class="mono">{esc(r["id"])}</span>',
                  f'<span class="mono">{fmt(r["refs"])}</span>'] for r in u["top_refs"]]
+
+    mirror_rows = [[f'<span class="mono">@{esc(r["name"])}</span>',
+                    f'<span class="mono">{esc(r["owner"])}</span>',
+                    esc(r["created"]),
+                    f'<span class="tag {"ok" if r["state"] == "включено" else ""}">'
+                    f'{esc(r["state"])}</span>',
+                    f'<span class="mono">{fmt(r["restarts"])}</span>']
+                   for r in mirrors["rows"]]
 
     runs_rows = [[esc((r["started"] or "")[:16]), run_tag(r),
                   esc(r["event"] or ""), human_age(r["age_min"]),
@@ -967,6 +996,15 @@ def build_html(stats):
   </div>
 </section>
 
+<section>
+  <div class="sh"><h2>Зеркала</h2>
+    <span class="note">всего {mirrors["total"]} · владельцев {mirrors["owners"]}
+    · процесс живёт в боте, здесь только реестр</span></div>
+  <div class="card">
+    {table(["бот", "владелец", "создано", "реестр", "стартов"], mirror_rows, right_from=4)}
+  </div>
+</section>
+
 <footer>
   <span>снимок {esc(stats["generated_at"])} · {esc(str(stats["build_ms"]))} ms сборки</span>
   <span>данные обезличены · id и ники замаскированы</span>
@@ -1009,6 +1047,7 @@ def build():
         "watchdog": collect_watchdog(),
         "promo": collect_promo(),
         "methods": collect_methods(),
+        "mirrors": collect_mirrors(),
         "series": {
             "days": days,
             "new": users["series"]["new"],
