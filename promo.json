@@ -12,6 +12,17 @@
    "created": 1796109773.4899142,
    "active": true,
    "note": ""
+  },
+  "3MINUTES": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796113178.24058,
+   "active": true,
+   "note": ""
   }
  }
 }
