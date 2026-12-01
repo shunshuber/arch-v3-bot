@@ -2767,7 +2767,9 @@ async def bot_probe_target(bot_username: str) -> dict:
 # and stagger the wave so it never reads as one controller.
 REPORT_LEDGER_FILE = Path(__file__).parent / "report_ledger.json"
 SESSION_STATUS_FILE = Path(__file__).parent / "session_status.json"
-REPORTS_PER_SESSION_DAY = int(os.getenv("REPORTS_PER_SESSION_DAY") or "3")
+# 3/day emptied the whole pool after two launches (20 live sessions
+# x 3 = 60 reports), then every run reported "all sessions refused".
+REPORTS_PER_SESSION_DAY = int(os.getenv("REPORTS_PER_SESSION_DAY") or "12")
 
 
 def _status_load() -> dict:
@@ -2811,6 +2813,38 @@ def _ledger_save(led: dict) -> None:
                             cooldown=120)
     except Exception:
         pass
+
+
+def pool_status_line() -> str:
+    """Why the pool is empty, in one line.
+
+    A launch with zero usable sessions returns an empty details list, and the
+    fail screen then said "все сессии отказали, причина не указана" — it looked
+    like Telegram rejected us while the real reason was the daily quota."""
+    led = _ledger_load()
+    dead = {str(x) for x in (_status_load().get("dead") or [])}
+    files = load_sessions()
+    now = time.time()
+    today = time.strftime("%Y-%m-%d")
+    quota = rest = 0
+    for s in files:
+        if s.stem in dead:
+            continue
+        e = led.get(s.stem) or {}
+        if float(e.get("rest_until") or 0) > now:
+            rest += 1
+        elif (e.get("day") == today
+              and (e.get("day_count") or 0) >= REPORTS_PER_SESSION_DAY):
+            quota += 1
+    parts = [f"живых {len(files) - len(dead)}"]
+    if quota:
+        parts.append(f"дневной лимит {quota}"
+                     f" ({REPORTS_PER_SESSION_DAY}/сессия)")
+    if rest:
+        parts.append(f"остывают {rest}")
+    if dead:
+        parts.append(f"мёртвых {len(dead)}")
+    return "пул: " + ", ".join(parts)
 
 
 def session_usable(name: str, ledger: dict | None = None) -> tuple[bool, str]:
@@ -9532,7 +9566,7 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         errs = [str(d.get("err") or "") for d in res["details"]
                 if not d.get("ok") and d.get("err")]
         why = html_mod.escape(
-            (errs[0] if errs else "все сессии отказали, причина не указана")[:400])
+            (errs[0] if errs else pool_status_line())[:400])
         try:
             _watch_remove_one(cb.from_user.id, tgt_raw)
         except Exception:
