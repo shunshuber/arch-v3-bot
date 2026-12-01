@@ -4,8 +4,10 @@
    "kind": "days",
    "value": 1,
    "max_uses": 1,
-   "uses": 0,
-   "used_by": [],
+   "uses": 1,
+   "used_by": [
+    "8750423434"
+   ],
    "expires": 0.0,
    "created": 1796109773.4899142,
    "active": true,
