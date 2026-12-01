@@ -245,8 +245,9 @@ def spawn(mid: str) -> tuple[bool, str]:
         "MIRROR_OWNER": str(rec.get("owner") or ""),
         "PYTHONUNBUFFERED": "1",
     })
-    # a mirror must never run the cashier / transplant worker of the main bot
-    for k in ("ARCH_CASHIER", "TRANSPLANT_WORKER", "MAIN_BOT_TOKEN"):
+    # a mirror must never run the cashier / transplant worker of the main bot;
+    # MAIN_BOT_TOKEN stays so mirror activity is still logged by the main bot
+    for k in ("ARCH_CASHIER", "TRANSPLANT_WORKER"):
         env.pop(k, None)
 
     LOG_DIR.mkdir(parents=True, exist_ok=True)
