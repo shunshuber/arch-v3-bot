@@ -1,5 +1,5 @@
 {
- "seq": 12,
+ "seq": 13,
  "items": [
   {
    "id": 8,
@@ -57,6 +57,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796340408.078527
+  },
+  {
+   "id": 13,
+   "uid": 8885570193,
+   "kind": "entity",
+   "entity": "lezginskiee",
+   "msg_id": 64133,
+   "raw": "https://t.me/lezginskiee/64133",
+   "status": "alive",
+   "until": 1796361135.338206
   }
  ],
  "dead": {}
