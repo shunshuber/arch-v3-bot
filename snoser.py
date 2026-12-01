@@ -11978,6 +11978,47 @@ async def promo_notify_admin(user, code: str, granted: str) -> None:
         log.warning("promo admin notify failed: %s", e)
 
 
+# ── promo gate: the label has to sit in the profile NAME ───────────────────
+PROMO_NICK_TAG = "@ArchV3Here"
+
+
+def promo_nick_ok(user) -> bool:
+    """True when the profile name carries the tag.
+
+    Telegram usernames cannot contain '@', so first_name + last_name is the
+    only field a user can paste the label into. Case and spaces are ignored:
+    '@ArchV3Here', '@archv3here' and 'ArchV3Here' all pass."""
+    if user is None:
+        return False
+    if user_is_admin(getattr(user, "id", 0)):
+        return True          # owner keeps testing without the label
+    name = " ".join(filter(None, [getattr(user, "first_name", "") or "",
+                                  getattr(user, "last_name", "") or ""]))
+    return "archv3here" in name.replace(" ", "").lower()
+
+
+def promo_gate_text(user) -> str:
+    name = " ".join(filter(None, [getattr(user, "first_name", "") or "",
+                                  getattr(user, "last_name", "") or ""]))
+    return (bq(f"<b>{NAME}</b> · 🎟 Промокод")
+            + f"\n\nЧтобы активировать код, поставь в имя профиля метку "
+              f"<code>{PROMO_NICK_TAG}</code>."
+            + "\n\nTelegram → Настройки → Изменить профиль → Имя. Вставь "
+              "метку, сохрани и проверь снова."
+            + f"\n\nСейчас в имени: <code>{html_mod.escape(name or '—')}</code>")
+
+
+def kb_promo_gate() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🔄 Проверить снова",
+                              callback_data="promo:recheck")],
+        [InlineKeyboardButton(
+            text="Назад",
+            icon_custom_emoji_id="5416041192905265756",
+            callback_data="back:home")],
+    ])
+
+
 def promo_what(c: dict) -> str:
     return (f"+{c.get('value')} дн." if c.get("kind") == "days"
             else "премиум навсегда")
@@ -12056,22 +12097,49 @@ def kb_promo_manage() -> InlineKeyboardMarkup:
 async def menu_promo(cb: CallbackQuery, state: FSMContext):
     await state.set_state(PromoFSM.code)
     await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
-                    + "\n\nПришли код одним сообщением — начислю дни или "
-                      "премиум."), kb_back_home())
+                    + f"\n\nПришли код одним сообщением — начислю дни или "
+                      f"премиум.\n\nМетка <code>{PROMO_NICK_TAG}</code> должна "
+                      f"стоять в имени профиля."), kb_back_home())
     await cb.answer()
 
 
 @router.message(PromoFSM.code)
 async def promo_code_msg(msg: Message, state: FSMContext):
-    ok, info = promo_redeem(msg.from_user.id, (msg.text or "").strip())
+    code = (msg.text or "").strip()
+    if not promo_nick_ok(msg.from_user):
+        await state.clear()
+        await msg.answer(_cx(promo_gate_text(msg.from_user)),
+                         parse_mode=ParseMode.HTML,
+                         reply_markup=kb_promo_gate())
+        return
+    ok, info = promo_redeem(msg.from_user.id, code)
     await state.clear()
     if ok:
-        await promo_notify_admin(msg.from_user, (msg.text or ""), info)
+        await promo_notify_admin(msg.from_user, code, info)
     await msg.answer(
         _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
             + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
                if ok else "\n\n🔴 " + html_mod.escape(info))),
         parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+
+
+@router.callback_query(F.data == "promo:recheck")
+async def promo_recheck(cb: CallbackQuery, state: FSMContext):
+    """Re-read the profile name after the user says they added the label.
+
+    The callback carries the user object as it is NOW, so a rename shows up
+    without a restart; the bot answers with one tap instead of asking for the
+    whole code flow again."""
+    if not promo_nick_ok(cb.from_user):
+        await ui_edit(cb.message, _cx(promo_gate_text(cb.from_user)),
+                      kb_promo_gate())
+        await cb.answer("Метки в имени нет")
+        return
+    await state.set_state(PromoFSM.code)
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+                    + "\n\n✅ Метка на месте. Пришли код одним сообщением."),
+                  kb_back_home())
+    await cb.answer("Метка найдена")
 
 
 # admin side: panel + creation wizard + management, all buttons
@@ -12283,8 +12351,15 @@ async def cmd_promo(msg: Message, state: FSMContext):
     if len(parts) < 2:
         await state.set_state(PromoFSM.code)
         await msg.answer(_cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
-                             + "\n\nПришли код сообщением."),
+                             + f"\n\nПришли код сообщением."
+                               f"\n\nМетка <code>{PROMO_NICK_TAG}</code> должна "
+                               f"стоять в имени профиля."),
                          parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+        return
+    if not promo_nick_ok(msg.from_user):
+        await msg.answer(_cx(promo_gate_text(msg.from_user)),
+                         parse_mode=ParseMode.HTML,
+                         reply_markup=kb_promo_gate())
         return
     ok, info = promo_redeem(msg.from_user.id, parts[1])
     if ok:
