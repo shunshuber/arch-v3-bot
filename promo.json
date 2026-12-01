@@ -51,6 +51,17 @@
    "created": 1796137903.3959367,
    "active": true,
    "note": ""
+  },
+  "ARCHV3": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796139055.498461,
+   "active": true,
+   "note": ""
   }
  }
 }
