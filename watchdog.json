@@ -141,7 +141,8 @@
    "msg_id": 967252,
    "raw": "https://t.me/chatik_dnr_lnr/967252",
    "status": "alive",
-   "until": 1796406075.1895294
+   "until": 1796406075.1895294,
+   "last_ping": 1796146931.1500864
   }
  ],
  "dead": {}
