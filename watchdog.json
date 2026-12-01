@@ -1,5 +1,5 @@
 {
- "seq": 16,
+ "seq": 17,
  "items": [
   {
    "id": 8,
@@ -81,6 +81,16 @@
    "until": 1796380418.8566625,
    "last_ping": 1796121320.9945998,
    "silent": true
+  },
+  {
+   "id": 17,
+   "uid": 8905108383,
+   "kind": "entity",
+   "entity": "dipxchat",
+   "msg_id": 162525,
+   "raw": "https://t.me/dipxchat/162525",
+   "status": "alive",
+   "until": 1796396323.5792847
   }
  ],
  "dead": {}
