@@ -26,7 +26,7 @@
   "username": "ru_reports",
   "name": "violence",
   "first_seen": "2026-11-12T06:24:28",
-  "last_seen": "2026-12-01T15:55:02",
+  "last_seen": "2026-12-01T20:03:55",
   "ref_by": null,
   "refs": [],
   "ref_grants": 0,
@@ -416,7 +416,8 @@
   "refs": [
    8738888122,
    7026304658,
-   8479370014
+   8479370014,
+   5221781764
   ],
   "ref_grants": 0,
   "deep_refs": 0
@@ -767,7 +768,7 @@
   "username": "piskazaur",
   "name": "ɸᴩᴀнцуз #ᴀʙᴜsᴇ",
   "first_seen": "2026-11-17T12:34:58",
-  "last_seen": "2026-12-01T15:46:37",
+  "last_seen": "2026-12-01T17:40:28",
   "ref_by": null,
   "refs": [],
   "ref_grants": 0,
@@ -943,7 +944,7 @@
   "username": "aluzuv",
   "name": "Анюта",
   "first_seen": "2026-11-20T13:12:36",
-  "last_seen": "2026-12-01T09:02:52",
+  "last_seen": "2026-12-01T17:10:29",
   "ref_by": null,
   "refs": [],
   "ref_grants": 0,
@@ -28476,7 +28477,7 @@
   "username": "anodoxx",
   "name": "⌕ Листопадов Волефрамов",
   "first_seen": "2026-11-29T19:10:59",
-  "last_seen": "2026-12-01T04:53:48",
+  "last_seen": "2026-12-01T17:45:36",
   "ref_by": null,
   "refs": [],
   "ref_grants": 0,
@@ -28804,6 +28805,39 @@
   "first_seen": "2026-12-01T16:07:06",
   "last_seen": "2026-12-01T16:07:06",
   "ref_by": 1055505009,
+  "refs": [],
+  "ref_grants": 0,
+  "deep_refs": 0
+ },
+ "5221781764": {
+  "id": 5221781764,
+  "username": "xxxwiiuxll",
+  "name": "lorenll#3:34",
+  "first_seen": "2026-12-01T16:20:01",
+  "last_seen": "2026-12-01T16:20:01",
+  "ref_by": 1055505009,
+  "refs": [],
+  "ref_grants": 0,
+  "deep_refs": 0
+ },
+ "7631173114": {
+  "id": 7631173114,
+  "username": "swatluk",
+  "name": "physmat 404",
+  "first_seen": "2026-12-01T18:23:13",
+  "last_seen": "2026-12-01T18:23:13",
+  "ref_by": null,
+  "refs": [],
+  "ref_grants": 0,
+  "deep_refs": 0
+ },
+ "6028589640": {
+  "id": 6028589640,
+  "username": "TheLonely2",
+  "name": "Alex • куплю NFT",
+  "first_seen": "2026-12-01T18:46:50",
+  "last_seen": "2026-12-01T18:46:50",
+  "ref_by": null,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
