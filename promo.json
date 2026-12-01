@@ -69,8 +69,12 @@
    "kind": "days",
    "value": 1,
    "max_uses": 3,
-   "uses": 0,
-   "used_by": [],
+   "uses": 3,
+   "used_by": [
+    "5973077171",
+    "274747260",
+    "8885570193"
+   ],
    "expires": 0.0,
    "created": 1796139460.4573302,
    "active": true,
