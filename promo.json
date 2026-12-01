@@ -64,6 +64,17 @@
    "created": 1796139055.498461,
    "active": true,
    "note": ""
+  },
+  "EASYZNOZ": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 3,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796139460.4573302,
+   "active": true,
+   "note": ""
   }
  }
 }
