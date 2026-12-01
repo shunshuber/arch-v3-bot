@@ -67,16 +67,6 @@
    "raw": "https://t.me/lezginskiee/64133",
    "status": "alive",
    "until": 1796361135.338206
-  },
-  {
-   "id": 15,
-   "uid": 8905108383,
-   "kind": "entity",
-   "entity": "dipxchat",
-   "msg_id": 170180,
-   "raw": "https://t.me/dipxchat/170180",
-   "status": "alive",
-   "until": 1796370207.950998
   }
  ],
  "dead": {}
