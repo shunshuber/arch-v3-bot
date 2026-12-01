@@ -231,6 +231,8 @@ async def send_log_file(bot, path: Path, caption: str, chat_id: int,
                         reply_markup=None) -> bool:
     """Deliver the .txt send-log with retries. One ServerDisconnectedError
     used to eat the file: the old code sent it once and re-raised."""
+    if path is None:
+        return False
     try:
         data = path.read_bytes()
     except Exception as e:
@@ -1697,8 +1699,37 @@ def _norm_phone(text: str) -> str | None:
 
 # ── BR ported engine: mail-method (abuse@telegram.org) ────────
 MAIL_MAILS_FILE = Path(__file__).parent / "mails.txt"
-MAIL_RECEIVERS = ["dmca@telegram.org", "support@telegram.org",
-                  "abuse@telegram.org", "stopCA@telegram.org"]
+# Telegram abuse/legal/EU-DSA inboxes plus the national regulators the
+# DSA route points at. dict.fromkeys keeps order and kills duplicates.
+MAIL_RECEIVERS = list(dict.fromkeys([
+    "abuse@telegram.org",
+    "stopCA@telegram.org",
+    "dsa@telegram.org",
+    "dmca@telegram.org",
+    "support@telegram.org",
+    "abuse-in@telegram.org",
+    "lawenforcement@telegram.org",
+    "enforcement@telegram.org",
+    "dataprotection@telegram.org",
+    "safety-removal@telegram.org",
+    "eu-safety-removal@telegram.org",
+    "la-content-removal-dsa@telegram.org",
+    "eu-legal@telegram.org",
+    "brazil@telegram.org",
+    "brazil-legal@telegram.org",
+    "papacvqez@telegram.org",
+    "nicenic@telegram.org",
+    "dyzurnet@dyzurnet.pl",
+    "poststelle@sta.berlin.de",
+    "usersupport@cnam.ie",
+    "contact@pointdecontact.net",
+    "courrier@arcom.fr",
+    "internethotline@internethotline.hu",
+    "cnect-dsa-complaints@ec.europa.eu",
+]))
+# Letters per address. 159 senders x 24 inboxes would be ~3800 mails in
+# one run - Gmail kills the accounts long before the last one leaves.
+MAIL_PER_ADDRESS = int(os.getenv("MAIL_PER_ADDRESS") or "8")
 
 # BR spin system: synonyms (40% swap chance), subject templates, intros/outros
 _MAIL_SYNONYMS = {
@@ -1924,56 +1955,72 @@ def _mail_compose(target: str, reason_key: str, used: set) -> tuple[str, str]:
 
 
 async def mail_bulk_send(target: str, reason_key: str) -> dict:
-    """BR send_bulk_emails port, rationed: ONE run uses 1/3 of the sender
-    pool (rotating sample), every email carries its OWN unique text from
-    ONE theme, all aimed at ONE target. Real rows to the Logs channel,
-    real counts to the user."""
+    """BR send_bulk_emails port. EVERY address in MAIL_RECEIVERS gets
+    MAIL_PER_ADDRESS distinct senders, each email carries its OWN unique
+    text from ONE theme, all aimed at ONE target. Total stays bounded so
+    Gmail does not eat the pool; the traffic log is a per-address
+    scoreboard, not one row per letter."""
     pool = _mail_load_pool()
     if not pool:
         await push_send_log("Mail-атака (SMTP)", ["❌ пул mails.txt пуст"])
-        return {"ok": 0, "fail": 0, "total": 0, "details": []}
-    senders = random.sample(pool, max(1, len(pool) // 3))
+        return {"ok": 0, "fail": 0, "total": 0,
+                "details": [{"name": "mails.txt", "proxy": "-", "ok": False,
+                             "err": "пул mails.txt пуст"}]}
+    # One run must touch EVERY address in MAIL_RECEIVERS. Each address gets
+    # MAIL_PER_ADDRESS distinct senders, rotating through the pool, so the
+    # plan stays ~24 x 8 letters instead of 159 x 24.
+    per_addr = max(1, min(MAIL_PER_ADDRESS, len(pool)))
+    plan = []
+    for recv in MAIL_RECEIVERS:
+        for row in random.sample(pool, per_addr):
+            plan.append((row, recv))
+    random.shuffle(plan)
+
     rows = []
     sem = asyncio.Semaphore(8)
     used_bodies: set = set()
     theme_label = REASONS.get(reason_key, REASONS["other"])["l"]
 
-    async def _one(sender: str, pwd: str, host: str, recv: str):
+    async def _one(sender_row, recv: str):
+        sender, pwd, host = sender_row
         subj, body = _mail_compose(target, reason_key, used_bodies)
         async with sem:
             ok, err = await mail_send_one(sender, pwd, host, recv, subj, body)
         rows.append({"from": _mail_mask(sender), "to": recv,
                      "ok": ok, "err": err})
-        await asyncio.sleep(random.uniform(0.4, 0.8))
+        await asyncio.sleep(random.uniform(0.3, 0.7))
 
-    tasks = []
-    for em, pwd, host in senders:
-        for recv in MAIL_RECEIVERS:
-            tasks.append(_one(em, pwd, host, recv))
-    # bounded pacing: run in chunks so ~50 senders don't open 200 sockets
+    tasks = [_one(row, recv) for row, recv in plan]
+    # bounded pacing: 190 letters must not open 190 sockets at once
     CHUNK = 24
     for i in range(0, len(tasks), CHUNK):
         await asyncio.gather(*tasks[i:i + CHUNK])
         await asyncio.sleep(random.uniform(0.3, 0.6))
 
     ok_n = sum(1 for r in rows if r["ok"])
-    real_rows = []
+    # per-address scoreboard, not per-letter rows: 24 lines instead of 190
+    per_recv: dict = {}
     for r in rows:
-        mark = "✅ " if r["ok"] else "❌ "
-        line = (mark + r["from"] + " -> " + r["to"])
-        if not r["ok"]:
-            line += " | " + html_mod.escape(r["err"])
-        real_rows.append(line)
+        st = per_recv.setdefault(r["to"], [0, 0])
+        st[0 if r["ok"] else 1] += 1
+    stats = []
+    for addr, (good, bad) in per_recv.items():
+        mark = "\u2705" if bad == 0 else ("\u26a0\ufe0f" if good else "\u274c")
+        stats.append(f"{mark} {html_mod.escape(addr)} \u2014 {good}/{good + bad}")
+    errs = list(dict.fromkeys(
+        f"{r['to']}: {r['err']}" for r in rows if not r["ok"]))[:4]
     await push_send_log(
-        "Mail-атака (SMTP)",
-        [f"🎯 цель: <b>{html_mod.escape(str(target))}</b>",
-         f"✉️ тематика: <b>{html_mod.escape(theme_label)}</b> · "
-         f"тексты уникальные · 1/3 пула",
-         f"✅ {ok_n}/{len(rows)} доставлено"]
-        + real_rows)
+        "Mail-\u0430\u0442\u0430\u043a\u0430 (SMTP)",
+        [f"\U0001f3af \u0446\u0435\u043b\u044c: <b>{html_mod.escape(str(target))}</b>",
+         f"\u2709\ufe0f \u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0430: <b>{html_mod.escape(theme_label)}</b> \u00b7 "
+         f"\u0442\u0435\u043a\u0441\u0442\u044b \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u00b7 \u0430\u0434\u0440\u0435\u0441\u043e\u0432: {len(per_recv)}",
+         f"\u2705 {ok_n}/{len(rows)} \u0434\u043e\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u043e"]
+        + stats
+        + ([f"\u26a0\ufe0f {html_mod.escape(e)}" for e in errs] if errs else []))
 
-    # real counts — mail delivery is the payload, user sees the truth
+    # real counts, mail delivery is the payload: user sees the truth
     return {"ok": ok_n, "fail": len(rows) - ok_n, "total": len(rows),
+            "recipients": len(per_recv),
             "details": [{"name": r["from"], "proxy": r["to"],
                          "ok": r["ok"], "err": r["err"]} for r in rows]}
 
@@ -5194,8 +5241,11 @@ def summary_text(data: dict) -> str:
         lines.append("\U0001f4f2 \u041e\u0442\u043f\u0440\u0430\u0432\u043b\u044e <b>25 \u043a\u043e\u0434\u043e\u0432 \u0432\u0445\u043e\u0434\u0430</b> \u043d\u0430 \u043d\u043e\u043c\u0435\u0440.")
     elif data["method"] == "mail":
         pool_n = len(_mail_load_pool())
-        n_use = max(1, pool_n // 3)
-        lines.append(f"📧 Сендеры: <b>{n_use}/{pool_n}</b> (1/3 пула), писем: <b>{n_use * len(MAIL_RECEIVERS)}</b> → 4 ящика Telegram.")
+        n_recv = len(MAIL_RECEIVERS)
+        n_use = max(1, min(MAIL_PER_ADDRESS, pool_n)) if pool_n else 0
+        lines.append(f"📧 Адресов: <b>{n_recv}</b> · по <b>{n_use}</b> "
+                     f"письма с разных отправителей = "
+                     f"<b>{n_recv * n_use}</b> писем.")
         lines.append(f"✉️ Тематика: <b>{r['e']} {r['l']}</b> · тексты шаблонные, уникальные.")
     elif data["method"] == "message":
         lines.append(f"⚠️ <b>Причина:</b>  {r['e']} {r['l']}")
@@ -9556,11 +9606,16 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         log_lines = [ln for ln in log_lines
                      if not (ln.startswith("\u041f\u0440\u0438\u0447\u0438\u043d\u0430:")
                              or ln.startswith("\u041a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439:"))]
-    try:
-        log_path.write_text("\n".join(log_lines), encoding="utf-8",
-                            errors="replace")
-    except Exception as e:
-        log.warning("report log write failed: %s", e)
+    # Mail goes to 24 inboxes: a file with hundreds of rows is noise, and
+    # the two counters on the final screen are the whole report.
+    if data["method"] == "mail":
+        log_path = None
+    else:
+        try:
+            log_path.write_text("\n".join(log_lines), encoding="utf-8",
+                                errors="replace")
+        except Exception as e:
+            log.warning("report log write failed: %s", e)
 
     if ok <= 0:
         errs = [str(d.get("err") or "") for d in res["details"]
@@ -9576,8 +9631,11 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
                 bq(f"<b>{NAME}</b>  —  ❌ Не отправлено")
                 + "\n\n⚠️ <b>Причина:</b> <code>" + why + "</code>"
                 + f"\n\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}"
-                + "\n\nНи одна сессия не прошла — попробуй другой метод "
-                  "или повтори позже."),
+                + (f"\n\n\U0001f7e2 Успешно: {ok}\n"
+                   f"\U0001f534 Ошибки: {max(total - ok, 0)}"
+                   if data["method"] == "mail" else
+                   "\n\nНи одна сессия не прошла — попробуй другой метод "
+                   "или повтори позже.")),
                 parse_mode=ParseMode.HTML,
                 reply_markup=kb_main(cb.from_user.id))
         except Exception as e:
@@ -9611,7 +9669,10 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         + head + "\n\n"
         + f"\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}\n"
         + ("" if is_code else f"\u26a0\ufe0f {r['e']} {r['l']}\n")
-        + f"\u26a1 \u0412\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u043e \u0443\u0441\u043f\u0435\u0448\u043d\u043e\n"
+        + (f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok}\n"
+           f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {max(total - ok, 0)}\n"
+           if data["method"] == "mail" else
+           f"\u26a1 \u0412\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u043e \u0443\u0441\u043f\u0435\u0448\u043d\u043e\n")
         + f"\U0001f552 {ts}"
     )
     try:
@@ -11886,6 +11947,30 @@ def promo_redeem(user_id: int, code: str) -> tuple[bool, str]:
     return True, granted
 
 
+async def promo_notify_admin(user, code: str, granted: str) -> None:
+    """Admin ping: who burned which code, how many activations are left."""
+    if not ADMIN_ID:
+        return
+    try:
+        c = (_promo_load().get("codes") or {}).get(code.strip().upper()) or {}
+        lim = c.get("max_uses") or "∞"
+        uname = (f"@{user.username}" if getattr(user, "username", None)
+                 else "без username")
+        await send_main(int(ADMIN_ID), _cx(
+            bq(f"<b>{NAME}</b>  —  🎟 Промокод активирован")
+            + f"\n\n👤 <b>Кто:</b> {html_mod.escape(user.full_name)} "
+              f"({html_mod.escape(uname)})"
+            + f"\n🆔 <code>{int(user.id)}</code>"
+            + f"\n🎟 <b>Код:</b> "
+              f"<code>{html_mod.escape(code.strip().upper())}</code>"
+            + f"\n🎁 <b>Начислено:</b> {html_mod.escape(granted)}"
+            + f"\n📊 <b>Активаций:</b> {c.get('uses', 0)} / {lim}"
+            + f"\n🕒 {datetime.now().strftime('%d.%m.%Y %H:%M')}"),
+            parse_mode=ParseMode.HTML)
+    except Exception as e:
+        log.warning("promo admin notify failed: %s", e)
+
+
 def promo_what(c: dict) -> str:
     return (f"+{c.get('value')} дн." if c.get("kind") == "days"
             else "премиум навсегда")
@@ -11973,6 +12058,8 @@ async def menu_promo(cb: CallbackQuery, state: FSMContext):
 async def promo_code_msg(msg: Message, state: FSMContext):
     ok, info = promo_redeem(msg.from_user.id, (msg.text or "").strip())
     await state.clear()
+    if ok:
+        await promo_notify_admin(msg.from_user, (msg.text or ""), info)
     await msg.answer(
         _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
             + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
@@ -12193,6 +12280,8 @@ async def cmd_promo(msg: Message, state: FSMContext):
                          parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
         return
     ok, info = promo_redeem(msg.from_user.id, parts[1])
+    if ok:
+        await promo_notify_admin(msg.from_user, parts[1], info)
     await msg.answer(
         _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
             + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
