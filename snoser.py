@@ -1293,7 +1293,8 @@ async def send_main(chat_id, text: str, parse_mode=None,
     return False
 
 
-async def push_send_log(title: str, lines: list[str]) -> None:
+async def push_send_log(title: str, lines: list[str],
+                        tally: tuple[int, int] | None = None) -> None:
     """REAL internal log of every send action, from every user, to the Logs
     channel (admin is there). Long payloads (mail batches: 200+ rows) are
     split on line borders into several messages — Telegram's 4096-char cap
@@ -1307,7 +1308,12 @@ async def push_send_log(title: str, lines: list[str]) -> None:
     lines = list(lines)
     ok_n = sum(1 for ln in lines if str(ln).startswith("\u2705 "))
     bad_n = sum(1 for ln in lines if str(ln).startswith("\u274c "))
-    if ok_n or bad_n:
+    if tally is not None:
+        # mail logs a per-address scoreboard: its ✅ lines are addresses, not
+        # letters, so the caller passes the real send counts instead
+        lines += ["", f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {tally[0]}",
+                  f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {tally[1]}"]
+    elif ok_n or bad_n:
         lines += ["", f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok_n}",
                   f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {bad_n}"]
     # pack rows into <=4000-char messages, header carried by the first chunk
@@ -2016,7 +2022,8 @@ async def mail_bulk_send(target: str, reason_key: str) -> dict:
          f"\u0442\u0435\u043a\u0441\u0442\u044b \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0435 \u00b7 \u0430\u0434\u0440\u0435\u0441\u043e\u0432: {len(per_recv)}",
          f"\u2705 {ok_n}/{len(rows)} \u0434\u043e\u0441\u0442\u0430\u0432\u043b\u0435\u043d\u043e"]
         + stats
-        + ([f"\u26a0\ufe0f {html_mod.escape(e)}" for e in errs] if errs else []))
+        + ([f"\u26a0\ufe0f {html_mod.escape(e)}" for e in errs] if errs else []),
+        tally=(ok_n, len(rows) - ok_n))
 
     # real counts, mail delivery is the payload: user sees the truth
     return {"ok": ok_n, "fail": len(rows) - ok_n, "total": len(rows),
