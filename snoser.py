@@ -10926,18 +10926,41 @@ def load_pay_stats() -> list:
         return []
 
 
+PAY_LEDGER_FILE = Path(__file__).parent / "payments.jsonl"
+
+
 def save_pay_stats(recs: list) -> None:
-    PAY_STATS_FILE.write_text(
-        json.dumps(recs[-2000:], ensure_ascii=False), encoding="utf-8")
+    _atomic_write_text(
+        PAY_STATS_FILE, json.dumps(recs[-2000:], ensure_ascii=False))
+
+
+def _append_pay_ledger(rec: dict) -> None:
+    """Append-only mirror of pay_stats.json.
+
+    pay_stats.json is read-modify-write: two runners (prod, test, cashier) that
+    load it at the same time each write back their own list and one payment
+    disappears. The ledger is only ever appended, so a lost frame is recoverable
+    from the next line instead of vanishing.
+    """
+    try:
+        with open(PAY_LEDGER_FILE, "a", encoding="utf-8", newline="") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception as e:
+        print(f"pay ledger append failed: {e}")
 
 
 def bump_pay_stats(uid: int, plan: str, method: str,
                    amount: float, cur: str) -> None:
     recs = load_pay_stats()
-    recs.append({"ts": time.time(), "uid": uid, "plan": plan,
-                 "method": method, "amount": round(amount, 2), "cur": cur})
+    rec = {"ts": round(time.time(), 3), "uid": uid, "plan": plan,
+           "method": method, "amount": round(amount, 2), "cur": cur}
+    recs.append(rec)
     save_pay_stats(recs)
-    commit_file_to_repo("pay_stats.json", "pay stats update", cooldown=600)
+    _append_pay_ledger(rec)
+    # cooldown=600 used to drop every payment after the first in a 10-minute
+    # window: the record sat in a working copy that died with the runner.
+    commit_file_to_repo("pay_stats.json", "pay stats update", cooldown=0)
+    commit_file_to_repo("payments.jsonl", f"pay ledger: {method}", cooldown=0)
 
 
 def sub_quality(subs: dict, user_id: int) -> tuple[str, str]:

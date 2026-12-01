@@ -10,3 +10,4 @@ _artifacts/
 
 sessions/.tmp_*
 sessions/*.session-journal
+dashboard/
