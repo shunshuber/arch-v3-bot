@@ -90,6 +90,35 @@ LOGS_DIR = Path(__file__).parent / "logs"
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("arch-v3")
 
+
+# Telethon opens .session with sqlite3's 5s default. The in-process watchdog
+# and a report worker can hit the same account's DB inside that window, and
+# the loser dies with "OperationalError: database is locked" — the session is
+# alive, the timeout is not. One patch, every client benefits.
+def _patch_sqlite_busy_timeout() -> None:
+    try:
+        from telethon.sessions import sqlite as _ts
+        if getattr(_ts.SQLiteSession, "_arch_busy", False):
+            return
+
+        def _cursor(self):
+            if self._conn is None:
+                self._conn = sqlite3.connect(self.filename, timeout=30,
+                                             check_same_thread=False)
+                try:
+                    self._conn.execute("pragma busy_timeout=30000")
+                except Exception:
+                    pass
+            return self._conn.cursor()
+
+        _ts.SQLiteSession._cursor = _cursor
+        _ts.SQLiteSession._arch_busy = True
+    except Exception as e:
+        log.warning("sqlite busy_timeout patch skipped: %s", e)
+
+
+_patch_sqlite_busy_timeout()
+
 # ── PIL card renderer ───────────────────────────────────
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
@@ -2958,6 +2987,49 @@ def entity_resolve_hint(target) -> str:
     return ""
 
 
+async def int_target_preflight(target_entity, sessions: list,
+                               proxies: list) -> str:
+    """Probe a private `t.me/c/<id>` target before spending the whole pool.
+
+    That link becomes an int (-100<id>) with no access hash, so only a session
+    that already sits in the channel can open it. Two probes decide: if both
+    fail, the run stops with one honest reason instead of 20 identical
+    ValueErrors and 20 wasted connects."""
+    if not isinstance(target_entity, int):
+        return ""
+    hint = entity_resolve_hint(target_entity)
+    saw_value_error = False
+    for sess in sessions[:2]:
+        client = None
+        try:
+            async with _session_lock(sess):
+                fp = session_fingerprint(sess.stem)
+                client = TelegramClient(
+                    str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                    proxy=pin_for_session(sess.stem, proxies),
+                    device_model=fp["device"],
+                    system_version=fp["system_version"],
+                    app_version=fp["app_version"], lang_code=fp["lang_code"])
+                await _connect_safe(client)
+                if not await client.is_user_authorized():
+                    continue
+                await client.get_entity(target_entity)
+                return ""
+        except ValueError:
+            saw_value_error = True
+            continue
+        except Exception as e:
+            # proxy/timeout trouble says nothing about channel access
+            log.info("preflight %s: %s", sess.stem, e)
+        finally:
+            if client is not None:
+                try:
+                    await client.disconnect()
+                except Exception:
+                    pass
+    return hint if saw_value_error else ""
+
+
 async def fire_bot_reports(target_entity: str, reason_key: str,
                            msg_id: int | None, text: str = "",
                            variants: list[str] | None = None) -> dict:
@@ -3380,8 +3452,22 @@ async def fire_message_reports(target_entity: str, comment: str,
     reason_byte = REASON_BYTES.get(reason_key, b"a")
     results = {"ok": 0, "fail": 0, "total": len(sessions), "details": [],
                "target": author}
+    log.info("message pool: %d usable / %d skipped (dead=%d)",
+             len(sessions), len(skipped),
+             len(_status_load().get("dead") or []))
     if not sessions or not API_ID or not API_HASH:
         log.info("message blast skipped: no live sessions or api creds")
+        return results
+
+    _pre = await int_target_preflight(target_entity, sessions, proxies)
+    if _pre:
+        log.info("message blast preflight: %s", _pre)
+        await push_send_log("Report (сообщение)",
+                            [f"🎯 <code>{html_mod.escape(str(target_entity))}</code>",
+                             f"❌ {_pre}"])
+        results["fail"] = len(sessions)
+        results["details"] = [{"name": "preflight", "proxy": "-",
+                               "ok": False, "err": _pre}]
         return results
 
     pool = report_texts.GENERAL_TEXTS or []
@@ -3737,7 +3823,22 @@ async def fire_account_strike(
     ]
     proxies = load_pin_proxies()
     results = {"ok": 0, "fail": 0, "total": len(sessions), "details": []}
+    log.info("account pool: %d usable / %d files (dead=%d)",
+             len(sessions), len(load_sessions()), len(dead))
     if not sessions or not API_ID or not API_HASH:
+        log.info("account strike skipped: %d usable, api=%s",
+                 len(sessions), bool(API_ID and API_HASH))
+        return results
+
+    _pre = await int_target_preflight(target_entity, sessions, proxies)
+    if _pre:
+        log.info("account strike preflight: %s", _pre)
+        await push_send_log("Report (аккаунт · account_strike)",
+                            [f"🎯 <code>{html_mod.escape(str(target_entity))}</code>",
+                             f"❌ {_pre}"])
+        results["fail"] = len(sessions)
+        results["details"] = [{"name": "preflight", "proxy": "-",
+                               "ok": False, "err": _pre}]
         return results
 
     gen_pool = list(report_texts.GENERAL_TEXTS or [""])
@@ -7588,6 +7689,13 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
             return "dead", "аккаунт удалён или заблокирован", False
         except _wterr.ChannelPrivateError:
             return "dead", "канал/чат стал приватным или удалён", False
+        except ValueError:
+            # int entity (t.me/c/<id>) carries no access hash: no session in
+            # the pool is a member of that private channel. The session is
+            # healthy — quarantining it here emptied the pool for the report
+            # workers within a few watchdog cycles.
+            return "error", ("цель не резолвится (нужен @username "
+                             "или сессия-участник)"), False
         except _wterr.RPCError as e:
             err = str(e).lower()
             if any(w in err for w in ("deactivated", "deleted", "banned")):
@@ -7672,9 +7780,17 @@ async def _watch_check_one(it: dict, sessions: list[Path]) -> tuple[int, str, st
         pool = list(sessions)
         random.shuffle(pool)
         for sess in pool[:3]:
-            st, reason, fault = await _watch_probe(
-                it["kind"], it["entity"], it.get("msg_id"), sess)
+            # hold the account lock for the whole probe: a report worker
+            # opening the same .session concurrently is what produced
+            # "database is locked" every few seconds
+            async with _session_lock(sess):
+                st, reason, fault = await _watch_probe(
+                    it["kind"], it["entity"], it.get("msg_id"), sess)
             if not fault:
+                if reason.startswith("цель не резолвится"):
+                    # nobody in the pool is a member: retrying every minute
+                    # only burns a connect per cycle
+                    it["_unres_until"] = time.time() + 3600
                 return it["id"], st, reason
             _watch_bad[sess.stem] = time.time() + WATCH_BAD_SESSION_TTL
             log.info("watchdog: session %s fault (%s) — retry", sess.stem, reason)
@@ -7750,7 +7866,8 @@ async def watch_sweep() -> None:
     d["items"] = [it for it in d["items"] if it.get("until", 0) > now]
     changed = len(d["items"]) != before
     sessions = _watch_pool()
-    items = list(d["items"])
+    items = [x for x in d["items"]
+             if float(x.get("_unres_until") or 0) <= now]
     if not items:
         if changed:
             save_watch(d)
