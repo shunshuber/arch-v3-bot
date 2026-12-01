@@ -70,6 +70,18 @@ def mask_handle(value):
     return s[:2] + "•" * min(6, max(2, len(s) - 3)) + s[-1]
 
 
+def mask_session(name):
+    """274387152_telethon_new -> 27•…152. Cycling suffixes carry no meaning
+    for a reader and eat the whole visible tail."""
+    base = str(name)
+    for _ in range(3):
+        nxt = re.sub(r"(_new|_telethon|_t|_\d{10,})$", "", base)
+        if nxt == base:
+            break
+        base = nxt
+    return mask(base)
+
+
 def day_of(ts):
     return datetime.fromtimestamp(float(ts), UTC).strftime("%Y-%m-%d")
 
@@ -259,17 +271,19 @@ def collect_pool():
     for k, v in ledger.items():
         if not isinstance(v, dict):
             continue
-        rows.append({"session": mask(k), "today": int(v.get("day_count") or 0),
+        rest_min = max(0, int((float(v.get("rest_until") or 0) - NOW) / 60))
+        rows.append({"session": mask_session(k),
+                     "today": int(v.get("day_count") or 0),
                      "total": int(v.get("total") or 0),
                      "day": v.get("day") or "—",
-                     "rest": "да" if float(v.get("rest_until") or 0) > NOW else "—"})
+                     "rest": f"{rest_min} мин" if rest_min else "—"})
     rows.sort(key=lambda r: r["total"], reverse=True)
     return {
         "files": len(files), "alive": len(alive), "dead": len(dead),
         "pct": round(100 * len(alive) / len(files)) if files else 0,
         "reports_today": quota["today"], "reports_total": quota["total"],
         "ledger_sessions": len(ledger), "rows": rows[:12],
-        "dead_samples": [mask(x) for x in list(dead)[:8]],
+        "dead_samples": [mask_session(x) for x in list(dead)[:8]],
     }
 
 
@@ -289,7 +303,8 @@ def collect_watchdog():
             "since": iso(i.get("until") or NOW) if i.get("until") else "—",
             "by": mask(i.get("uid")) if i.get("uid") else "—",
         })
-    return {"total": len(items), "alive": alive, "dead": dead, "rows": rows}
+    return {"total": len(items), "alive": alive, "dead": dead,
+            "ledger_dead": len(w.get("dead") or {}), "rows": rows}
 
 
 def collect_promo():
@@ -845,7 +860,7 @@ def build_html(stats):
   <div class="brand">
     <div class="logo">A3</div>
     <div><h1>{esc(title)}</h1>
-      <div class="sub mono">обновлено {esc(stats["generated_at"])} · автообновление 5 мин</div>
+      <div class="sub mono">обновлено {esc(stats["generated_at"])} · пересборка каждые 30 мин</div>
     </div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">{''.join(pills)}</div>
@@ -936,7 +951,8 @@ def build_html(stats):
 
 <section>
   <div class="sh"><h2>Мониторинг</h2>
-    <span class="note">целей {wd["total"]} · живых {wd["alive"]} · снесено {wd["dead"]}</span></div>
+    <span class="note">целей {wd["total"]} · живых {wd["alive"]} · снесено {wd["dead"]}
+    · в леджере {wd["ledger_dead"]}</span></div>
   <div class="card">{table(["цель", "тип", "статус", "до", "заказал"], wd_rows)}</div>
 </section>
 
