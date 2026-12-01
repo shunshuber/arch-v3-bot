@@ -2963,6 +2963,38 @@ def _dedup_key(target_entity: str, msg_id: int | None = None) -> str:
     return f"{target_entity}:{msg_id or ''}"
 
 
+def _dedup_left(name: str, target_key: str) -> int:
+    """Seconds until this session may report the same target again."""
+    ts = _report_dedup.get(name, {}).get(target_key, 0.0)
+    if not ts:
+        return 0
+    return max(0, int(_DEDUP_TTL - (time.time() - ts)))
+
+
+def _wait_human(sec: int) -> str:
+    sec = max(0, int(sec))
+    h, m = sec // 3600, (sec % 3600) // 60
+    if h:
+        return f"{h} ч {m} мин"
+    return f"{m} мин" if m else "меньше минуты"
+
+
+def _dedup_note(results: dict, name: str, px_name: str,
+                target_key: str) -> str:
+    """A skipped duplicate is not a failure: count it apart and say when.
+
+    Telegram ignores a second complaint from the same session on the same
+    target for ~24h, so the old code marked every session as failed and the
+    user read "all sessions refused" while nothing had actually gone wrong."""
+    results["skip"] = int(results.get("skip") or 0) + 1
+    left = _dedup_left(name, target_key)
+    results["skip_left"] = max(int(results.get("skip_left") or 0), left)
+    results["details"].append({"name": name, "proxy": px_name,
+                               "ok": False, "err": "dedup", "skip": True})
+    return (f"\u23ed <code>{name}</code> | уже жаловались"
+            f" | ещё {_wait_human(left)}")
+
+
 def _flood_rest_secs(err: str) -> int:
     """
     Scale flood rest time by severity extracted from error string.
@@ -3461,6 +3493,9 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
 
     lines = []
     for name, px_name, sent, err in outs:
+        if err == "dedup":
+            lines.append(_dedup_note(results, name, px_name, tgt_key))
+            continue
         ok = sent > 0
         results["ok" if ok else "fail"] += 1
         results["details"].append({"name": name, "proxy": px_name,
@@ -3640,6 +3675,9 @@ async def fire_message_reports(target_entity: str, comment: str,
         lines.append(f"⏭ <code>{html_mod.escape(s.stem)}</code> — "
                      f"{html_mod.escape(why)}")
     for name, px_name, ok, err in outs:
+        if err == "dedup":
+            lines.append(_dedup_note(results, name, px_name, tgt_key))
+            continue
         results["ok" if ok else "fail"] += 1
         results["details"].append({"name": name, "proxy": px_name,
                                    "ok": ok, "err": err})
@@ -3994,6 +4032,9 @@ async def fire_account_strike(
     rk_meta = REASONS.get(rk, {})
     lines = []
     for name, px_name, ok, err in outs:
+        if err == "dedup":
+            lines.append(_dedup_note(results, name, px_name, tgt_key))
+            continue
         results["ok" if ok else "fail"] += 1
         results["details"].append(
             {"name": name, "proxy": px_name, "ok": ok, "err": err})
@@ -4327,6 +4368,9 @@ async def fire_combined(
     rk_meta = REASONS.get(rk, {})
     lines   = []
     for name, px_name, signals, err in outs:
+        if err == "dedup":
+            lines.append(_dedup_note(results, name, px_name, tgt_key))
+            continue
         ok = signals > 0
         results["ok" if ok else "fail"] += 1
         results["details"].append(
@@ -9585,6 +9629,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
     res.setdefault("details", [])
     ok = int(res.get("ok") or res.get("sent") or 0)
     total = int(res.get("total") or 1)
+    skip = int(res.get("skip") or 0)
+    skip_left = int(res.get("skip_left") or 0)
 
     # ── write log txt (always: a failed send needs the log even more) ──
     LOGS_DIR.mkdir(exist_ok=True)
@@ -9624,6 +9670,25 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         except Exception as e:
             log.warning("report log write failed: %s", e)
 
+    if ok <= 0 and skip:
+        # every live session already reported this target. Telegram ignores
+        # the duplicate for ~24h, so say that instead of "all sessions failed".
+        try:
+            await safe_edit(cb.message, _cx(
+                bq(f"<b>{NAME}</b>  —  ⏭ Уже жаловались")
+                + f"\n\n🎯 {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}"
+                + "\n\nС этих аккаунтов жалоба на эту цель уже уходила. "
+                  "Повтор Telegram проигнорирует — это не отказ, а "
+                  "ограничение на повторные сигналы."
+                + f"\n\n⏳ Ждать: <b>{_wait_human(skip_left)}</b>"
+                + f"\n⏭ Пропущено сессий: <b>{skip}</b>"
+                + f"\n🕒 {ts}"),
+                parse_mode=ParseMode.HTML,
+                reply_markup=kb_main(cb.from_user.id))
+        except Exception as e:
+            log.warning("dedup screen edit failed: %s", e)
+        await state.clear()
+        return
     if ok <= 0:
         errs = [str(d.get("err") or "") for d in res["details"]
                 if not d.get("ok") and d.get("err")]
@@ -9676,6 +9741,7 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         + head + "\n\n"
         + f"\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}\n"
         + ("" if is_code else f"\u26a0\ufe0f {r['e']} {r['l']}\n")
+        + (f"⏭ Пропущено (уже жаловались): {skip}\n" if skip else "")
         + (f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok}\n"
            f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {max(total - ok, 0)}\n"
            if data["method"] == "mail" else
