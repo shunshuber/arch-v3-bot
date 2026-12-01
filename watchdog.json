@@ -9,7 +9,8 @@
    "msg_id": 1666558,
    "raw": "https://t.me/c/2498725440/1666558",
    "status": "alive",
-   "until": 1796338415.1731658
+   "until": 1796338415.1731658,
+   "_unres_until": 1796137703.8729424
   },
   {
    "id": 9,
@@ -20,7 +21,7 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796125254.1732156
+   "last_ping": 1796134101.5415506
   },
   {
    "id": 10,
@@ -56,7 +57,8 @@
    "origin": "https://t.me/Trip_skanq/765165",
    "status": "alive",
    "admin_only": true,
-   "until": 1796340408.078527
+   "until": 1796340408.078527,
+   "_unres_until": 1796137704.116481
   },
   {
    "id": 13,
