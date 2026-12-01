@@ -1,5 +1,5 @@
 {
- "seq": 15,
+ "seq": 16,
  "items": [
   {
    "id": 8,
@@ -67,6 +67,16 @@
    "raw": "https://t.me/lezginskiee/64133",
    "status": "alive",
    "until": 1796361135.338206
+  },
+  {
+   "id": 16,
+   "uid": 5110661960,
+   "kind": "entity",
+   "entity": "tupie_dauni_blitz",
+   "msg_id": null,
+   "raw": "https://t.me/tupie_dauni_blitz",
+   "status": "alive",
+   "until": 1796380418.8566625
   }
  ],
  "dead": {}
