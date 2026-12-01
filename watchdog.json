@@ -45,7 +45,8 @@
    "status": "alive",
    "until": 1796340395.5257397,
    "last_ping": 1796081306.9862595,
-   "silent": true
+   "silent": true,
+   "_unres_until": 1796148413.409457
   },
   {
    "id": 12,
@@ -68,7 +69,8 @@
    "msg_id": 64133,
    "raw": "https://t.me/lezginskiee/64133",
    "status": "alive",
-   "until": 1796361135.338206
+   "until": 1796361135.338206,
+   "_unres_until": 1796148415.3817747
   },
   {
    "id": 16,
@@ -115,7 +117,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/966966",
    "status": "alive",
    "admin_only": true,
-   "until": 1796403467.5151653
+   "until": 1796403467.5151653,
+   "_unres_until": 1796148417.3601735
   },
   {
    "id": 20,
@@ -125,7 +128,8 @@
    "msg_id": 765313,
    "raw": "https://t.me/Trip_skanq/765313",
    "status": "alive",
-   "until": 1796403913.57997
+   "until": 1796403913.57997,
+   "last_ping": 1796144811.4141145
   }
  ],
  "dead": {}
