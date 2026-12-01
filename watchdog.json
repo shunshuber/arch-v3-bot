@@ -67,6 +67,16 @@
    "raw": "https://t.me/lezginskiee/64133",
    "status": "alive",
    "until": 1796361135.338206
+  },
+  {
+   "id": 14,
+   "uid": 8750423434,
+   "kind": "entity",
+   "entity": "znakomstva_vseyaNR",
+   "msg_id": 2129774,
+   "raw": "https://t.me/znakomstva_vseyaNR/2129774?single",
+   "status": "alive",
+   "until": 1796369872.4723206
   }
  ],
  "dead": {}
