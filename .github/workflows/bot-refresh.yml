@@ -44,7 +44,15 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
-          python -m playwright install --with-deps chromium
+      # apt fonts time out on this runner often enough to keep the whole bot
+      # down (one 6m run died here with exit 100 and the bot never started).
+      # Chromium only serves the web methods — never let it block Telegram.
+      - name: Browser (optional)
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          python -m playwright install chromium
+          python -m playwright install-deps chromium || true
       - name: Run bot
         run: |
           echo "bot started at $(date -u +%H:%M:%S)"
