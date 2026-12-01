@@ -7336,7 +7336,7 @@ def _mirror_card_text(m: dict) -> str:
     out = [bq(f"<b>{NAME}</b>  ·  🪞 Зеркало"), ""]
     out.append(f"🪞 <b>@{html_mod.escape(str(m.get('username') or '?'))}</b>")
     out.append(_mirror_state_text(m))
-    out.append(f"перезапусков: <b>{m.get('restarts') or 0}</b>")
+    out.append(f"стартов: <b>{m.get('restarts') or 0}</b>")
     if m.get("pid"):
         out.append(f"pid: <code>{m['pid']}</code>")
     if m.get("created"):
@@ -13796,6 +13796,7 @@ async def main():
         try:
             import mirror
             started = mirror.spawn_all()
+            mirror.set_persist_hook(commit_file_to_repo)
             log.info("mirror supervisor: %d/%d running", started,
                      len(mirror.all_mirrors()))
             asyncio.create_task(mirror.supervise())

@@ -31,6 +31,23 @@ LOG_CAP = 1_500_000       # rotate a child log past this size
 _running: dict[str, subprocess.Popen] = {}
 _started_at: dict[str, float] = {}
 _fernet_cache = None
+_persist_hook = None
+
+
+def set_persist_hook(fn) -> None:
+    """snoser hands us commit_file_to_repo: the registry must survive a
+    redeploy, and mirrors.json is the only place the tokens live."""
+    global _persist_hook
+    _persist_hook = fn
+
+
+def _persist() -> None:
+    if not _persist_hook:
+        return
+    try:
+        _persist_hook("mirrors.json", "mirrors: registry", cooldown=0)
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------- storage
@@ -158,6 +175,7 @@ def register(owner_id: int, token: str, username: str) -> tuple[str | None, str]
         "last_error": "",
     }
     save(data)
+    _persist()
     return mid, ""
 
 
@@ -166,12 +184,14 @@ def set_enabled(mid: str, on: bool) -> None:
     if mid in data["mirrors"]:
         data["mirrors"][mid]["enabled"] = bool(on)
         save(data)
+        _persist()
 
 
 def forget(mid: str) -> None:
     data = load()
     data["mirrors"].pop(mid, None)
     save(data)
+    _persist()
     try:
         (LOG_DIR / f"{mid}.log").unlink()
     except Exception:
@@ -247,7 +267,6 @@ def spawn(mid: str) -> tuple[bool, str]:
             _child_cmd(), cwd=str(ROOT), env=env,
             stdout=logf, stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            start_new_session=True,
         )
     except Exception as e:
         logf.close()
@@ -270,7 +289,7 @@ def stop(mid: str) -> None:
         return
     try:
         proc.terminate()
-        proc.wait(timeout=6)
+        proc.wait(timeout=3)
     except Exception:
         try:
             proc.kill()
@@ -344,6 +363,7 @@ async def supervise_once() -> None:
                 data["mirrors"][mid]["last_error"] = (
                     f"краш-луп: {RESTART_MAX}+ перезапусков · {cause}"[:300])
                 save(data)
+                _persist()
             continue
         spawn(mid)
 
