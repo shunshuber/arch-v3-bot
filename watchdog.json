@@ -10,7 +10,7 @@
    "raw": "https://t.me/c/2498725440/1666558",
    "status": "alive",
    "until": 1796338415.1731658,
-   "_unres_until": 1796152273.2626777
+   "_unres_until": 1796159173.6435323
   },
   {
    "id": 9,
@@ -59,7 +59,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796340408.078527,
-   "_unres_until": 1796152275.2050207
+   "_unres_until": 1796159175.885534
   },
   {
    "id": 13,
@@ -120,7 +120,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796403467.5151653,
-   "_unres_until": 1796152282.3288088
+   "_unres_until": 1796159180.120322
   },
   {
    "id": 20,
@@ -158,7 +158,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796407365.2438157,
-   "_unres_until": 1796152282.5990052
+   "_unres_until": 1796159188.092134
   },
   {
    "id": 23,
@@ -168,7 +168,8 @@
    "msg_id": 2132173,
    "raw": "https://t.me/znakomstva_vseyaNR/2132173",
    "status": "alive",
-   "until": 1796414654.675003
+   "until": 1796414654.675003,
+   "last_ping": 1796155571.6725843
   },
   {
    "id": 24,
@@ -180,7 +181,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2132173",
    "status": "alive",
    "admin_only": true,
-   "until": 1796414701.2307827
+   "until": 1796414701.2307827,
+   "_unres_until": 1796159196.960585
   }
  ],
  "dead": {}
