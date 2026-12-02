@@ -352,7 +352,8 @@
    "raw": "@fqfsayerbot",
    "status": "alive",
    "until": 1796512864.1332152,
-   "last_ping": 1796253757.8460817
+   "last_ping": 1796253803.1722436,
+   "silent": true
   }
  ],
  "dead": {
