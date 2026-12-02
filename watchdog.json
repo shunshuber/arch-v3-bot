@@ -260,8 +260,9 @@
    "raw": "https://t.me/Akumov_channel/60",
    "status": "alive",
    "until": 1796463848.7461977,
-   "last_ping": 1796219979.9940903,
-   "_unres_until": 1796223645.4791508
+   "last_ping": 1796221805.755056,
+   "_unres_until": 1796223645.4791508,
+   "silent": true
   },
   {
    "id": 32,
