@@ -85,7 +85,7 @@
    "until": 1796380418.8566625,
    "last_ping": 1796121320.9945998,
    "silent": true,
-   "_unres_until": 1796252507.126501
+   "_unres_until": 1796257614.0215902
   },
   {
    "id": 17,
@@ -363,7 +363,8 @@
    "msg_id": null,
    "raw": "@crown_dead_bot",
    "status": "alive",
-   "until": 1796513191.6044312
+   "until": 1796513191.6044312,
+   "last_ping": 1796254011.4833593
   }
  ],
  "dead": {
