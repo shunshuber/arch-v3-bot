@@ -7575,6 +7575,11 @@ async def menu_mirror_add(cb: CallbackQuery, state: FSMContext):
 @router.message(MirrorCreateFSM.token)
 async def mirror_token(msg: Message, state: FSMContext):
     raw = (msg.text or "").strip()
+    # the token is a live credential: pull it out of the chat history first
+    try:
+        await msg.delete()
+    except Exception:
+        pass
     await state.clear()
     mirror = _mirror_mod()
     if not mirror:
@@ -7585,6 +7590,12 @@ async def mirror_token(msg: Message, state: FSMContext):
     if ":" not in raw or len(raw) < 30:
         await msg.answer(_cx("❌ Неверный формат токена. <code>1234:ABC...</code>"),
                          parse_mode=ParseMode.HTML)
+        return
+    if raw in (BOT_TOKEN, MAIN_TOKEN):
+        # a child on this token would fight the parent for getUpdates and
+        # Telegram kills one poller: the main bot goes dark
+        await msg.answer(_cx("❌ Это токен самого бота. Зеркало на нём "
+                             "убьёт поллинг главного."))
         return
     wait = await msg.answer("⏳ Проверяю токен...")
     bot_username = await mirror.validate_token(raw)
