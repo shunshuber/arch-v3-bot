@@ -21,7 +21,7 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796192191.019555
+   "last_ping": 1796195791.2278504
   },
   {
    "id": 10,
@@ -196,7 +196,8 @@
    "raw": "https://t.me/averosource/2",
    "status": "alive",
    "until": 1796449739.9507935,
-   "last_ping": 1796194291.1285708
+   "last_ping": 1796194291.1285708,
+   "_unres_until": 1796199396.01792
   },
   {
    "id": 27,
