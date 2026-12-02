@@ -1,5 +1,5 @@
 {
- "seq": 26,
+ "seq": 27,
  "items": [
   {
    "id": 8,
@@ -197,6 +197,18 @@
    "status": "alive",
    "until": 1796449739.9507935,
    "last_ping": 1796190618.8522406
+  },
+  {
+   "id": 27,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "9154350624",
+   "msg_id": null,
+   "raw": "9154350624",
+   "origin": "https://t.me/znakomstva_vseyaNR/2133561",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796451262.8772898
   }
  ],
  "dead": {}
