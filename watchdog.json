@@ -364,7 +364,8 @@
    "raw": "@crown_dead_bot",
    "status": "alive",
    "until": 1796513191.6044312,
-   "last_ping": 1796254011.4833593
+   "last_ping": 1796254026.718672,
+   "silent": true
   }
  ],
  "dead": {
