@@ -7874,6 +7874,11 @@ WATCH_ALIVE_PING = 3600     # «цель жива» не чаще раза в ч
 WATCH_BAD_SESSION_TTL = 300 # сессия, давшая сбой, отдыхает 5 минут
 WATCH_DEAD_TTL = 30 * 86400 # один и тот же снос не переотправляем 30 дней
 
+# подтверждение смерти — из monitor.py
+WATCH_CONFIRM_ATTEMPTS  = getattr(monitor, "CONFIRM_ATTEMPTS",  3)
+WATCH_CONFIRM_DELAY     = getattr(monitor, "CONFIRM_DELAY",     3.0)
+WATCH_STRIKES_TO_ALERT  = getattr(monitor, "STRIKES_TO_ALERT",  2)
+
 _watch_sem = asyncio.Semaphore(WATCH_SESS_CAP)
 _watch_bad: dict[str, float] = {}
 
@@ -8182,29 +8187,71 @@ def _watch_pool() -> list[Path]:
 
 
 async def _watch_check_one(it: dict, sessions: list[Path]) -> tuple[int, str, str]:
+    """
+    Проверяет одну цель.
+
+    Плохой результат (dead/msg_gone/mismatch) подтверждается
+    WATCH_CONFIRM_ATTEMPTS раз подряд с паузой WATCH_CONFIRM_DELAY.
+    Только если все попытки дали одинаковый плохой статус — возвращаем bad.
+    Это интеграция логики monitor.check_target_status в существующий пул сессий.
+    """
     async with _watch_sem:
         if it["kind"] == "url":
             return it["id"], await _watch_probe_url(it["entity"]), ""
         if not sessions:
             return it["id"], "error", "нет живых сессий"
-        pool = list(sessions)
-        random.shuffle(pool)
-        for sess in pool[:3]:
-            # hold the account lock for the whole probe: a report worker
-            # opening the same .session concurrently is what produced
-            # "database is locked" every few seconds
-            async with _session_lock(sess):
-                st, reason, fault = await _watch_probe(
-                    it["kind"], it["entity"], it.get("msg_id"), sess)
-            if not fault:
-                if reason.startswith("цель не резолвится"):
-                    # nobody in the pool is a member: retrying every minute
-                    # only burns a connect per cycle
-                    it["_unres_until"] = time.time() + 3600
-                return it["id"], st, reason
-            _watch_bad[sess.stem] = time.time() + WATCH_BAD_SESSION_TTL
-            log.info("watchdog: session %s fault (%s) — retry", sess.stem, reason)
-        return it["id"], "error", "нет ответа от сессий"
+
+        BAD = {"dead", "msg_gone", "mismatch"}
+
+        async def _one_probe() -> tuple[str, str]:
+            """Одна проба — возвращает (status, reason) или ("error", ...)."""
+            pool = list(sessions)
+            random.shuffle(pool)
+            for sess in pool[:3]:
+                async with _session_lock(sess):
+                    st, reason, fault = await _watch_probe(
+                        it["kind"], it["entity"], it.get("msg_id"), sess)
+                if not fault:
+                    if reason.startswith("цель не резолвится"):
+                        it["_unres_until"] = time.time() + 3600
+                    return st, reason
+                _watch_bad[sess.stem] = time.time() + WATCH_BAD_SESSION_TTL
+                log.info("watchdog: session %s fault (%s) — retry",
+                         sess.stem, reason)
+            return "error", "нет ответа от сессий"
+
+        # ── первая проба ─────────────────────────────────────────────
+        st, reason = await _one_probe()
+
+        # хороший результат или ошибка сессии — возвращаем сразу
+        if st not in BAD:
+            return it["id"], st, reason
+
+        # ── плохой результат — подтверждаем N-1 раз ─────────────────
+        # monitor.check_target_status: нужно CONFIRM_ATTEMPTS последовательных
+        # идентичных bad чтобы засчитать смерть
+        confirmations: list[tuple[str, str]] = [(st, reason)]
+        for _attempt in range(WATCH_CONFIRM_ATTEMPTS - 1):
+            await asyncio.sleep(WATCH_CONFIRM_DELAY)
+            cst, creason = await _one_probe()
+            if cst == "error":
+                # сессии не отвечают — не можем подтвердить
+                log.info("watchdog: %s confirm attempt %d got error — abort",
+                         it.get("entity"), _attempt + 2)
+                return it["id"], "error", "нет сессий для подтверждения"
+            confirmations.append((cst, creason))
+
+        # все попытки одинаковы и bad — уверены в смерти
+        unique_statuses = {s for s, _ in confirmations}
+        if len(unique_statuses) == 1 and unique_statuses <= BAD:
+            log.info("watchdog: %s CONFIRMED %s after %d checks",
+                     it.get("entity"), st, len(confirmations))
+            return it["id"], st, reason
+
+        # нестабильный результат — не алертим, ждём следующего цикла
+        log.info("watchdog: %s unstable %s — skip", it.get("entity"),
+                 confirmations)
+        return it["id"], "error", "нестабильный результат"
 
 
 async def _watch_notify_alive(it: dict) -> None:
@@ -8291,30 +8338,47 @@ async def watch_sweep() -> None:
             continue
         wid, st, reason = r
         if st == "error":
+            # ошибка сессии — не трогаем счётчик страйков
             continue
         cur = next((x for x in d["items"] if x["id"] == wid), None)
         if cur is None:
             continue
         if st == "alive":
+            # сброс страйков при живой цели
+            if cur.get("strikes", 0) != 0:
+                cur["strikes"] = 0
+                changed = True
             if cur.get("status") != "alive":
                 cur["status"] = "alive"
                 changed = True
-            if cur.pop("_gone_at", None) is not None:
-                changed = True
+            cur.pop("_gone_at", None)
             last = float(cur.get("last_ping") or 0)
             if not cur.get("silent") and now - last >= WATCH_ALIVE_PING:
                 cur["last_ping"] = now
                 changed = True
                 pings.append(cur)
             continue
-        if st == "msg_gone":
-            # Один пустой ответ от одной сессии — не доказательство:
-            # подтверждаем второй проверкой в течение 15 минут.
-            if now - float(cur.get("_gone_at") or 0) > 900:
+        # ── плохой статус (dead / msg_gone / mismatch) ───────────────
+        # Инкрементируем страйк. Убираем цель только при
+        # strikes >= WATCH_STRIKES_TO_ALERT (из monitor.py).
+        # Это дополнительный слой защиты поверх CONFIRM_ATTEMPTS:
+        # даже если проба подтверждена, нужен второй «свип» с тем же
+        # результатом прежде чем отправить алерт.
+        cur["strikes"] = cur.get("strikes", 0) + 1
+        strike_n = cur["strikes"]
+        log.info("watchdog: %s %s strike %d/%d",
+                 cur.get("entity"), st, strike_n, WATCH_STRIKES_TO_ALERT)
+        changed = True
+
+        if strike_n < WATCH_STRIKES_TO_ALERT:
+            # ещё не добрали — ждём следующего свипа
+            if st == "msg_gone" and cur.get("_gone_at") is None:
                 cur["_gone_at"] = now
-                changed = True
-                continue
-            cur.pop("_gone_at", None)
+            continue
+
+        # достигли порога — фиксируем смерть
+        cur.pop("_gone_at", None)
+        cur["strikes"] = 0   # сбрасываем чтобы restart не задвоил алерт
         d["items"] = [x for x in d["items"] if x["id"] != wid]
         deaths.append((cur, st, reason))
         changed = True
