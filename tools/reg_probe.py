@@ -9,8 +9,13 @@ request is a GET, so no report ever lands while this maps the forms.
 import asyncio
 import re
 import ssl
+import sys
+from pathlib import Path
 
 import aiohttp
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import regulators as R  # noqa: E402
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
@@ -49,6 +54,68 @@ def summarize(html: str) -> str:
     return "\n".join(bits)
 
 
+async def module_check(name: str, html: str) -> str:
+    """Run the exact parser the bot uses and show what it extracted."""
+    try:
+        if name == "nrw":
+            f = R.parse_nrw_form(html)
+            if not f:
+                return "  module: NRW form NOT parsed"
+            known = ("__state", "__trustedProperties", "website",
+                     "subjectInternet", "firstName", "lastName", "email")
+            hp = [n.rsplit("][", 1)[-1].rstrip("]") for n, _ in f["fields"]
+                  if not any(k in n for k in known)]
+            return (f"  module: nrw id={f['id']} fields={len(f['fields'])} "
+                    f"button={f['button']} honeypot={hp}")
+        if name == "iwf":
+            cfg = R.parse_iwf_config(html)
+            out = [f"  module: iwf cfg={cfg}"]
+            if cfg["api"] and cfg["portal"]:
+                api = cfg["api"].rstrip("/") + f"/getallquestions/{cfg['portal']}/"
+                tree = await _iwf_tree(api)
+                if isinstance(tree, str):
+                    return out[0] + f"\n  questions: ERR {tree}"
+                qs = tree.get("questions") or []
+                out.append(f"  questions: {len(qs)}")
+                for q in qs[:12]:
+                    ro = q.get("radioOptions") or {}
+                    opts = [(o.get("apiValue"), R._text(o.get("title") or "")[:34])
+                            for o in (ro.get("options") or [])][:6]
+                    texts = [i.get("apiAlias") for i in R._iwf_inputs(q)]
+                    out.append(
+                        f"   q{q.get('id')} {str(q.get('question') or '')[:44]!r} "
+                        f"radio={ro.get('apiAlias') or '-'} opts={opts} "
+                        f"texts={texts} conf={q.get('isConfirmation')}")
+                for key in ("child", "other"):
+                    plan, err = R.iwf_plan(tree, key, "https://t.me/probe", "probe")
+                    out.append(f"  plan {key}: err={err!r} "
+                               f"answers={plan and plan['answers']} "
+                               f"confirm={plan and plan['confirm_id']}")
+            return "\n".join(out)
+        if name == "pdc":
+            f = R.parse_cf7_form(html)
+            if not f:
+                return "  module: CF7 form NOT parsed"
+            return (f"  module: pdc cf7 id={f['id']} hidden={len(f['fields'])} "
+                    f"fields={[n for n, _ in f['fields']]}")
+    except Exception as e:
+        return f"  module: ERR {type(e).__name__}: {e}"
+    return ""
+
+
+async def _iwf_tree(api: str):
+    try:
+        async with aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=30),
+                headers={"User-Agent": UA, "Accept": "application/json"}) as s:
+            async with s.get("https://www.iwf.org.uk" + api) as r:
+                if r.status != 200:
+                    return f"HTTP {r.status}"
+                return await r.json(content_type=None)
+    except Exception as e:
+        return f"{type(e).__name__}: {str(e)[:120]}"
+
+
 async def one(session: aiohttp.ClientSession, name: str, url: str) -> str:
     try:
         async with session.get(url, allow_redirects=True, timeout=aiohttp.ClientTimeout(total=35)) as r:
@@ -56,7 +123,8 @@ async def one(session: aiohttp.ClientSession, name: str, url: str) -> str:
             head = f"{name} {url}\n  -> {r.status} {len(body)}b final={r.url}"
             if r.status >= 400:
                 return head
-            return head + "\n" + summarize(body)
+            return (head + "\n" + summarize(body)
+                    + "\n" + await module_check(name, body))
     except Exception as e:
         return f"{name} {url}\n  -> {type(e).__name__}: {str(e)[:140]}"
 

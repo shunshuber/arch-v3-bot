@@ -48,6 +48,8 @@ from aiogram.fsm.storage.memory import MemoryStorage
 import store
 import report_texts
 import monitor
+from regulators import (REGULATORS, REG_ORDER, reg_text, reg_target_url,
+                        reg_send, reg_reason)
 
 from telethon import TelegramClient
 from telethon.tl.functions.account import ReportPeerRequest
@@ -323,6 +325,7 @@ class Report(StatesGroup):
     tier = State()
     text_choice = State()
     method = State()
+    reg = State()
     reason = State()
     target = State()
     comment = State()
@@ -997,6 +1000,17 @@ METHODS = {
                   "hint": "Ручное удаление через @eraser_support, предоплата 240 ⭐."},
     "dsa":       {"e": "\U0001f1e6\U0001f1fa", "l": "DSA",
                   "hint": "Отправка жалобы через DSA (премиум)."},
+    "reg":       {"e": "🗳", "l": "Регуляторы",
+                  "hint": "Жалоба уйдёт напрямую в государственный регулятор:\n"
+                          "• LfM NRW — Германия\n"
+                          "• IWF — Великобритания (CSAM)\n"
+                          "• Point de Contact — Франция"},
+    "reg_de":    {"e": "🇩🇪", "l": "LfM NRW",
+                  "hint": "Жалоба уйдёт в медиарегулятор земли Северный Рейн-Вестфалия."},
+    "reg_uk":    {"e": "🇬🇧", "l": "IWF",
+                  "hint": "Жалоба уйдёт в IWF — только материалы с детьми."},
+    "reg_fr":    {"e": "🇫🇷", "l": "Point de Contact",
+                  "hint": "Жалоба уйдёт во французский регулятор Point de Contact."},
     "auto":      {"e": "⚡", "l": "Авто - определение",
                   "hint": "Пришли @username, t.me/ссылку или ID.\n"
                           "Бот определит тип цели и выберет\n"
@@ -4454,6 +4468,41 @@ async def fire_web_reports(target_text: str, reason_label: str, comment: str,
          + f"\n⚠️ {reason_label}  💬 шаблон: {'своя' if comment else 'авто-пул'}"
          ] + real_lines)
     return results
+
+
+# ── regulators (LfM NRW / IWF / Point de Contact) ───────
+async def fire_regulator(code: str, target_raw: str, reason_key: str,
+                         comment: str) -> dict:
+    """One official complaint into a state regulator form.
+
+    The form modules live in regulators.py; this wrapper only converts the
+    target into a public URL, picks the text and writes the shared log."""
+    reg = REGULATORS.get(code)
+    results = {"ok": 0, "fail": 1, "total": 1, "details": []}
+    if not reg:
+        results["details"].append({"name": str(code), "proxy": "direct",
+                                   "ok": False, "err": "неизвестный регулятор"})
+        return results
+    tgt_url = reg_target_url(target_raw)
+    text = (comment or "").strip() or reg_text(code, tgt_url, reason_key)
+    native = reg_reason(code, reason_key).get("native") or reason_key
+    try:
+        ok, err = await reg_send(code, tgt_url, text, reason_key)
+    except Exception as e:
+        ok, err = False, f"{type(e).__name__}: {e}"
+    results["ok" if ok else "fail"] = 1
+    results["details"].append({"name": reg["l"], "proxy": reg["site"],
+                               "ok": ok, "err": err})
+    await push_send_log(
+        f"Регулятор · {reg['l']}",
+        [f"🎯 <code>{html_mod.escape(tgt_url or '?')}</code>",
+         f"⚠️ {html_mod.escape(str(native))}",
+         f"🔗 <a href=\"{html_mod.escape(reg['url'], quote=True)}\">"
+         f"{html_mod.escape(reg['site'])}</a>",
+         (f"✅ {reg['l']} | заявка принята" if ok
+          else f"❌ {reg['l']} | {html_mod.escape(str(err))}")])
+    return results
+
 # ── session snos (SendCode + OAuth + support flood) ─────
 MONITOR_INTERVAL = 10 * 60
 SNOS_SYSTEM_VERSION = "4.16.30-vxCUSTOM"
@@ -5160,7 +5209,7 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
 
 
 def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
-    order = ["web", "mail", "bank", "telegraph", "dsa", "auto",
+    order = ["web", "reg", "mail", "bank", "telegraph", "dsa", "auto",
              "bot", "channel", "message", "account", "manual"]
     icons = {
         "web": "💻", "mail": "📝",
@@ -5168,6 +5217,7 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
         "channel": "📣", "message": "💬",
         "telegraph": "📰",
         "dsa": "⭐️",
+        "reg": "🗳",
         "auto": "🔄",        # automation
         "account": "👀",
         "manual": "⚙",
@@ -5228,6 +5278,70 @@ def kb_reasons(method: str = "") -> InlineKeyboardMarkup:
         rows.append(row)
     rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def kb_reg_list() -> InlineKeyboardMarkup:
+    rows = []
+    for code in REG_ORDER:
+        r = REGULATORS[code]
+        rows.append([InlineKeyboardButton(
+            text=f"{r['e']} {r['l']} — {r['country']}",
+            callback_data=f"reg:pick:{code}")])
+    rows.append([InlineKeyboardButton(
+        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
+        callback_data="back:methods")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def kb_reg_reasons(code: str) -> InlineKeyboardMarkup:
+    r = REGULATORS[code]
+    items = []
+    for key, meta in r["reasons"].items():
+        rm = reason_meta(key)
+        items.append((key, {"l": f"{rm['e']} {meta.get('label') or rm['l']}"}))
+    rows, row = [], []
+    for k, v in items:
+        row.append(InlineKeyboardButton(text=v["l"],
+                                        callback_data=f"reason:{k}"))
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    rows.append([InlineKeyboardButton(
+        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
+        callback_data="reg:back")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def kb_reg_text() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Оставить", icon_custom_emoji_id=_ico("✅"),
+                              callback_data="regtxt:keep")],
+        [InlineKeyboardButton(text="Свой текст", icon_custom_emoji_id=_ico("✍️"),
+                              callback_data="regtxt:own")],
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
+                              callback_data="back:reasons")],
+    ])
+
+
+def reg_text_step(data: dict) -> str:
+    code = str(data.get("method") or "reg_de")[4:]
+    r = REGULATORS.get(code) or REGULATORS["de"]
+    t = data["target"]
+    cmt = data.get("comment") or ""
+    native = reg_reason(code, data.get("reason") or "other").get("native") or ""
+    note = ""
+    if code == "uk":
+        note = ("\n\n<i>IWF принимает URL + описание до 250 символов — "
+                "в форму уйдёт сокращённая версия.</i>")
+    return (
+        bq(f"<b>{NAME}</b>  —  {r['e']} {r['l']}")
+        + f"\n\n🎯 <b>Цель:</b> <code>{html_mod.escape(str(t['raw']))}</code>"
+        + f"\n⚠️ <b>Категория:</b> {html_mod.escape(str(native))}"
+        + f"\n\n📝 <b>Текст жалобы:</b>\n<pre>{html_mod.escape(cmt[:1200])}</pre>"
+        + note
+    )
 
 
 def kb_skip() -> InlineKeyboardMarkup:
@@ -5604,12 +5718,52 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
         await state.set_state(Report.bank)
         await cb.answer()
         return
+    if key == "reg":
+        await ui_edit(cb.message, _cx((
+                bq(f"<b>{NAME}</b>")
+                + "\n\n🗳 <b>Регуляторы</b>\n\n"
+                + "Жалоба уйдёт напрямую в государственный регулятор. "
+                  "Выбери площадку:"
+            )), kb_reg_list())
+        await state.set_state(Report.reg)
+        await cb.answer()
+        return
     await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
             + "\u26a0\ufe0f \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0436\u0430\u043b\u043e\u0431\u044b:"
         )), kb_reasons(key))
     await state.set_state(Report.reason)
+    await cb.answer()
+
+
+@router.callback_query(Report.reg, F.data.startswith("reg:pick:"))
+async def got_reg_pick(cb: CallbackQuery, state: FSMContext):
+    code = cb.data.rsplit(":", 1)[-1]
+    if code not in REGULATORS:
+        await cb.answer("❌", show_alert=True)
+        return
+    r = REGULATORS[code]
+    await state.update_data(method=f"reg_{code}")
+    await ui_edit(cb.message, _cx((
+            bq(f"<b>{NAME}</b>")
+            + f"\n\n{r['e']} <b>{r['l']}</b> — {r['country']}"
+            + f"\n🌐 {r['site']}\n\n"
+            + "⚠️ Выберите категорию обращения:"
+        )), kb_reg_reasons(code))
+    await state.set_state(Report.reason)
+    await cb.answer()
+
+
+@router.callback_query(F.data == "reg:back")
+async def reg_back(cb: CallbackQuery, state: FSMContext):
+    await ui_edit(cb.message, _cx((
+            bq(f"<b>{NAME}</b>")
+            + "\n\n🗳 <b>Регуляторы</b>\n\n"
+            + "Жалоба уйдёт напрямую в государственный регулятор. "
+              "Выбери площадку:"
+        )), kb_reg_list())
+    await state.set_state(Report.reg)
     await cb.answer()
 
 
@@ -9404,6 +9558,31 @@ async def _account_log_after(msg: Message, target: dict, task) -> None:
 @router.message(Report.target)
 async def got_target(msg: Message, state: FSMContext):
     _m = (await state.get_data()).get("method")
+    if str(_m or "").startswith("reg_"):
+        raw = (msg.text or "").strip()
+        target = {"raw": raw, "entity": raw, "msg_id": None, "type": "url"}
+        if not re.match(r"^https?://", raw, re.I):
+            target = parse_target(raw)
+            if not target["entity"]:
+                await msg.answer(_cx(
+                    "❌ Нужна ссылка <code>https://…</code>, "
+                    "@username или t.me/…"), parse_mode=ParseMode.HTML)
+                return
+        code = str(_m)[4:]
+        if code not in REGULATORS:
+            await msg.answer("❌ Регулятор недоступен.")
+            await state.clear()
+            return
+        tgt_url = reg_target_url(raw, target.get("entity") or "",
+                                 target.get("msg_id"))
+        rk = (await state.get_data()).get("reason") or "other"
+        txt = reg_text(code, tgt_url, rk)
+        await state.update_data(target=target, comment=txt, variants=[txt])
+        data = await state.get_data()
+        await msg.answer(_cx(reg_text_step(data)), parse_mode=ParseMode.HTML,
+                         reply_markup=kb_reg_text())
+        await state.set_state(Report.comment)
+        return
     if _m == "account":
         target = parse_target(msg.text or "")
         if not target["entity"]:
@@ -9662,6 +9841,12 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
         if key not in REASONS:
             await cb.answer("\u274c", show_alert=True)
             return
+    _reg_code = ""
+    if str(_d0.get("method") or "").startswith("reg_"):
+        _reg_code = str(_d0["method"])[4:]
+        if key not in (REGULATORS.get(_reg_code) or {}).get("reasons", {}):
+            await cb.answer("\u274c", show_alert=True)
+            return
     await state.update_data(reason=key)
     data = await state.get_data()
     m = METHODS[data["method"]]
@@ -9671,7 +9856,8 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
             + f"\n\n{r['e']} <b>{r['l']}</b>\n\n"
             + f"\U0001f50d {m['hint']}"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:reasons")],
+            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"),
+                                  callback_data=("reg:back" if _reg_code else "back:reasons"))],
         ]))
     await state.set_state(Report.target)
     await cb.answer()
@@ -9680,12 +9866,25 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "back:reasons")
 async def back_reasons(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
-    m = METHODS.get(data.get("method", "message"), METHODS["message"])
+    method = str(data.get("method") or "")
+    m = METHODS.get(method, METHODS["message"])
+    if method.startswith("reg_"):
+        code = method[4:]
+        r = REGULATORS.get(code) or REGULATORS["de"]
+        await ui_edit(cb.message, _cx((
+                bq(f"<b>{NAME}</b>")
+                + f"\n\n{r['e']} <b>{r['l']}</b> — {r['country']}"
+                + f"\n🌐 {r['site']}\n\n"
+                + "⚠️ Выберите категорию обращения:"
+            )), kb_reg_reasons(code))
+        await state.set_state(Report.reason)
+        await cb.answer()
+        return
     await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
             + "\u26a0\ufe0f \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0436\u0430\u043b\u043e\u0431\u044b:"
-        )), kb_reasons(data.get("method") or ""))
+        )), kb_reasons(method))
     await state.set_state(Report.reason)
     await cb.answer()
 
@@ -9731,6 +9930,35 @@ async def cmt_auto(cb: CallbackQuery, state: FSMContext):
     await safe_edit(cb.message, _cx(summary_text(data)),
                     parse_mode=ParseMode.HTML, reply_markup=kb_confirm())
     await state.set_state(Report.confirm)
+    await cb.answer()
+
+
+@router.callback_query(Report.comment, F.data == "regtxt:keep")
+async def regtxt_keep(cb: CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    if not str(data.get("method") or "").startswith("reg_"):
+        await cb.answer("❌", show_alert=True)
+        return
+    await safe_edit(cb.message, _cx(summary_text(data)),
+                    parse_mode=ParseMode.HTML, reply_markup=kb_confirm())
+    await state.set_state(Report.confirm)
+    await cb.answer()
+
+
+@router.callback_query(Report.comment, F.data == "regtxt:own")
+async def regtxt_own(cb: CallbackQuery, state: FSMContext):
+    data = await state.get_data()
+    code = str(data.get("method") or "reg_de")[4:]
+    r = REGULATORS.get(code) or REGULATORS["de"]
+    await safe_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  —  {r['l']}")
+        + "\n\n✍️ Пришли свой текст жалобы одним сообщением — "
+          "он уйдёт в форму как есть."),
+        parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
+                                  callback_data="back:reasons")],
+        ]))
     await cb.answer()
 
 
@@ -9807,6 +10035,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         c_display = PROFILE_REPORT_TEXT
     if is_web:
         unit_name = "\u0437\u0430\u044f\u0432\u043e\u043a"
+    elif str(data["method"]).startswith("reg_"):
+        unit_name = "\u0437\u0430\u044f\u0432\u043e\u043a"
     elif data["method"] == "mail":
         unit_name = "\u043f\u0438\u0441\u0435\u043c"
     else:
@@ -9859,7 +10089,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             pass
 
     # auto-watch every complained entity — no manual target selection needed
-    if data["method"] not in ("code", "mail", "telegraph", "session"):
+    if (data["method"] not in ("code", "mail", "telegraph", "session")
+            and not str(data["method"]).startswith("reg_")):
         try:
             _watch_add(cb.from_user.id, tgt_raw)
         except Exception as _wa_err:
@@ -9873,6 +10104,10 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
     elif is_web:
         report_task = track_report(data["method"],
             fire_web_reports(tgt_raw, r["l"], c, data["reason"]))
+    elif str(data["method"]).startswith("reg_"):
+        report_task = track_report(data["method"],
+            fire_regulator(str(data["method"])[4:], tgt_raw,
+                           data.get("reason") or "other", c))
     elif data["method"] == "channel":
         report_task = track_report(data["method"],
             fire_channel_reports(t["entity"], data["reason"], c,
@@ -9956,6 +10191,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
                  if data["method"] == "session" else
                  "Отправка писем..."
                  if data["method"] == "telegraph" else
+                 "Отправка в регулятор..."
+                 if str(data["method"]).startswith("reg_") else
                  "\u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u0436\u0430\u043b\u043e\u0431\u044b...")
     sp_frames = "\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f"
     started = asyncio.get_event_loop().time()
