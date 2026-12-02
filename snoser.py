@@ -1112,11 +1112,11 @@ def load_proxies() -> list[tuple]:
 PAID_PROXIES_FILE = Path(__file__).parent / "paid_proxies.txt"
 
 # ── GhostProxies gateway (sticky residential per session) ──
-GHOST_PROXY_HOST = os.getenv("GHOST_PROXY_HOST", "gate.ghostproxies.net").strip()
-GHOST_PROXY_PORT = int(os.getenv("GHOST_PROXY_PORT", "1080") or "1080")
-GHOST_PROXY_POOL = os.getenv("GHOST_PROXY_POOL", "mob-any").strip()
-GHOST_PROXY_API_KEY = os.getenv("GHOST_PROXY_API_KEY", "gp_0026d149003fdd747213ae10e091b858272cfb58121db61a").strip()
-GHOST_PROXY_TTL = int(os.getenv("GHOST_PROXY_TTL", "86400") or "86400")
+GHOST_PROXY_HOST = (os.getenv("GHOST_PROXY_HOST") or "gate.ghostproxies.net").strip()
+GHOST_PROXY_PORT = int((os.getenv("GHOST_PROXY_PORT") or "1080").strip() or "1080")
+GHOST_PROXY_POOL = (os.getenv("GHOST_PROXY_POOL") or "mob-any").strip()
+GHOST_PROXY_API_KEY = (os.getenv("GHOST_PROXY_API_KEY") or "gp_0026d149003fdd747213ae10e091b858272cfb58121db61a").strip()
+GHOST_PROXY_TTL = int((os.getenv("GHOST_PROXY_TTL") or "86400").strip() or "86400")
 
 
 def ghost_enabled() -> bool:
