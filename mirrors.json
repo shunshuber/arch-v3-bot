@@ -10,6 +10,16 @@
    "restarts": 1,
    "last_error": "",
    "last_start": 1796251392.2997625
+  },
+  "fb491786": {
+   "owner": 8661362112,
+   "username": "mirrorarchv3bot",
+   "token_enc": "gAAAAABrEJ8uLNqrpVaNmKWnsvQx_anX3b1KHEAOKyhiQ8yLIgfY2aSWF0qQoXnB7K55ow1cnhUo0KizzbAw-n0nAc6vtCmwVFl7Jba1crbJDRgoULE3G43MuR52xZF_fiNAdV4vTF_H",
+   "created": 1796251438.8972905,
+   "enabled": true,
+   "restarts": 1,
+   "last_error": "",
+   "last_start": 1796251438.8985322
   }
  }
 }
