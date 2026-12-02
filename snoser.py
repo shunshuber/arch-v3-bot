@@ -1111,8 +1111,39 @@ def load_proxies() -> list[tuple]:
 # socks5://user:pass@host:port
 PAID_PROXIES_FILE = Path(__file__).parent / "paid_proxies.txt"
 
+# ── GhostProxies gateway (sticky residential per session) ──
+GHOST_PROXY_HOST = os.getenv("GHOST_PROXY_HOST", "gate.ghostproxies.net").strip()
+GHOST_PROXY_PORT = int(os.getenv("GHOST_PROXY_PORT", "1080") or "1080")
+GHOST_PROXY_POOL = os.getenv("GHOST_PROXY_POOL", "res-any").strip()
+GHOST_PROXY_API_KEY = os.getenv("GHOST_PROXY_API_KEY", "gp_0026d149003fdd747213ae10e091b858272cfb58121db61a").strip()
+GHOST_PROXY_TTL = int(os.getenv("GHOST_PROXY_TTL", "86400") or "86400")
+
+
+def ghost_enabled() -> bool:
+    return bool(GHOST_PROXY_API_KEY and GHOST_PROXY_HOST)
+
+
+def _ghost_sid(name: str) -> str:
+    raw = re.sub(r"[^a-zA-Z0-9]", "", str(name or "sess"))[:12]
+    if len(raw) < 6:
+        raw = (raw + hashlib.sha1(str(name).encode()).hexdigest())[:12]
+    return raw.lower()
+
+
+def ghost_proxy_for_session(name: str) -> tuple | None:
+    """Deterministic sticky GhostProxies exit per session name."""
+    if not ghost_enabled():
+        return None
+    sid = _ghost_sid(name)
+    user = f"{GHOST_PROXY_POOL}-Lsid-{sid}-TTL-{GHOST_PROXY_TTL}"
+    return parse_proxy(
+        f"socks5://{user}:{GHOST_PROXY_API_KEY}@{GHOST_PROXY_HOST}:{GHOST_PROXY_PORT}")
+
 
 def load_paid_proxies() -> list[tuple]:
+    if ghost_enabled():
+        px = ghost_proxy_for_session("_pool")
+        return [px] if px else []
     if not PAID_PROXIES_FILE.exists():
         return []
     lines = PAID_PROXIES_FILE.read_text(encoding="utf-8").splitlines()
@@ -1120,12 +1151,13 @@ def load_paid_proxies() -> list[tuple]:
 
 
 def load_pin_proxies() -> list[tuple]:
-    """Proxy pool for session pins and method floods: paid static first,
-    free farm pool as fallback. Free proxies never carry a session once a
-    paid pool exists \u2014 static IP only."""
+    """Proxy pool for session pins and method floods: GhostProxies gateway,
+    then paid static, then free farm pool fallback."""
+    if ghost_enabled():
+        px = ghost_proxy_for_session("_pool")
+        return [px] if px else load_proxies()
     paid = load_paid_proxies()
     return paid or load_proxies()
-
 
 def load_sessions() -> list[Path]:
     if not SESSIONS_DIR.exists():
@@ -1195,6 +1227,8 @@ def pin_for_session(name: str, proxies: list[tuple]) -> tuple | None:
     (sha1 of the session name) so fresh checkouts agree without state;
     a re-pin (old proxy left the pool) persists to the repo with a
     timestamp so hygiene jobs can skip freshly re-pinned sessions."""
+    if ghost_enabled():
+        return ghost_proxy_for_session(name)
     if not proxies:
         return None
     pins = _load_pins()
