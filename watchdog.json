@@ -198,7 +198,7 @@
    "status": "alive",
    "until": 1796449739.9507935,
    "last_ping": 1796203072.1653383,
-   "_unres_until": 1796203025.3171422
+   "_unres_until": 1796208294.3936043
   },
   {
    "id": 27,
@@ -259,7 +259,8 @@
    "msg_id": 60,
    "raw": "https://t.me/Akumov_channel/60",
    "status": "alive",
-   "until": 1796463848.7461977
+   "until": 1796463848.7461977,
+   "last_ping": 1796204692.2362614
   }
  ],
  "dead": {}
