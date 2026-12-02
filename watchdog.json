@@ -1,5 +1,5 @@
 {
- "seq": 25,
+ "seq": 26,
  "items": [
   {
    "id": 8,
@@ -186,6 +186,16 @@
    "admin_only": true,
    "until": 1796414701.2307827,
    "_unres_until": 1796188589.8279335
+  },
+  {
+   "id": 26,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "averosource",
+   "msg_id": 2,
+   "raw": "https://t.me/averosource/2",
+   "status": "alive",
+   "until": 1796449739.9507935
   }
  ],
  "dead": {}
