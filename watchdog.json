@@ -21,7 +21,7 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796188576.9792829
+   "last_ping": 1796192191.019555
   },
   {
    "id": 10,
@@ -172,7 +172,7 @@
    "status": "alive",
    "until": 1796414654.675003,
    "last_ping": 1796155571.6725843,
-   "_unres_until": 1796192180.9891102
+   "_unres_until": 1796195798.1933153
   },
   {
    "id": 24,
@@ -208,7 +208,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2133561",
    "status": "alive",
    "admin_only": true,
-   "until": 1796451262.8772898
+   "until": 1796451262.8772898,
+   "_unres_until": 1796195798.128885
   }
  ],
  "dead": {}
