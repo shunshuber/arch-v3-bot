@@ -21,7 +21,7 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796212779.593345,
+   "last_ping": 1796220039.9995508,
    "_unres_until": 1796219982.4759288
   },
   {
@@ -98,7 +98,7 @@
    "until": 1796396323.5792847,
    "last_ping": 1796137359.3421218,
    "silent": true,
-   "_unres_until": 1796203020.8667274
+   "_unres_until": 1796223642.5894246
   },
   {
    "id": 18,
@@ -197,7 +197,7 @@
    "raw": "https://t.me/averosource/2",
    "status": "alive",
    "until": 1796449739.9507935,
-   "last_ping": 1796212779.593345,
+   "last_ping": 1796220039.9995508,
    "_unres_until": 1796219994.2523372
   },
   {
@@ -260,7 +260,8 @@
    "raw": "https://t.me/Akumov_channel/60",
    "status": "alive",
    "until": 1796463848.7461977,
-   "last_ping": 1796219979.9940903
+   "last_ping": 1796219979.9940903,
+   "_unres_until": 1796223645.4791508
   },
   {
    "id": 32,
