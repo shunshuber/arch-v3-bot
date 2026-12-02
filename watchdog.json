@@ -272,21 +272,9 @@
    "status": "alive",
    "until": 1796476677.2609859,
    "last_ping": 1796217519.8511434
-  },
-  {
-   "id": 33,
-   "uid": 8885570193,
-   "kind": "entity",
-   "entity": "Atomanenoo",
-   "msg_id": null,
-   "raw": "@Atomanenoo",
-   "origin": "https://t.me/chatik_dnr_lnr/972701",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796477592.6562076,
-   "last_ping": 1796218419.9087107,
-   "strikes": 1
   }
  ],
- "dead": {}
+ "dead": {
+  "entity:atomanenoo:": 1796218899.9350364
+ }
 }
