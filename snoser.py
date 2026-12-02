@@ -11399,8 +11399,6 @@ async def sub_gate(cb: CallbackQuery, state: FSMContext) -> bool:
         return True
     caption = (
         bq(f"<b>{NAME}</b>  —  Оплата")
-        + f"\n\n✏ Состояние: <b>{s}</b>"
-        + (f" ({until})" if until != "—" else "")
         + "\n\nДля запуска нужна подписка. Выбери способ оплаты:"
     )
     rows = [
@@ -11655,8 +11653,6 @@ async def sub_shop(cb: CallbackQuery, state: FSMContext):
     s, until = sub_quality(subs, cb.from_user.id)
     caption = (
         bq(f"<b>{NAME}</b>  —  Оплата")
-        + f"\n\n✏ Состояние: <b>{s}</b>"
-        + (f" ({until})" if until != "—" else "")
         + "\n\nВыбери способ оплаты:"
     )
     rows = [
