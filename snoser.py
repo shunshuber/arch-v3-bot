@@ -5075,14 +5075,14 @@ def _snos_bars(progress: dict) -> str:
 # ── snos: UI state bits ─────────────────────────────────
 def kb_snos_back() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
     ])
 
 
 def kb_snos_confirm() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c", icon_custom_emoji_id="5240241223632954241", style="danger", callback_data="snosrun:yes"),
-         InlineKeyboardButton(text="\u041e\u0442\u043c\u0435\u043d\u0430", icon_custom_emoji_id="5240241223632954241", callback_data="snosrun:no")],
+        [InlineKeyboardButton(text="\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c", icon_custom_emoji_id=_ico("⛔️"), style="danger", callback_data="snosrun:yes"),
+         InlineKeyboardButton(text="\u041e\u0442\u043c\u0435\u043d\u0430", icon_custom_emoji_id=_ico("⛔️"), callback_data="snosrun:no")],
     ])
 
 
@@ -5163,14 +5163,14 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
     order = ["web", "mail", "bank", "telegraph", "dsa", "auto",
              "bot", "channel", "message", "account", "manual"]
     icons = {
-        "web": "5282843764451195532", "mail": "5253742260054409879",
-        "bank": "5409048419211682843", "bot": "5461117441612462242",
-        "channel": "5424818078833715060", "message": "5443038326535759644",
-        "telegraph": "5460755126761312667",
-        "dsa": "5438496463044752972",
-        "auto": "5431815452437257407",     # ⚡
-        "account": "5210956306952758910",   # 👀
-        "manual": "5341715473882955310",    # ⚙
+        "web": "💻", "mail": "📝",
+        "bank": "💰", "bot": "🤖",
+        "channel": "📣", "message": "💬",
+        "telegraph": "📰",
+        "dsa": "⭐️",
+        "auto": "🔄",        # automation
+        "account": "👀",
+        "manual": "⚙",
     }
     keys = [k for k in order if (k in PREMIUM_METHODS) == (tier == "premium")]
     rows, row = [], []
@@ -5179,7 +5179,7 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
             text=METHODS[k]["l"], callback_data=f"method:{k}")
         if k in icons:
             btn = InlineKeyboardButton(
-                text=METHODS[k]["l"], icon_custom_emoji_id=icons[k],
+                text=METHODS[k]["l"], icon_custom_emoji_id=_ico(icons[k]),
                 callback_data=f"method:{k}")
         row.append(btn)
         if len(row) == 2:
@@ -5189,7 +5189,7 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
         rows.append(row)
     rows.append([InlineKeyboardButton(
         text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id="5416041192905265756",
+        icon_custom_emoji_id=_ico("⬅️"),
         callback_data="back:tiers")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -5201,11 +5201,11 @@ def kb_tiers(premium: bool = False) -> InlineKeyboardMarkup:
     if premium:
         rows.append([InlineKeyboardButton(
             text="\u041f\u0440\u0435\u043c\u0438\u0443\u043c",
-            icon_custom_emoji_id="5438496463044752972",
+            icon_custom_emoji_id=_ico("⭐️"),
             callback_data="tier:premium")])
     rows.append([InlineKeyboardButton(
         text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id="5416041192905265756",
+        icon_custom_emoji_id=_ico("⬅️"),
         callback_data="back:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -5226,14 +5226,14 @@ def kb_reasons(method: str = "") -> InlineKeyboardMarkup:
             row.append(InlineKeyboardButton(
                 text=v['l'], callback_data=f"reason:{k}"))
         rows.append(row)
-    rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")])
+    rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def kb_skip() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", icon_custom_emoji_id="5416117059207572332", callback_data="skip_comment")],
-        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+        [InlineKeyboardButton(text="\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", icon_custom_emoji_id=_ico("➡️"), callback_data="skip_comment")],
+        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
     ])
 
 
@@ -5241,7 +5241,7 @@ def kb_comment_step() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="✍️ Свой текст жалобы", callback_data="cmt:custom"),
          InlineKeyboardButton(text="🎲 Авто-шаблон", callback_data="cmt:auto")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="cmt:back")],
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="cmt:back")],
     ])
 
 
@@ -5260,8 +5260,8 @@ def comment_step_text(data: dict) -> str:
 
 def kb_confirm() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c", icon_custom_emoji_id="5416081784641168838", callback_data="confirm:yes"),
-         InlineKeyboardButton(text="\u041e\u0442\u043c\u0435\u043d\u0430", icon_custom_emoji_id="5240241223632954241", callback_data="confirm:no")],
+        [InlineKeyboardButton(text="\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c", icon_custom_emoji_id=_ico("✅"), callback_data="confirm:yes"),
+         InlineKeyboardButton(text="\u041e\u0442\u043c\u0435\u043d\u0430", icon_custom_emoji_id=_ico("⛔️"), callback_data="confirm:no")],
     ])
 
 
@@ -5572,7 +5572,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                     text="@eraser_support",
                     url="https://t.me/eraser_support")],
                 [InlineKeyboardButton(
-                    text="Назад", icon_custom_emoji_id="5416041192905265756",
+                    text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                     callback_data="back:methods")],
             ]))
         await state.clear()
@@ -5584,7 +5584,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                 + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
                 + "\U0001f50d " + m["hint"]
             )), InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")],
+                [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")],
             ]))
         await state.set_state(Report.target)
         await cb.answer()
@@ -5599,7 +5599,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                  InlineKeyboardButton(text="\u0410\u043B\u044C\u0444\u0430", callback_data="bank:alfa")],
                 [InlineKeyboardButton(text="\u0421\u0431\u0435\u0440", callback_data="bank:sber"),
                  InlineKeyboardButton(text="\u041E\u0437\u043E\u043D", callback_data="bank:ozon")],
-                [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")],
+                [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")],
             ]))
         await state.set_state(Report.bank)
         await cb.answer()
@@ -5654,11 +5654,11 @@ async def menu_refs(cb: CallbackQuery, state: FSMContext):
         + "\n\n<i>Твоя ссылка:</i>"
     )
     kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="Поделиться ссылкой", icon_custom_emoji_id="5253742260054409879",
+        InlineKeyboardButton(text="Поделиться ссылкой", icon_custom_emoji_id=_ico("↗️"),
                              url=f"https://t.me/share/url?url={link}&text=Arch%20V3%20-%20жалобы%20и%20сброс%20сессий"),
     ], [
-        InlineKeyboardButton(text="Проверить заново", icon_custom_emoji_id="5413879192267805083", callback_data="menu:refs"),
-        InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home"),
+        InlineKeyboardButton(text="Проверить заново", icon_custom_emoji_id=_ico("🔄"), callback_data="menu:refs"),
+        InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home"),
     ]])
     await ui_edit(cb.message, _cx(text), kb)
     await cb.answer()
@@ -5755,7 +5755,7 @@ async def menu_info(cb: CallbackQuery):
         + "\n\n<i>v3.1 \u00b7 \u043c\u0438\u043d\u0438\u043c\u0430\u043b</i>"
     )
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -5777,9 +5777,9 @@ async def menu_grant(cb: CallbackQuery, state: FSMContext):
             [InlineKeyboardButton(text="💎 Премиум (навсегда)",
                                   callback_data="grant:premium")],
             [InlineKeyboardButton(text="Отозвать подписку", style="danger",
-                                  icon_custom_emoji_id="5240241223632954241",
+                                  icon_custom_emoji_id=_ico("⛔️"),
                                   callback_data="grant:revoke")],
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -5797,7 +5797,7 @@ async def grant_premium_start(cb: CallbackQuery, state: FSMContext):
               "кому выдать премиум навсегда."
             + "\n\nПодтверди следующим сообщением <code>yes</code>."), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id="5416041192905265756",
+                                  icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="back:home")]]))
     await cb.answer()
 
@@ -5930,7 +5930,7 @@ async def grant_revoke_menu(cb: CallbackQuery, state: FSMContext):
             bq(f"<b>{NAME}</b>  ·  \U0001f6ab Отзыв подписки")
             + "\n\nПришли <b>ID</b> или <code>@username</code> — покажу, что снимаю."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -5960,9 +5960,9 @@ async def grant_revoke_uid(msg: Message, state: FSMContext):
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
             InlineKeyboardButton(text="Отозвать", style="danger",
-                                 icon_custom_emoji_id="5240241223632954241",
+                                 icon_custom_emoji_id=_ico("⛔️"),
                                  callback_data=f"grant:revoke:yes:{uid}"),
-            InlineKeyboardButton(text="Отмена", icon_custom_emoji_id="5416041192905265756",
+            InlineKeyboardButton(text="Отмена", icon_custom_emoji_id=_ico("⬅️"),
                                  callback_data="back:home")]]))
 
 
@@ -6347,10 +6347,10 @@ async def menu_addsess(cb: CallbackQuery, state: FSMContext):
             [InlineKeyboardButton(text="⚡ Сразу в пул (без пересадки)",
                                   callback_data="addsess:raw")],
             [InlineKeyboardButton(text="📱 Через код",
-                                  icon_custom_emoji_id="5443038326535759644",
+                                  icon_custom_emoji_id=_ico("💬"),
                                   callback_data="addsess:code")],
             [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id="5416041192905265756",
+                                  icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="back:home")],
         ]))
     await cb.answer()
@@ -6369,7 +6369,7 @@ async def addsess_file(cb: CallbackQuery, state: FSMContext):
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id="5416041192905265756",
+                                  icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="back:home")],
         ]))
     await cb.answer()
@@ -6391,7 +6391,7 @@ async def addsess_raw(cb: CallbackQuery, state: FSMContext):
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id="5416041192905265756",
+                                  icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="back:home")]]))
     await cb.answer()
 
@@ -6623,7 +6623,7 @@ async def addsess_code(cb: CallbackQuery, state: FSMContext):
             + "Бот запросит код входа — пришли его следующим сообщением, "
             + "затем 2FA-пароль, если включён."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="back:home")],
         ]))
     await cb.answer()
@@ -6711,7 +6711,7 @@ async def _login_send_step(target, state: FSMContext, attempt: int,
             kb = InlineKeyboardMarkup(inline_keyboard=[[
                 InlineKeyboardButton(
                     text="🔄 Не пришёл — другой IP",
-                    icon_custom_emoji_id="5443038326535759644",
+                    icon_custom_emoji_id=_ico("💬"),
                     callback_data="addsess:code_retry")]])
         else:
             log.info("login send OK phone=%s pin=%s attempt=%s",
@@ -6730,7 +6730,7 @@ async def _login_send_step(target, state: FSMContext, attempt: int,
             kb = InlineKeyboardMarkup(inline_keyboard=[[
                 InlineKeyboardButton(
                     text="🔄 Не пришёл — другой IP",
-                    icon_custom_emoji_id="5443038326535759644",
+                    icon_custom_emoji_id=_ico("💬"),
                     callback_data="addsess:code_retry")]])
     if edit:
         try:
@@ -6844,7 +6844,7 @@ async def addsess_trans(cb: CallbackQuery, state: FSMContext):
             + "\n\u043F\u0435\u0440\u0435\u0441\u0430\u0436\u0443 \u043D\u0430 \u0447\u0438\u0441\u0442\u044B\u0439 \u0444\u0438\u043D\u0433\u0435\u0440\u043F\u0440\u0438\u043D\u0442 + \u043F\u0438\u043D \u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u043B\u044E 2FA."
             + "\n\n\u0421\u044B\u0440\u043E\u0439 \u0444\u0430\u0439\u043B \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0446\u0435\u043B \u043F\u0440\u0438 \u043B\u044E\u0431\u043E\u0439 \u043E\u0448\u0438\u0431\u043A\u0435."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+            [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -7320,21 +7320,21 @@ def _mirror_allowed(cb, mirror, mid: str) -> dict | None:
 
 def _mirror_card_kb(mid: str, running: bool, username: str) -> InlineKeyboardMarkup:
     if running:
-        row1 = [InlineKeyboardButton(text="Перезапустить", icon_custom_emoji_id="5312241539987020022",
+        row1 = [InlineKeyboardButton(text="Перезапустить", icon_custom_emoji_id=_ico("🔄"),
                                      callback_data=f"mirror:restart:{mid}"),
-                InlineKeyboardButton(text="Остановить", icon_custom_emoji_id="5330115548907461569",
+                InlineKeyboardButton(text="Остановить", icon_custom_emoji_id=_ico("⛔️"),
                                      callback_data=f"mirror:stop:{mid}")]
     else:
-        row1 = [InlineKeyboardButton(text="Запустить", icon_custom_emoji_id="5456140674028019486",
+        row1 = [InlineKeyboardButton(text="Запустить", icon_custom_emoji_id=_ico("⚡"),
                                      callback_data=f"mirror:start:{mid}")]
     return InlineKeyboardMarkup(inline_keyboard=[
         row1,
         [InlineKeyboardButton(text="Открыть", url=f"https://t.me/{username}"),
-         InlineKeyboardButton(text="Логи", icon_custom_emoji_id="5296369303661067030",
+         InlineKeyboardButton(text="Логи", icon_custom_emoji_id=_ico("📄"),
                               callback_data=f"mirror:logs:{mid}")],
-        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id="5330115548907461569",
+        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id=_ico("🗑"),
                               callback_data=f"mirror:del:{mid}"),
-         InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+         InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                               callback_data="menu:mirror_list")],
     ])
 
@@ -7382,11 +7382,11 @@ async def menu_mirror_list(cb: CallbackQuery, state: FSMContext):
         text=f"🪞 @{s['username']} · {_MIRROR_ICON.get(s['state'], '⚪')}",
         callback_data=f"mirror:card:{s['id']}")] for s in states]
     if str(cb.from_user.id) == str(ADMIN_ID):
-        rows.append([InlineKeyboardButton(text="Все зеркала", icon_custom_emoji_id="5375338737028841420",
+        rows.append([InlineKeyboardButton(text="Все зеркала", icon_custom_emoji_id=_ico("🔄"),
                                           callback_data="mirror:all")])
-    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id="5341715473882955310",
+    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id=_ico("⚙"),
                                       callback_data="menu:mirror_add")])
-    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                                       callback_data="back:home")])
     text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
             + f"\n\nВаших зеркал: <b>{len(mirrors)}</b> / {mirror.MIRROR_MAX}"
@@ -7410,7 +7410,7 @@ async def mirror_all(cb: CallbackQuery):
         rows.append([InlineKeyboardButton(
             text=f"🪞 @{st['username']} · {_MIRROR_ICON.get(st['state'], '⚪')} · {owner}",
             callback_data=f"mirror:card:{s['id']}")])
-    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                                       callback_data="menu:mirror_list")])
     alive = sum(1 for s in mirror.all_mirrors() if mirror.status(s["id"])["running"])
     text = (bq(f"<b>{NAME}</b>  ·  🪞 Все зеркала")
@@ -7485,9 +7485,9 @@ async def mirror_logs(cb: CallbackQuery):
             + f"\n{_mirror_state_text(m)}"
             + f"\n\n<pre>{body[-1800:]}</pre>")
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Обновить", icon_custom_emoji_id="5312241539987020022",
+        [InlineKeyboardButton(text="Обновить", icon_custom_emoji_id=_ico("📄"),
                               callback_data=f"mirror:logs:{mid}")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                               callback_data=f"mirror:card:{mid}")],
     ]))
     await cb.answer()
@@ -7509,9 +7509,9 @@ async def mirror_del(cb: CallbackQuery):
             + "\n<i>процесс будет остановлен, токен удалён из реестра. "
               "Сам бот в BotFather останется.</i>")
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id="5330115548907461569",
+        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id=_ico("🗑"),
                               callback_data=f"mirror:del2:{mid}")],
-        [InlineKeyboardButton(text="Отмена", icon_custom_emoji_id="5416041192905265756",
+        [InlineKeyboardButton(text="Отмена", icon_custom_emoji_id=_ico("⬅️"),
                               callback_data=f"mirror:card:{mid}")],
     ]))
     await cb.answer()
@@ -7536,9 +7536,9 @@ async def mirror_del2(cb: CallbackQuery):
         text=f"🪞 @{mirror.status(m['id'])['username']} · "
              f"{_MIRROR_ICON.get(mirror.status(m['id'])['state'], '⚪')}",
         callback_data=f"mirror:card:{m['id']}")] for m in mirrors]
-    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id="5341715473882955310",
+    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id=_ico("⚙"),
                                       callback_data="menu:mirror_add")])
-    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                                       callback_data="back:home")])
     text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
             + f"\n\n@{html_mod.escape(str(name))} удалено."
@@ -7566,7 +7566,7 @@ async def menu_mirror_add(cb: CallbackQuery, state: FSMContext):
             + "\n<i>формат:</i> <code>1234:ABC...</code>"
             + "\n<i>токен шифруется перед записью в реестр</i>"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756",
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="menu:mirror_list")],
         ]))
     await cb.answer()
@@ -7622,7 +7622,7 @@ async def mirror_token(msg: Message, state: FSMContext):
     await msg.answer(_cx(text), parse_mode=ParseMode.HTML,
                      reply_markup=InlineKeyboardMarkup(inline_keyboard=[
                          [InlineKeyboardButton(text="Открыть", url=f"https://t.me/{bot_username}")],
-                         [InlineKeyboardButton(text="Карточка", icon_custom_emoji_id="5375338737028841420",
+                         [InlineKeyboardButton(text="Карточка", icon_custom_emoji_id=_ico("🔄"),
                                                callback_data=f"mirror:card:{mid}")],
                      ]))
     try:
@@ -8443,7 +8443,7 @@ def kb_watch() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text="➕ Добавить цель", callback_data="watch:add")],
         [InlineKeyboardButton(text="📋 Мои цели", callback_data="watch:list"),
          InlineKeyboardButton(text="❌ Снять все", callback_data="watch:clear")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
     ])
 
 
@@ -8517,7 +8517,7 @@ async def watch_menu(cb: CallbackQuery, state: FSMContext):
               "пригл-ссылка <code>t.me/+...</code> · http-ссылка"),
             parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="watch:menu")],
+                [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="watch:menu")],
             ]))
         await state.set_state(WatchFSM.enter)
         await cb.answer()
@@ -8785,7 +8785,7 @@ async def notify_admin_ready(name: str, phone: str, ready: int) -> None:
     """One message per successful transplant with the pool button."""
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text="Добавить в пул",
-                             icon_custom_emoji_id="5422439311196834318",
+                             icon_custom_emoji_id=_ico("💡"),
                              style="success",
                              callback_data="pool:addready")]])
     await _admin_send(
@@ -9493,7 +9493,7 @@ async def got_target(msg: Message, state: FSMContext):
                     [InlineKeyboardButton(text="Оставить шаблон",
                                           callback_data="skip_comment")],
                     [InlineKeyboardButton(
-                        text="Назад", icon_custom_emoji_id="5416041192905265756",
+                        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                         callback_data="back:reasons")],
                 ]))
             await state.set_state(Report.comment)
@@ -9548,7 +9548,7 @@ async def got_bank(cb: CallbackQuery, state: FSMContext):
             + "\U0001f4b3 \u041f\u0440\u0438\u0448\u043B\u0438 <b>\u0434\u0430\u043D\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B</b> \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C:\n"
             + "\u2022 <code>4276 3801 2345 6789, 12/27, \u0418\u0432\u0430\u043D\u043E\u0432 \u0418.</code>"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:methods")],
+            [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")],
         ]))
     await state.set_state(Report.bank_card)
     await cb.answer()
@@ -9671,7 +9671,7 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
             + f"\n\n{r['e']} <b>{r['l']}</b>\n\n"
             + f"\U0001f50d {m['hint']}"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:reasons")],
+            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:reasons")],
         ]))
     await state.set_state(Report.target)
     await cb.answer()
@@ -9717,7 +9717,7 @@ async def cmt_custom(cb: CallbackQuery, state: FSMContext):
         "в каждую жалобу как есть."),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="cmt:menu")],
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="cmt:menu")],
         ]))
     await cb.answer()
 
@@ -10494,11 +10494,11 @@ async def ct_poll_once(bot) -> None:
                 kb = InlineKeyboardMarkup(inline_keyboard=[
                     [InlineKeyboardButton(
                         text="✅ Выдать",
-                        icon_custom_emoji_id="5416081784641168838",
+                        icon_custom_emoji_id=_ico("✅"),
                         callback_data=f"sub:ctok:{uid_s}:{plan}")],
                     [InlineKeyboardButton(
                         text="❌ Отказ",
-                        icon_custom_emoji_id="5240241223632954241",
+                        icon_custom_emoji_id=_ico("⛔️"),
                         callback_data=f"sub:ctno:{uid_s}:{plan}")],
                 ])
                 try:
@@ -11240,11 +11240,11 @@ async def channels_missing(bot, uid: int) -> list[dict]:
 
 def channel_kb(missing: list[dict]) -> InlineKeyboardMarkup:
     rows = [[InlineKeyboardButton(text=f"Вступить: {e['title']}",
-                                  icon_custom_emoji_id="5460755126761312667",
+                                  icon_custom_emoji_id=_ico("📣"),
                                   url=e["link"])] for e in missing]
     rows.append([InlineKeyboardButton(
         text="Я подписался",
-        icon_custom_emoji_id="5416081784641168838",
+        icon_custom_emoji_id=_ico("✅"),
         callback_data="gate:check")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -11404,10 +11404,10 @@ async def sub_gate(cb: CallbackQuery, state: FSMContext) -> bool:
         + "\n\nДля запуска нужна подписка. Выбери способ оплаты:"
     )
     rows = [
-        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id="5409048419211682843", callback_data="sub:pm:ct")],
-        [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id="5438496463044752972", callback_data="sub:pm:xtr")],
-        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id="5456140674028019486", callback_data="sub:pm:xr")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id=_ico("💰"), callback_data="sub:pm:ct")],
+        [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id=_ico("⭐️"), callback_data="sub:pm:xtr")],
+        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id=_ico("⚡"), callback_data="sub:pm:xr")],
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
     ]
     await state.clear()
     try:
@@ -11660,10 +11660,10 @@ async def sub_shop(cb: CallbackQuery, state: FSMContext):
         + "\n\nВыбери способ оплаты:"
     )
     rows = [
-        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id="5409048419211682843", callback_data="sub:pm:ct")],
-        [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id="5438496463044752972", callback_data="sub:pm:xtr")],
-        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id="5456140674028019486", callback_data="sub:pm:xr")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id=_ico("💰"), callback_data="sub:pm:ct")],
+        [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id=_ico("⭐️"), callback_data="sub:pm:xtr")],
+        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id=_ico("⚡"), callback_data="sub:pm:xr")],
+        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
     ]
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
@@ -11729,7 +11729,7 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
                 for pk, pl in _plans]
     rows.append([InlineKeyboardButton(
         text="🗓 Свои дни (1–90)", callback_data=f"sub:cdays:{m}")])
-    rows.append([InlineKeyboardButton(text="К способам", icon_custom_emoji_id="5416041192905265756", callback_data="sub:shop")])
+    rows.append([InlineKeyboardButton(text="К способам", icon_custom_emoji_id=_ico("⬅️"), callback_data="sub:shop")])
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
 
@@ -11746,7 +11746,7 @@ async def sub_custom_start(cb: CallbackQuery, state: FSMContext):
                     + "\n\nПришли число дней подписки: <b>1–90</b>."
                     + "\nЦена посчитается по тарифу и округлится вверх."), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id="5416041192905265756",
+                                  icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data=f"sub:pm:{m}")]]))
     await cb.answer()
 
@@ -11788,7 +11788,7 @@ async def sub_custom_days(msg: Message, state: FSMContext):
             text=f"🚀 Оплатить {pl['price']:g} USDT",
             callback_data=f"sub:buy:xrocket:{pk}")]]
     rows.append([InlineKeyboardButton(
-        text="Назад", icon_custom_emoji_id="5416041192905265756",
+        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
         callback_data=f"sub:pm:{m}")])
     await msg.answer(_cx(
         bq(f"<b>{NAME}</b>  —  🗓 {n} дн.")
@@ -11862,21 +11862,21 @@ async def sub_buy(cb: CallbackQuery, state: FSMContext):
         if sbp_url:
             pay_btn = [InlineKeyboardButton(
                 text=f"Оплатить через СБП {amount} ₽",
-                icon_custom_emoji_id="5409048419211682843",
+                icon_custom_emoji_id=_ico("💰"),
                 url=sbp_url)]
         else:
             pay_btn = [InlineKeyboardButton(
                 text=f"Оплатить {amount} ₽",
-                icon_custom_emoji_id="5409048419211682843",
+                icon_custom_emoji_id=_ico("💰"),
                 url=pay_url)]
         rows = [pay_btn,
                 [InlineKeyboardButton(
                     text="Я оплатил",
-                    icon_custom_emoji_id="5416081784641168838",
+                    icon_custom_emoji_id=_ico("✅"),
                     callback_data=f"sub:ctpaid:{pk}")],
                 [InlineKeyboardButton(
                     text="Назад",
-                    icon_custom_emoji_id="5416041192905265756",
+                    icon_custom_emoji_id=_ico("⬅️"),
                     callback_data="sub:pm:ct")]]
         await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
         await cb.answer()
@@ -11913,9 +11913,9 @@ async def sub_buy(cb: CallbackQuery, state: FSMContext):
         + "Оплати в @xrocket по кнопке,\nзатем вернись и нажми <b>🔍 Проверить</b>."
     )
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Оплатить", icon_custom_emoji_id="5409048419211682843", url=pay_url)],
-            [InlineKeyboardButton(text="Проверить", icon_custom_emoji_id="5231012545799666522", callback_data=f"sub:check:{inv_id}")],
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="sub:pm:xr")],
+            [InlineKeyboardButton(text="Оплатить", icon_custom_emoji_id=_ico("💰"), url=pay_url)],
+            [InlineKeyboardButton(text="Проверить", icon_custom_emoji_id=_ico("🔎"), callback_data=f"sub:check:{inv_id}")],
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="sub:pm:xr")],
         ]))
     await cb.answer()
 
@@ -11974,7 +11974,7 @@ async def sub_ct_paid(cb: CallbackQuery, state: FSMContext):
                             break
                     rows.insert(_idx, [InlineKeyboardButton(
                         text=f"Оплатить через СБП {rec.get('amount')} ₽",
-                        icon_custom_emoji_id="5409048419211682843",
+                        icon_custom_emoji_id=_ico("💰"),
                         url=_url)])
                 await cb.message.edit_reply_markup(
                     reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
@@ -12062,7 +12062,7 @@ async def menu_telemetry(cb: CallbackQuery):
         await ui_edit(cb.message, _cx(telemetry_text()), InlineKeyboardMarkup(inline_keyboard=[[
                 InlineKeyboardButton(
                     text="\u041d\u0430\u0437\u0430\u0434",
-                    icon_custom_emoji_id="5416041192905265756",
+                    icon_custom_emoji_id=_ico("⬅️"),
                     callback_data="back:home")]]))
     except Exception as e:
         log.warning("telemetry render failed: %s", e)
@@ -12159,7 +12159,7 @@ async def sub_cryptobot_check(cb: CallbackQuery, state: FSMContext):
             + f"\n\n✅ Состояние: <b>{s}</b> ({until})\nМожно пользоваться!"
         )
         await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="Назад", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+                [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
             ]))
         await push_send_log(
             "Оплата (CryptoBot)",
@@ -12265,7 +12265,7 @@ async def sub_check(cb: CallbackQuery, state: FSMContext):
                 + "\u041c\u043e\u0436\u043d\u043e \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c\u0441\u044f!"
             )
             await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
-                                              [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+                                              [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
                                           ]))
             return
         await cb.answer(f"\u23f3 \u0441\u0442\u0430\u0442\u0443\u0441: {status or 'unknown'}", show_alert=True)
@@ -12508,7 +12508,7 @@ def kb_promo_gate() -> InlineKeyboardMarkup:
                               callback_data="promo:recheck")],
         [InlineKeyboardButton(
             text="Назад",
-            icon_custom_emoji_id="5416041192905265756",
+            icon_custom_emoji_id=_ico("⬅️"),
             callback_data="back:home")],
     ])
 
@@ -12576,7 +12576,7 @@ def kb_promo_panel() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text="📋 Список", callback_data="promo:list"),
          InlineKeyboardButton(text="⚙️ Управление", callback_data="promo:manage")],
         [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
-                              icon_custom_emoji_id="5416041192905265756",
+                              icon_custom_emoji_id=_ico("⬅️"),
                               callback_data="back:home")],
     ])
 
@@ -12590,7 +12590,7 @@ def kb_promo_manage() -> InlineKeyboardMarkup:
             text=f"{mark} {code} · {c.get('uses', 0)}/{lim}",
             callback_data=f"promo:card:{code}")])
     rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
-                                      icon_custom_emoji_id="5416041192905265756",
+                                      icon_custom_emoji_id=_ico("⬅️"),
                                       callback_data="promo:admin")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -12696,7 +12696,7 @@ async def promo_card_cb(cb: CallbackQuery):
             [InlineKeyboardButton(text=toggle, callback_data=f"promo:toggle:{code}")],
             [InlineKeyboardButton(text="🗑 Удалить", callback_data=f"promo:del:{code}")],
             [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
-                                  icon_custom_emoji_id="5416041192905265756",
+                                  icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data="promo:manage")]]))
     try:
         await cb.answer()
