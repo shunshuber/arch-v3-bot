@@ -79,13 +79,14 @@ async def module_check(name: str, html: str) -> str:
                 out.append(f"  questions: {len(qs)}")
                 for q in qs[:12]:
                     ro = q.get("radioOptions") or {}
-                    opts = [(o.get("apiValue"), R._text(o.get("title") or "")[:34])
+                    opts = [(o.get("apiValue"), R._text(o.get("title") or "")[:28], (o.get('goToNext') or {}).get('id'))
                             for o in (ro.get("options") or [])][:6]
                     texts = [i.get("apiAlias") for i in R._iwf_inputs(q)]
+                    nxt = R._iwf_next(q)
                     out.append(
-                        f"   q{q.get('id')} {str(q.get('question') or '')[:44]!r} "
+                        f"   q{q.get('id')} {str(q.get('question') or '')[:40]!r} "
                         f"radio={ro.get('apiAlias') or '-'} opts={opts} "
-                        f"texts={texts} conf={q.get('isConfirmation')}")
+                        f"texts={texts} next={nxt} conf={q.get('isConfirmation')}")
                 for key in ("child", "other"):
                     plan, err = R.iwf_plan(tree, key, "https://t.me/probe", "probe")
                     out.append(f"  plan {key}: err={err!r} "
