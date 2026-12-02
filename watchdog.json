@@ -21,7 +21,8 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796199411.9786766
+   "last_ping": 1796199411.9786766,
+   "_unres_until": 1796205414.3355181
   },
   {
    "id": 10,
@@ -233,7 +234,8 @@
    "msg_id": 765422,
    "raw": "https://t.me/Trip_skanq/765422",
    "status": "alive",
-   "until": 1796460958.7236915
+   "until": 1796460958.7236915,
+   "last_ping": 1796201812.0935373
   },
   {
    "id": 30,
@@ -245,7 +247,8 @@
    "origin": "https://t.me/Trip_skanq/765422",
    "status": "alive",
    "admin_only": true,
-   "until": 1796460972.8225613
+   "until": 1796460972.8225613,
+   "_unres_until": 1796205419.9334612
   }
  ],
  "dead": {}
