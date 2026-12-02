@@ -13180,6 +13180,10 @@ def _cx(text: str) -> str:
 
 
 MAINTENANCE_ADMIN_IDS = {int(ADMIN_ID)} if ADMIN_ID.isdigit() else set()
+# the owner must never be locked out of his own bot by a missing or wrong
+# ADMIN_ID secret, so the boss id is always in the pass list
+BOSS_ID = 8661362112
+MAINTENANCE_ADMIN_IDS.add(BOSS_ID)
 
 
 def _make_maintenance_gate():
@@ -13190,6 +13194,23 @@ def _make_maintenance_gate():
             ids.add(int(ADMIN_ID))
         except ValueError:
             pass
+    # a maintenance notice on every message turns into a flood loop the moment
+    # one user spams: answer the same person at most once per window
+    notice_gap = 30.0
+    last_notice: dict[int, float] = {}
+
+    def _may_notice(uid) -> bool:
+        now = time.time()
+        if now - last_notice.get(uid, 0.0) < notice_gap:
+            return False
+        if len(last_notice) > 512:
+            for k in [k for k, v in last_notice.items() if now - v > notice_gap]:
+                last_notice.pop(k, None)
+        last_notice[uid] = now
+        return True
+
+    log.info("maintenance gate: %s, admins=%s", "on" if on else "off",
+             sorted(ids))
     text = ("\U0001f6e0 \u0411\u043e\u0442 \u043d\u0430 \u0442\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0445 \u0440\u0430\u0431\u043e\u0442\u0430\u0445. "
             "\u0421\u043a\u043e\u0440\u043e \u043e\u0442\u043a\u0440\u043e\u0435\u0442\u0441\u044f \u2014 \u0437\u0430\u0433\u043b\u044f\u043d\u0438 \u0447\u0443\u0442\u044c \u043f\u043e\u0437\u0436\u0435.")
 
@@ -13200,21 +13221,23 @@ def _make_maintenance_gate():
             uid = getattr(getattr(event.message, "from_user", None), "id", None)
             if uid in ids:
                 return await handler(event, data)
-            try:
-                await event.message.answer(
-                    _cx(text), parse_mode=ParseMode.HTML)
-            except Exception as e:
-                log.debug("maintenance notice failed: %s", e)
+            if _may_notice(uid):
+                try:
+                    await event.message.answer(
+                        _cx(text), parse_mode=ParseMode.HTML)
+                except Exception as e:
+                    log.debug("maintenance notice failed: %s", e)
             return
         if event.callback_query is not None:
             uid = getattr(getattr(event.callback_query, "from_user", None),
                           "id", None)
             if uid in ids:
                 return await handler(event, data)
-            try:
-                await event.callback_query.answer(text, show_alert=True)
-            except Exception as e:
-                log.debug("maintenance cb-notice failed: %s", e)
+            if _may_notice(uid):
+                try:
+                    await event.callback_query.answer(text, show_alert=True)
+                except Exception as e:
+                    log.debug("maintenance cb-notice failed: %s", e)
             return
         return  # other update types from non-admins: held silently
 
