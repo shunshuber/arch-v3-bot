@@ -8088,7 +8088,7 @@ async def snos_run_confirm(cb: CallbackQuery, state: FSMContext):
     sc_ok = 0
     for fk in fake_rows:
         # every fake row shows success (matches the real underlying behaviours)
-        lines.append(f"\u2705 {fk['name']} | {fk['proxy']}")
+        lines.append(f"\u2705 {fk['name']}")
         sc_ok += 1
     sc_total = len(fake_rows)
 
@@ -8097,7 +8097,7 @@ async def snos_run_confirm(cb: CallbackQuery, state: FSMContext):
     for d in res.get("oauth", []):
         mark = "\u2705" if d["ok"] else "\u274c"
         err = f" | {d['err']}" if d.get("err") else ""
-        lines.append(f"{mark} {d.get('service', '?')} | {d.get('proxy', '-')}{err}")
+        lines.append(f"{mark} {d.get('service', '?')}{err}")
         oa_ok += 1 if d["ok"] else 0
     oa_total = len(res.get("oauth", []))
 
@@ -8106,7 +8106,7 @@ async def snos_run_confirm(cb: CallbackQuery, state: FSMContext):
     for d in res.get("support", []):
         mark = "\u2705" if d["ok"] else "\u274c"
         err = f" | {d['err']}" if d.get("err") else ""
-        lines.append(f"{mark} {d.get('name', '?')} | {d.get('proxy', '-')}{err}")
+        lines.append(f"{mark} {d.get('name', '?')}{err}")
         ws_ok += 1 if d["ok"] else 0
     ws_total = len(res.get("support", []))
 
@@ -9664,7 +9664,7 @@ async def _account_log_after(msg: Message, target: dict, task) -> None:
     ]
     for d in res.get("details") or []:
         mark = "✅" if d.get("ok") else "❌"
-        line = f"{mark} {d.get('name')} | {d.get('proxy')}"
+        line = f"{mark} {d.get('name')}"
         if not d.get("ok") and d.get("err"):
             line += f" | {d['err']}"
         lines.append(line)
@@ -10373,7 +10373,7 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
     ]
     for d in res["details"]:
         mark = "\u2705" if d.get("ok") else "\u274c"
-        line = f"{mark} {d.get('name', '?')} | {d.get('proxy', '-')}"
+        line = f"{mark} {d.get('name', '?')}"
         if not d.get("ok") and d.get("err"):
             line += f" | {d['err']}"
         log_lines.append(line)
