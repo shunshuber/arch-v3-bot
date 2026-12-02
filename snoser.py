@@ -7250,11 +7250,19 @@ async def captcha_solve(cb: CallbackQuery, state: FSMContext):
     CAPTCHA_PENDING.pop(uid, None)
     await cb.answer("\u2705 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e")
     await state.clear()
-    # hmm — render the hero card fresh right after pass
-    await cb.message.edit_media(
-        media=InputMediaAnimation(media=GIF_FILE_ID or GIF_URL),
-        reply_markup=kb_main(uid),
-    )
+    # hmm - render the hero card fresh right after pass
+    try:
+        await cb.message.edit_media(
+            media=InputMediaAnimation(media=GIF_FILE_ID or GIF_URL),
+            reply_markup=kb_main(uid),
+        )
+    except Exception:
+        # a mirror bot cannot reuse the main bot's file_id: Telegram scopes
+        # file ids per bot, so the cached id is a guaranteed 400 there
+        await cb.message.edit_media(
+            media=InputMediaAnimation(media=GIF_URL),
+            reply_markup=kb_main(uid),
+        )
     await cb.message.edit_caption(
         caption=_cx(hero_caption(uid)),
         parse_mode=ParseMode.HTML,
@@ -7341,6 +7349,8 @@ def _mirror_card_text(m: dict) -> str:
         out.append(f"pid: <code>{m['pid']}</code>")
     if m.get("created"):
         out.append("создано: " + datetime.fromtimestamp(m["created"]).strftime("%d.%m %H:%M"))
+    if m.get("warning"):
+        out.append(f"⚠️ <i>{html_mod.escape(str(m['warning']))}</i>")
     if m.get("last_error"):
         out.append(f"\n❗ <i>{html_mod.escape(str(m['last_error'])[:180])}</i>")
     out.append("\n<i>зеркало — отдельный Arch V3: свои юзеры через вашего бота, "

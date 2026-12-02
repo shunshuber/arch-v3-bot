@@ -12,6 +12,7 @@ on:
       - "pay_stats.json"
       - "payments.jsonl"
       - "promo.json"
+      - "mirrors.json"
       - "tools/dashboard.py"
       - ".github/workflows/dashboard.yml"
 

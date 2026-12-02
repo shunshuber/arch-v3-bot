@@ -303,6 +303,19 @@ def remove(mid: str) -> None:
     forget(mid)
 
 
+def _health_note(mid: str) -> str:
+    """A child process can be alive and still useless: revoked token, a second
+    poller on the same token, or no route to Telegram. Read its own log."""
+    low = _log_tail_lines(mid, 2500).lower()
+    if "unauthorized" in low or "401" in low:
+        return "токен отозван или неверный"
+    if "conflict" in low:
+        return "конфликт поллинга: на этом токене уже кто-то сидит"
+    if "cannot connect" in low or "clientconnectorerror" in low:
+        return "нет связи с Telegram"
+    return ""
+
+
 def status(mid: str) -> dict:
     rec = get(mid) or {}
     proc = _running.get(mid)
@@ -319,6 +332,7 @@ def status(mid: str) -> dict:
         "id": mid,
         "state": state,
         "running": alive,
+        "warning": _health_note(mid) if alive else "",
         "pid": proc.pid if alive else None,
         "uptime": (time.time() - _started_at.get(mid, 0)) if alive else 0,
         "restarts": int(rec.get("restarts") or 0),
