@@ -5892,12 +5892,11 @@ async def menu_profile(cb: CallbackQuery):
     else:
         sub_line = "\U0001f734 \u043d\u0435\u0442 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438"
     text = (
-        bq(f"<b>{NAME}</b>  \u00b7  \u041f\u0440\u043e\u0444\u0438\u043b\u044c")
-        + f"\n\n\U0001f464 <b>{html_mod.escape(u.full_name)}</b>"
+        bq(f"<b>{NAME}</b>  ·  Профиль")
+        + f"\n\n👤 <b>{html_mod.escape(u.full_name)}</b>"
         + (f" (@{html_mod.escape(username)})" if username != "\u2014" else "")
-        + f"\n\U0001f194 <tg-spoiler>{u.id}</tg-spoiler>"
-        + f"\n\U0001f511 {sub_line}"
-        + "\n\n\U0001f50c \u0434\u0432\u0438\u0436\u043e\u043a \u0430\u043a\u0442\u0438\u0432\u0435\u043d \u00b7 \u043e\u043d\u043b\u0430\u0439\u043d 24/7"
+        + f"\n🆔 <code>{u.id}</code>"
+        + f"\n🔑 <b>Подписка:</b> {sub_line}"
     )
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id=_ico("🔖"), callback_data="menu:promo")],
