@@ -56,9 +56,6 @@ REGULATORS = {
             "child": {"label": "Материалы с детьми",
                       "native": "child sexual abuse material (images or videos)",
                       "media": "Images and/or videos showing"},
-            "other": {"label": "Другое расположение",
-                      "native": "child sexual abuse material (other location)",
-                      "media": "Something else"},
         },
         "text": (
             "I am reporting the following online location for suspected "
@@ -352,6 +349,29 @@ def iwf_short(text: str, limit: int = 245) -> str:
     return flat if len(flat) <= limit else flat[:limit - 1].rstrip() + "…"
 
 
+def _iwf_pick_option(options: list[dict], alias: str, reason_key: str) -> dict | None:
+    if not options:
+        return None
+    if alias == "Media_Type_ID":
+        needle = reg_reason("uk", reason_key).get("media") or ""
+        for o in options:
+            if needle.lower() in _text(o.get("title") or "").lower():
+                return o
+    for o in options:
+        t = _text(o.get("title") or "").lower()
+        if "website or social" in t or "web site" in t:
+            return o
+    for o in options:
+        t = _text(o.get("title") or "").lower()
+        if t == "no" or t.startswith("no "):
+            return o
+    for o in options:
+        t = _text(o.get("title") or "").lower()
+        if t in ("none", "other", "somewhere else"):
+            return o
+    return options[0]
+
+
 def iwf_plan(tree: dict, reason_key: str, target_url: str,
              text: str) -> tuple[dict | None, str]:
     questions = [q for q in (tree.get("questions") or []) if isinstance(q, dict)]
@@ -362,16 +382,20 @@ def iwf_plan(tree: dict, reason_key: str, target_url: str,
                   if ((q.get("radioOptions") or {}).get("apiAlias")
                       == "Media_Type_ID")), questions[0])
     answers: list[dict] = []
+    seen: set[str] = set()
     q = entry
-    for _ in range(12):
+    for _ in range(16):
+        qid = str(q.get("id"))
+        if qid in seen:
+            break
+        seen.add(qid)
         if q.get("isConfirmation"):
             return {"answers": answers, "confirm_id": q.get("id")}, ""
         ro = q.get("radioOptions") or {}
         option = None
         if ro.get("options"):
             alias = ro.get("apiAlias") or ""
-            option = _iwf_option(ro["options"], reason_key,
-                                 media=(alias == "Media_Type_ID"))
+            option = _iwf_pick_option(ro["options"], alias, reason_key)
             if not option:
                 return None, f"нет варианта на вопросе {q.get('id')}"
             answers.append({"apiAlias": alias,
@@ -383,8 +407,13 @@ def iwf_plan(tree: dict, reason_key: str, target_url: str,
             low = alias.lower()
             if "url" in low:
                 val = target_url
-            elif "description" in low:
+            elif "description" in low or "detail" in low:
                 val = iwf_short(text)
+            elif "email" in low or "first" in low or "last" in low or "country" in low or "organisation" in low:
+                if inp.get("required"):
+                    val = iwf_short(text)
+                else:
+                    continue
             else:
                 if not inp.get("required"):
                     continue
@@ -392,10 +421,22 @@ def iwf_plan(tree: dict, reason_key: str, target_url: str,
             answers.append({"apiAlias": alias, "value": val})
         nxt = _iwf_next(q, option)
         if not nxt:
+            conf = next((x for x in questions if x.get("isConfirmation")), None)
+            if conf:
+                return {"answers": answers, "confirm_id": conf.get("id")}, ""
             return None, f"тупик на вопросе {q.get('id')}"
-        q = by_id.get(nxt)
-        if not q:
+        nq = by_id.get(str(nxt))
+        if not nq:
+            conf = next((x for x in questions if x.get("isConfirmation")), None)
+            if conf:
+                return {"answers": answers, "confirm_id": conf.get("id")}, ""
+            if answers:
+                return {"answers": answers, "confirm_id": None}, ""
             return None, f"вопрос {nxt} не найден"
+        q = nq
+    conf = next((x for x in questions if x.get("isConfirmation")), None)
+    if conf:
+        return {"answers": answers, "confirm_id": conf.get("id")}, ""
     return None, "слишком много шагов"
 
 
@@ -452,6 +493,10 @@ async def send_uk(target_url: str, text: str, reason_key: str = "") -> tuple[boo
         plan, err = iwf_plan(tree, reason_key, target_url, text)
         if not plan:
             return False, err or "план не собран"
+        if not any("url" in str(a.get("apiAlias") or "").lower()
+                   or "description" in str(a.get("apiAlias") or "").lower()
+                   for a in plan.get("answers") or []):
+            return False, "план IWF неполный: нет URL/описания"
         token, err = await solve_recaptcha(REGULATORS["uk"]["url"],
                                            cfg["sitekey"],
                                            os.getenv("CAPMONSTER_KEY", "").strip())
