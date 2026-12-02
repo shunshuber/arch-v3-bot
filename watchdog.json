@@ -286,7 +286,8 @@
    "raw": "@Sherlock_pozb1vygm_bot",
    "status": "alive",
    "until": 1796480977.2871766,
-   "last_ping": 1796221985.4835389
+   "last_ping": 1796224945.471016,
+   "silent": true
   }
  ],
  "dead": {
