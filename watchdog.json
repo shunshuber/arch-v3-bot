@@ -1,5 +1,5 @@
 {
- "seq": 30,
+ "seq": 31,
  "items": [
   {
    "id": 8,
@@ -250,6 +250,16 @@
    "admin_only": true,
    "until": 1796460972.8225613,
    "_unres_until": 1796205419.9334612
+  },
+  {
+   "id": 31,
+   "uid": 6044164916,
+   "kind": "entity",
+   "entity": "Akumov_channel",
+   "msg_id": 60,
+   "raw": "https://t.me/Akumov_channel/60",
+   "status": "alive",
+   "until": 1796463848.7461977
   }
  ],
  "dead": {}
