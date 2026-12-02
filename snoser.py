@@ -5152,7 +5152,7 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
     ]
 
     if ADMIN_ID and user_id == int(ADMIN_ID):
-        rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id=_ico("📊"), callback_data="menu:telemetry"),
+        rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id=_ico("📈"), callback_data="menu:telemetry"),
                      InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id=_ico("🔒"), callback_data="menu:grant")])
         rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id=_ico("🔖"), callback_data="promo:admin")])
         rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id=_ico("⚙"), callback_data="menu:addsess")])
@@ -5734,7 +5734,7 @@ async def menu_profile(cb: CallbackQuery):
     )
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id=_ico("🔖"), callback_data="menu:promo")],
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("🏠"), callback_data="back:home")],
+            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -12555,7 +12555,7 @@ class PromoFSM(StatesGroup):
 def kb_back_home() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
         text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id=_ico("🏠"),
+        icon_custom_emoji_id=_ico("⬅️"),
         callback_data="back:home")]])
 
 
@@ -12564,7 +12564,7 @@ def kb_back_profile() -> InlineKeyboardMarkup:
     instead of dropping the user on the main menu."""
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
         text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id=_ico("🏠"),
+        icon_custom_emoji_id=_ico("⬅️"),
         callback_data="menu:profile")]])
 
 
@@ -13171,14 +13171,53 @@ _CUSTOM_EMOJI = {
     '📱': '5443038326535759644',
 }
 
+# tgmacicons, harvested from Telegram by tools/emoji_pack.py. The hand-kept
+# map above is a different pack: it stays only as a fallback for the chars this
+# one does not carry, so nothing that renders today goes plain.
+_PACK_FILE = Path(__file__).parent / "emoji_pack.json"
+
+
+def _load_pack() -> dict:
+    try:
+        j = json.loads(_PACK_FILE.read_text(encoding="utf-8"))
+        return {str(k): str(v) for k, v in (j.get("emoji") or {}).items() if v}
+    except Exception:
+        return {}
+
+
+_PACK_EMOJI = _load_pack()
+for _k, _v in _PACK_EMOJI.items():
+    _CUSTOM_EMOJI[_k] = _v
+    # the pack spells some chars with a variation selector (⚡️) while the
+    # source text uses the bare char (⚡); both must land on the same id
+    _bare = _k.replace("\ufe0f", "")
+    if _bare and _bare not in _PACK_EMOJI:
+        _CUSTOM_EMOJI[_bare] = _v
+
+# chars the pack has no glyph for, drawn with a pack neighbour so a promo
+# title never falls back to another pack's artwork
+for _alias, _src in {"🎟": "🔖"}.items():
+    if _src in _PACK_EMOJI:
+        _PACK_EMOJI[_alias] = _PACK_EMOJI[_src]
+        _CUSTOM_EMOJI[_alias] = _PACK_EMOJI[_src]
+
+
+def _pack_id(ch: str) -> str:
+    if not ch:
+        return ""
+    for cand in (ch, ch + "\ufe0f", ch.replace("\ufe0f", "")):
+        if cand in _PACK_EMOJI:
+            return _PACK_EMOJI[cand]
+    return ""
+
 
 def _ico(ch: str) -> str:
-    """Button icon id for a char, pulled from the tgmacicons map.
+    """Button icon id from the tgmacicons pack, or empty.
 
-    Inline buttons want a raw custom_emoji_id, so without a single lookup every
-    button carries its own hardcoded id and silently drifts from the pack the
-    message text already uses."""
-    return _CUSTOM_EMOJI.get(ch, "")
+    Deliberately no fallback to the old map: a foreign id puts an icon from a
+    different pack next to text that is now rendered from this one, which is
+    exactly what the buttons must stop doing. No id just leaves it clean."""
+    return _pack_id(ch)
 
 def _cx(text: str) -> str:
     """Swap plain emoji chars for <tg-emoji> custom entities (premium pack
