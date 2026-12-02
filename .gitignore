@@ -12,3 +12,4 @@ sessions/.tmp_*
 sessions/*.session-journal
 dashboard/
 mirrors/
+.git-push.lock

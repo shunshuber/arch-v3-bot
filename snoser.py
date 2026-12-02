@@ -17,7 +17,7 @@ import subprocess
 import threading
 import time
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -10812,6 +10812,51 @@ def persist_logs_binding(chat_id: str) -> None:
 
 _last_commit_times: dict[str, float] = {}
 _GIT_LOCK = threading.Lock()   # serialize local git ops vs Content-API pushes
+_GIT_LOCK_FILE = Path(__file__).parent / ".git-push.lock"
+
+
+@contextmanager
+def _repo_git_lock(timeout: float = 60.0):
+    """_GIT_LOCK only serializes threads. A mirror is a second process on the
+    same working copy, and two overlapping `git add` calls leave index.lock
+    behind, which blocks every later commit until the runner dies. Take a
+    file lock so both processes queue instead of colliding."""
+    deadline = time.time() + timeout
+    fd = -1
+    while fd < 0:
+        try:
+            fd = os.open(_GIT_LOCK_FILE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                # a killed runner leaves the lock behind; 5 min is far longer
+                # than any single commit takes
+                if time.time() - _GIT_LOCK_FILE.stat().st_mtime > 300:
+                    _GIT_LOCK_FILE.unlink(missing_ok=True)
+                    continue
+            except OSError:
+                pass
+            if time.time() > deadline:
+                raise TimeoutError("repo git lock busy")
+            time.sleep(0.2)
+        except OSError:
+            # read-only working copy: fall back to the in-process lock alone
+            break
+    if fd >= 0:
+        try:
+            os.write(fd, str(os.getpid()).encode())
+        except OSError:
+            pass
+        finally:
+            os.close(fd)
+    try:
+        with _GIT_LOCK:
+            yield
+    finally:
+        if fd >= 0:
+            try:
+                _GIT_LOCK_FILE.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def commit_file_to_repo(rel_path: str, msg: str, cooldown: float = 0) -> None:
@@ -10829,7 +10874,7 @@ def commit_file_to_repo(rel_path: str, msg: str, cooldown: float = 0) -> None:
 
     def _push():
         base = Path(__file__).parent
-        with _GIT_LOCK:
+        with _repo_git_lock():
             try:
                 subprocess.run(["git", "add", rel_path], cwd=base,
                                timeout=30, check=False)
@@ -13869,8 +13914,10 @@ async def main():
     if not MIRROR_CHILD:
         try:
             import mirror
-            started = mirror.spawn_all()
+            # hook first: spawn_all can touch the registry (restart counters)
+            # and a write before the hook is set never reaches the repo
             mirror.set_persist_hook(commit_file_to_repo)
+            started = mirror.spawn_all()
             log.info("mirror supervisor: %d/%d running", started,
                      len(mirror.all_mirrors()))
             asyncio.create_task(mirror.supervise())
