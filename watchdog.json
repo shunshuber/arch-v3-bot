@@ -275,8 +275,9 @@
    "raw": "@nagyungthebot",
    "status": "alive",
    "until": 1796476677.2609859,
-   "last_ping": 1796227564.9365914,
-   "_unres_until": 1796227271.0230718
+   "last_ping": 1796230385.6291475,
+   "_unres_until": 1796227271.0230718,
+   "silent": true
   },
   {
    "id": 34,
