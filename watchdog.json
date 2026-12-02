@@ -1,5 +1,5 @@
 {
- "seq": 35,
+ "seq": 36,
  "items": [
   {
    "id": 8,
@@ -301,6 +301,16 @@
    "status": "alive",
    "until": 1796490349.9621112,
    "last_ping": 1796238386.6893022
+  },
+  {
+   "id": 36,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "Kapibar_officialBot",
+   "msg_id": null,
+   "raw": "@Kapibar_officialBot",
+   "status": "alive",
+   "until": 1796500635.220445
   }
  ],
  "dead": {
