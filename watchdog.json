@@ -1,5 +1,5 @@
 {
- "seq": 33,
+ "seq": 34,
  "items": [
   {
    "id": 8,
@@ -273,6 +273,16 @@
    "status": "alive",
    "until": 1796476677.2609859,
    "last_ping": 1796221120.068864
+  },
+  {
+   "id": 34,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "Sherlock_pozb1vygm_bot",
+   "msg_id": null,
+   "raw": "@Sherlock_pozb1vygm_bot",
+   "status": "alive",
+   "until": 1796480977.2871766
   }
  ],
  "dead": {
