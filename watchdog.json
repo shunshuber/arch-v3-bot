@@ -1,5 +1,5 @@
 {
- "seq": 37,
+ "seq": 38,
  "items": [
   {
    "id": 8,
@@ -326,6 +326,18 @@
    "status": "alive",
    "until": 1796500799.6483884,
    "last_ping": 1796241626.8620548
+  },
+  {
+   "id": 38,
+   "uid": 8885570193,
+   "kind": "entity",
+   "entity": "Russnipizba",
+   "msg_id": null,
+   "raw": "@Russnipizba",
+   "origin": "https://t.me/lezginskiee/65191",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796503364.4873276
   }
  ],
  "dead": {
