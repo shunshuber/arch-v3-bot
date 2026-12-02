@@ -1,5 +1,5 @@
 {
- "seq": 36,
+ "seq": 35,
  "items": [
   {
    "id": 8,
@@ -10,7 +10,7 @@
    "raw": "https://t.me/c/2498725440/1666558",
    "status": "alive",
    "until": 1796338415.1731658,
-   "_unres_until": 1796229668.218574
+   "_unres_until": 1796234788.3188558
   },
   {
    "id": 9,
@@ -21,7 +21,7 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796227564.9365914,
+   "last_ping": 1796231186.255486,
    "_unres_until": 1796219982.4759288
   },
   {
@@ -61,7 +61,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796340408.078527,
-   "_unres_until": 1796229668.2216709
+   "_unres_until": 1796234790.2557838
   },
   {
    "id": 13,
@@ -123,7 +123,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796403467.5151653,
-   "_unres_until": 1796229674.1045518
+   "_unres_until": 1796234793.3327653
   },
   {
    "id": 20,
@@ -161,7 +161,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796407365.2438157,
-   "_unres_until": 1796229679.9800344
+   "_unres_until": 1796234795.8043497
   },
   {
    "id": 23,
@@ -186,7 +186,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796414701.2307827,
-   "_unres_until": 1796229680.4812753
+   "_unres_until": 1796234800.8130174
   },
   {
    "id": 26,
@@ -212,7 +212,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796451262.8772898,
-   "_unres_until": 1796229683.053306
+   "_unres_until": 1796234802.774151
   },
   {
    "id": 28,
@@ -225,7 +225,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796455472.3963382,
-   "_unres_until": 1796229685.4740467
+   "_unres_until": 1796234802.901251
   },
   {
    "id": 29,
@@ -251,7 +251,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796460972.8225613,
-   "_unres_until": 1796229688.4008338
+   "_unres_until": 1796234804.7836041
   },
   {
    "id": 31,
@@ -299,19 +299,8 @@
    "msg_id": 972702,
    "raw": "https://t.me/chatik_dnr_lnr/972702",
    "status": "alive",
-   "until": 1796490349.9621112
-  },
-  {
-   "id": 36,
-   "uid": 5973077171,
-   "kind": "entity",
-   "entity": "Lerchik_uy",
-   "msg_id": null,
-   "raw": "@Lerchik_uy",
-   "origin": "https://t.me/chatik_dnr_lnr/972702",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796490392.5155523
+   "until": 1796490349.9621112,
+   "last_ping": 1796231186.255486
   }
  ],
  "dead": {
