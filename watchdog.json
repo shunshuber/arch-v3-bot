@@ -72,7 +72,7 @@
    "raw": "https://t.me/lezginskiee/64133",
    "status": "alive",
    "until": 1796361135.338206,
-   "_unres_until": 1796238388.4392788
+   "_unres_until": 1796245175.771359
   },
   {
    "id": 16,
@@ -98,7 +98,7 @@
    "until": 1796396323.5792847,
    "last_ping": 1796137359.3421218,
    "silent": true,
-   "_unres_until": 1796238390.568656
+   "_unres_until": 1796245168.8890681
   },
   {
    "id": 18,
@@ -148,7 +148,7 @@
    "status": "alive",
    "until": 1796406075.1895294,
    "last_ping": 1796146931.1500864,
-   "_unres_until": 1796238395.6013281
+   "_unres_until": 1796245180.84309
   },
   {
    "id": 22,
@@ -276,7 +276,7 @@
    "status": "alive",
    "until": 1796476677.2609859,
    "last_ping": 1796230385.6291475,
-   "_unres_until": 1796227271.0230718,
+   "_unres_until": 1796245178.9088345,
    "silent": true
   },
   {
@@ -310,7 +310,8 @@
    "msg_id": null,
    "raw": "@Kapibar_officialBot",
    "status": "alive",
-   "until": 1796500635.220445
+   "until": 1796500635.220445,
+   "last_ping": 1796241566.860731
   }
  ],
  "dead": {
