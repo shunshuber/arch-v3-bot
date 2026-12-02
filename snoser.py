@@ -349,6 +349,10 @@ class GrantFSM(StatesGroup):
     revoke_uid = State()
 
 
+class AdminBill(StatesGroup):
+    amount = State()
+
+
 class AddSession(StatesGroup):
     choose = State()
     file = State()
@@ -5203,7 +5207,8 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
     if ADMIN_ID and user_id == int(ADMIN_ID):
         rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id=_ico("📈"), callback_data="menu:telemetry"),
                      InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id=_ico("🔒"), callback_data="menu:grant")])
-        rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id=_ico("🔖"), callback_data="promo:admin")])
+        rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id=_ico("🔖"), callback_data="promo:admin"),
+                     InlineKeyboardButton(text="СБП счёт", icon_custom_emoji_id=_ico("💰"), callback_data="admin:bill")])
         rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id=_ico("⚙"), callback_data="menu:addsess")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -5924,6 +5929,80 @@ async def menu_info(cb: CallbackQuery):
             [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
+
+
+# ── admin SBP bill ──────────────────────────────────────
+@router.callback_query(F.data == "admin:bill")
+async def admin_bill_start(cb: CallbackQuery, state: FSMContext):
+    if not ADMIN_ID or cb.from_user.id != int(ADMIN_ID):
+        await cb.answer()
+        return
+    await state.set_state(AdminBill.amount)
+    await ui_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  ·  СБП счёт")
+        + "\n\nВведи сумму в рублях, на которую создать счёт:"
+        + "\n<i>например: 500 или 1500.50</i>"),
+        InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
+                                  callback_data="back:home")],
+        ]))
+    await cb.answer()
+
+
+@router.message(AdminBill.amount)
+async def admin_bill_amount(msg: Message, state: FSMContext):
+    if not ADMIN_ID or msg.from_user.id != int(ADMIN_ID):
+        await state.clear()
+        return
+    raw = (msg.text or "").strip().replace(",", ".").replace(" ", "")
+    try:
+        amount = round(float(raw), 2)
+    except Exception:
+        amount = 0
+    if amount < 10 or amount > 500000:
+        await msg.answer(_cx(
+            "❌ Сумма должна быть числом от <b>10</b> до <b>500000</b> ₽."),
+            parse_mode=ParseMode.HTML)
+        return
+    await state.clear()
+    wait = await msg.answer(_cx("⏳ Создаю СБП-счёт..."),
+                            parse_mode=ParseMode.HTML)
+    try:
+        txn, sid, url = await ct_sbp_create(float(amount))
+    except Exception as e:
+        log.error("admin bill create: %s", e)
+        txn, sid, url = None, None, None
+    if not url:
+        try:
+            await wait.edit_text(_cx("❌ Не удалось создать СБП-счёт. Проверь логи/Cloudtips."),
+                                 parse_mode=ParseMode.HTML)
+        except Exception:
+            await msg.answer(_cx("❌ Не удалось создать СБП-счёт."),
+                             parse_mode=ParseMode.HTML)
+        return
+    text = (
+        bq(f"<b>{NAME}</b>  ·  СБП счёт")
+        + f"\n\n💰 Сумма: <b>{amount:g} ₽</b>"
+        + f"\n🧾 ID: <code>{html_mod.escape(str(txn or sid or '—'))}</code>"
+        + f"\n\n🔗 <a href=\"{html_mod.escape(url, quote=True)}\">Ссылка на оплату</a>"
+    )
+    rows = [[InlineKeyboardButton(text=f"Оплатить {amount:g} ₽",
+                                  icon_custom_emoji_id=_ico("💰"), url=url)],
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
+                                  callback_data="back:home")]]
+    try:
+        await wait.edit_text(_cx(text), parse_mode=ParseMode.HTML,
+                             reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+                             disable_web_page_preview=True)
+    except Exception:
+        await msg.answer(_cx(text), parse_mode=ParseMode.HTML,
+                         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+                         disable_web_page_preview=True)
+    await push_send_log("СБП счёт (админ)", [
+        f"💰 Сумма: <b>{amount:g} ₽</b>",
+        f"🧾 ID: <code>{html_mod.escape(str(txn or sid or '—'))}</code>",
+        f"🔗 {html_mod.escape(url)}",
+    ])
 
 
 # ── admin grant (only bog_archive) ──────────────────────
@@ -12668,6 +12747,9 @@ def promo_redeem(user_id: int, code: str) -> tuple[bool, str]:
         return False, "уже использован"
     if c.get("max_uses") and int(c.get("uses") or 0) >= int(c["max_uses"]):
         return False, "лимит исчерпан"
+    sq, _ = sub_quality(load_subs(), user_id)
+    if sq in ("active", "forever", "admin"):
+        return False, "у тебя уже есть подписка"
 
     kind = c.get("kind", "days")
     if kind == "days":
@@ -12843,8 +12925,16 @@ def kb_promo_manage() -> InlineKeyboardMarkup:
 # user side: menu button → code → result
 @router.callback_query(F.data == "menu:promo")
 async def menu_promo(cb: CallbackQuery, state: FSMContext):
+    sq, _ = sub_quality(load_subs(), cb.from_user.id)
+    if sq in ("active", "forever", "admin"):
+        await ui_edit(cb.message, _cx(
+            bq(f"<b>{NAME}</b>  ·  Промокод")
+            + "\n\n❌ У тебя уже есть активная подписка — промокод активировать нельзя."),
+            kb_back_profile())
+        await cb.answer()
+        return
     await state.set_state(PromoFSM.code)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>  ·  Промокод")
                     + f"\n\nПришли код одним сообщением — начислю дни или "
                       f"премиум.\n\nМетка <code>{PROMO_NICK_TAG}</code> должна "
                       f"стоять в имени профиля."), kb_back_profile())
@@ -12873,19 +12963,23 @@ async def promo_code_msg(msg: Message, state: FSMContext):
 
 @router.callback_query(F.data == "promo:recheck")
 async def promo_recheck(cb: CallbackQuery, state: FSMContext):
-    """Re-read the profile name after the user says they added the label.
-
-    The callback carries the user object as it is NOW, so a rename shows up
-    without a restart; the bot answers with one tap instead of asking for the
-    whole code flow again."""
+    """Re-read the profile name after the user says they added the label."""
+    sq, _ = sub_quality(load_subs(), cb.from_user.id)
+    if sq in ("active", "forever", "admin"):
+        await ui_edit(cb.message, _cx(
+            bq(f"<b>{NAME}</b>  ·  Промокод")
+            + "\n\n❌ У тебя уже есть активная подписка — промокод активировать нельзя."),
+            kb_back_profile())
+        await cb.answer()
+        return
     if not promo_nick_ok(cb.from_user):
         await ui_edit(cb.message, _cx(promo_gate_text(cb.from_user)),
                       kb_promo_gate())
         await cb.answer("Метки в имени нет")
         return
     await state.set_state(PromoFSM.code)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
-                    + "\n\n✅ Метка на месте. Пришли код одним сообщением."),
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>  ·  Промокод")
+                    + "\n\nМетка есть. Пришли код одним сообщением."),
                   kb_back_profile())
     await cb.answer("Метка найдена")
 
