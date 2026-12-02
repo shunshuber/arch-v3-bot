@@ -311,7 +311,8 @@
    "raw": "@Kapibar_officialBot",
    "status": "alive",
    "until": 1796500635.220445,
-   "last_ping": 1796241566.860731
+   "last_ping": 1796241587.96861,
+   "silent": true
   }
  ],
  "dead": {
