@@ -1,5 +1,5 @@
 {
- "seq": 38,
+ "seq": 39,
  "items": [
   {
    "id": 8,
@@ -342,6 +342,16 @@
    "until": 1796503364.4873276,
    "last_ping": 1796248902.263655,
    "_unres_until": 1796256171.3310318
+  },
+  {
+   "id": 39,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "fqfsayerbot",
+   "msg_id": null,
+   "raw": "@fqfsayerbot",
+   "status": "alive",
+   "until": 1796512864.1332152
   }
  ],
  "dead": {
