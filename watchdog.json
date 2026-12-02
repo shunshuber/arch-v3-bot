@@ -136,7 +136,7 @@
    "until": 1796403913.57997,
    "last_ping": 1796144934.3836248,
    "silent": true,
-   "_unres_until": 1796241992.7994423
+   "_unres_until": 1796248873.255552
   },
   {
    "id": 21,
@@ -173,7 +173,7 @@
    "status": "alive",
    "until": 1796414654.675003,
    "last_ping": 1796155571.6725843,
-   "_unres_until": 1796245237.0312538
+   "_unres_until": 1796248880.7115967
   },
   {
    "id": 24,
@@ -237,7 +237,7 @@
    "status": "alive",
    "until": 1796460958.7236915,
    "last_ping": 1796226570.508566,
-   "_unres_until": 1796245235.048238,
+   "_unres_until": 1796248878.4301698,
    "silent": true
   },
   {
@@ -300,7 +300,7 @@
    "raw": "https://t.me/chatik_dnr_lnr/972702",
    "status": "alive",
    "until": 1796490349.9621112,
-   "last_ping": 1796238386.6893022,
+   "last_ping": 1796245265.697926,
    "_unres_until": 1796245239.045855
   },
   {
@@ -325,7 +325,7 @@
    "raw": "@Kapibara24Shop",
    "status": "alive",
    "until": 1796500799.6483884,
-   "last_ping": 1796241626.8620548
+   "last_ping": 1796245265.697926
   },
   {
    "id": 38,
@@ -338,7 +338,8 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796503364.4873276,
-   "last_ping": 1796244170.5861573
+   "last_ping": 1796244170.5861573,
+   "_unres_until": 1796248882.9079359
   }
  ],
  "dead": {
