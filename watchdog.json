@@ -283,7 +283,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/972701",
    "status": "alive",
    "admin_only": true,
-   "until": 1796477592.6562076
+   "until": 1796477592.6562076,
+   "last_ping": 1796218419.9087107
   }
  ],
  "dead": {}
