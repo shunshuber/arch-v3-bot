@@ -105,6 +105,17 @@
    "created": 1796192849.495636,
    "active": true,
    "note": ""
+  },
+  "1MONTH": {
+   "kind": "days",
+   "value": 3,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796203160.2689037,
+   "active": true,
+   "note": ""
   }
  }
 }
