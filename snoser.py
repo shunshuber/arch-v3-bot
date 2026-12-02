@@ -5144,19 +5144,18 @@ def report_target_html(raw, msg_id: int | None = None, label: str | None = None)
 
 def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
     rows = [
-        [InlineKeyboardButton(text="\u0417\u0430\u043f\u0443\u0441\u043a", icon_custom_emoji_id="5456140674028019486", style="danger", callback_data="menu:launch")],
-        [InlineKeyboardButton(text="\u041f\u0440\u043e\u0444\u0438\u043b\u044c", icon_custom_emoji_id="5461117441612462242", callback_data="menu:profile"),
-         InlineKeyboardButton(text="\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0430", icon_custom_emoji_id="5409048419211682843", callback_data="menu:subs")],
-        [InlineKeyboardButton(text="\u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044b", icon_custom_emoji_id="5427168083074628963", callback_data="menu:refs")],
-        [InlineKeyboardButton(text="\u0417\u0435\u0440\u043a\u0430\u043b\u0430", icon_custom_emoji_id="5375338737028841420", callback_data="menu:mirror_list")],
-        [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id="5296369303661067030", callback_data="menu:promo")],
+        [InlineKeyboardButton(text="\u0417\u0430\u043f\u0443\u0441\u043a", icon_custom_emoji_id=_ico("⚡"), style="danger", callback_data="menu:launch")],
+        [InlineKeyboardButton(text="\u041f\u0440\u043e\u0444\u0438\u043b\u044c", icon_custom_emoji_id=_ico("👤"), callback_data="menu:profile"),
+         InlineKeyboardButton(text="\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0430", icon_custom_emoji_id=_ico("💰"), callback_data="menu:subs")],
+        [InlineKeyboardButton(text="\u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044b", icon_custom_emoji_id=_ico("💎"), callback_data="menu:refs"),
+         InlineKeyboardButton(text="\u0417\u0435\u0440\u043a\u0430\u043b\u0430", icon_custom_emoji_id=_ico("🔄"), callback_data="menu:mirror_list")],
     ]
 
     if ADMIN_ID and user_id == int(ADMIN_ID):
-        rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id="5231200819986047254", callback_data="menu:telemetry"),
-                     InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id="5296369303661067030", callback_data="menu:grant")])
-        rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id="5427168083074628963", callback_data="promo:admin")])
-        rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id="5341715473882955310", callback_data="menu:addsess")])
+        rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id=_ico("📊"), callback_data="menu:telemetry"),
+                     InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id=_ico("🔒"), callback_data="menu:grant")])
+        rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id=_ico("🔖"), callback_data="promo:admin")])
+        rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id=_ico("⚙"), callback_data="menu:addsess")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -5734,7 +5733,8 @@ async def menu_profile(cb: CallbackQuery):
         + "\n\n\U0001f50c \u0434\u0432\u0438\u0436\u043e\u043a \u0430\u043a\u0442\u0438\u0432\u0435\u043d \u00b7 \u043e\u043d\u043b\u0430\u0439\u043d 24/7"
     )
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id="5416041192905265756", callback_data="back:home")],
+            [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id=_ico("🔖"), callback_data="menu:promo")],
+            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("🏠"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -12555,8 +12555,17 @@ class PromoFSM(StatesGroup):
 def kb_back_home() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
         text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id="5416041192905265756",
+        icon_custom_emoji_id=_ico("🏠"),
         callback_data="back:home")]])
+
+
+def kb_back_profile() -> InlineKeyboardMarkup:
+    """Promo lives inside the profile now, so its back button returns there
+    instead of dropping the user on the main menu."""
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+        text="\u041d\u0430\u0437\u0430\u0434",
+        icon_custom_emoji_id=_ico("🏠"),
+        callback_data="menu:profile")]])
 
 
 def kb_promo_panel() -> InlineKeyboardMarkup:
@@ -12593,7 +12602,7 @@ async def menu_promo(cb: CallbackQuery, state: FSMContext):
     await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
                     + f"\n\nПришли код одним сообщением — начислю дни или "
                       f"премиум.\n\nМетка <code>{PROMO_NICK_TAG}</code> должна "
-                      f"стоять в имени профиля."), kb_back_home())
+                      f"стоять в имени профиля."), kb_back_profile())
     await cb.answer()
 
 
@@ -12614,7 +12623,7 @@ async def promo_code_msg(msg: Message, state: FSMContext):
         _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
             + ("\n\n✅ Активировано: <b>" + html_mod.escape(info) + "</b>"
                if ok else "\n\n🔴 " + html_mod.escape(info))),
-        parse_mode=ParseMode.HTML, reply_markup=kb_back_home())
+        parse_mode=ParseMode.HTML, reply_markup=kb_back_profile())
 
 
 @router.callback_query(F.data == "promo:recheck")
@@ -12632,7 +12641,7 @@ async def promo_recheck(cb: CallbackQuery, state: FSMContext):
     await state.set_state(PromoFSM.code)
     await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Промокод")
                     + "\n\n✅ Метка на месте. Пришли код одним сообщением."),
-                  kb_back_home())
+                  kb_back_profile())
     await cb.answer("Метка найдена")
 
 
@@ -13142,6 +13151,7 @@ _CUSTOM_EMOJI = {
     '👑': '5217822164362739968',
     '🗑': '5445267414562389170',
     '🔖': '5222444124698853913',
+    '🎟': '5222444124698853913',
     '📕': '5222444124698853913',
     '📖': '5222444124698853913',
     '📚': '5222444124698853913',
@@ -13160,6 +13170,15 @@ _CUSTOM_EMOJI = {
     '👥': '5461117441612462242',
     '📱': '5443038326535759644',
 }
+
+
+def _ico(ch: str) -> str:
+    """Button icon id for a char, pulled from the tgmacicons map.
+
+    Inline buttons want a raw custom_emoji_id, so without a single lookup every
+    button carries its own hardcoded id and silently drifts from the pack the
+    message text already uses."""
+    return _CUSTOM_EMOJI.get(ch, "")
 
 def _cx(text: str) -> str:
     """Swap plain emoji chars for <tg-emoji> custom entities (premium pack
