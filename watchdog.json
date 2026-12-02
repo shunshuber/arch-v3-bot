@@ -284,16 +284,6 @@
    "raw": "@Sherlock_pozb1vygm_bot",
    "status": "alive",
    "until": 1796480977.2871766
-  },
-  {
-   "id": 35,
-   "uid": 6044164916,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 765475,
-   "raw": "https://t.me/Trip_skanq/765475",
-   "status": "alive",
-   "until": 1796481189.229209
   }
  ],
  "dead": {
