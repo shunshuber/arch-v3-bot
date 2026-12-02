@@ -1,5 +1,5 @@
 {
- "seq": 31,
+ "seq": 32,
  "items": [
   {
    "id": 8,
@@ -261,6 +261,16 @@
    "status": "alive",
    "until": 1796463848.7461977,
    "last_ping": 1796216379.7871873
+  },
+  {
+   "id": 32,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "nagyungthebot",
+   "msg_id": null,
+   "raw": "@nagyungthebot",
+   "status": "alive",
+   "until": 1796476677.2609859
   }
  ],
  "dead": {}
