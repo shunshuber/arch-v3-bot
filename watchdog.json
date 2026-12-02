@@ -1,5 +1,5 @@
 {
- "seq": 36,
+ "seq": 37,
  "items": [
   {
    "id": 8,
@@ -313,6 +313,16 @@
    "until": 1796500635.220445,
    "last_ping": 1796241587.96861,
    "silent": true
+  },
+  {
+   "id": 37,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "Kapibara24Shop",
+   "msg_id": null,
+   "raw": "@Kapibara24Shop",
+   "status": "alive",
+   "until": 1796500799.6483884
   }
  ],
  "dead": {
