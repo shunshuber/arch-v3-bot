@@ -1,4 +1,15 @@
 {
  "version": 2,
- "mirrors": {}
+ "mirrors": {
+  "b44f5427": {
+   "owner": 8661362112,
+   "username": "ArchiveModBot",
+   "token_enc": "gAAAAABrEJ8AL7z5U2eyQoDE95lZP7x-RqxFVaUVNYC0qb57XHmDUYT7JhyVlBnC2RN2bnUQzpy4XczevWlimjwXaJwRkfBK4SEIbEkBjIes0NkjjrqrrrzqaPG9o7wAyFuw4PGWd2AC",
+   "created": 1796251392.2985523,
+   "enabled": true,
+   "restarts": 1,
+   "last_error": "",
+   "last_start": 1796251392.2997625
+  }
+ }
 }
