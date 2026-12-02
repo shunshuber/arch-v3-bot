@@ -317,7 +317,22 @@ async def ui_edit(msg, text: str, markup=None) -> None:
 
 
 def hero_caption(user_id: int = 0) -> str:
-    return bq("\u041c\u0435\u043d\u044e:")
+    subs = load_subs()
+    s, until = sub_quality(subs, user_id)
+    if s == "admin":
+        sub_line = "доступ: админ"
+    elif s == "forever":
+        sub_line = "подписка: навсегда"
+    elif s == "active":
+        sub_line = f"подписка: до {until}"
+    else:
+        sub_line = "подписка: не активна"
+    return (
+        bq(f"<b>{NAME}</b>  ·  Панель управления")
+        + "\n\n⚡ <b>Репорт-движок</b> для жалоб, регуляторов и сессий."
+        + f"\n🔑 <i>{sub_line}</i>"
+        + "\n\nВыбери раздел ниже."
+    )
 
 
 # ── states ──────────────────────────────────────────────
@@ -5246,15 +5261,16 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
 
 def kb_tiers(premium: bool = False) -> InlineKeyboardMarkup:
     rows = [[InlineKeyboardButton(
-        text="\U0001f3c5 \u041e\u0431\u044b\u0447\u043d\u044b\u0435",
+        text="Обычные методы",
+        icon_custom_emoji_id=_ico("🧰"),
         callback_data="tier:normal")]]
     if premium:
         rows.append([InlineKeyboardButton(
-            text="\u041f\u0440\u0435\u043c\u0438\u0443\u043c",
+            text="Премиум-методы",
             icon_custom_emoji_id=_ico("⭐️"),
             callback_data="tier:premium")])
     rows.append([InlineKeyboardButton(
-        text="\u041d\u0430\u0437\u0430\u0434",
+        text="Назад",
         icon_custom_emoji_id=_ico("⬅️"),
         callback_data="back:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -5333,14 +5349,15 @@ def reg_text_step(data: dict) -> str:
     native = reg_reason(code, data.get("reason") or "other").get("native") or ""
     note = ""
     if code == "uk":
-        note = ("\n\n<i>IWF принимает URL + описание до 250 символов — "
-                "в форму уйдёт сокращённая версия.</i>")
+        note = "\n\n<i>IWF: в форму уйдёт URL и описание до 250 символов.</i>"
     return (
-        bq(f"<b>{NAME}</b>  —  {r['e']} {r['l']}")
-        + f"\n\n🎯 <b>Цель:</b> <code>{html_mod.escape(str(t['raw']))}</code>"
+        bq(f"<b>{NAME}</b>  ·  {r['l']}")
+        + f"\n\n{r['e']} <b>Регулятор:</b> {r['country']} · <code>{r['site']}</code>"
+        + f"\n🎯 <b>Цель:</b> <code>{html_mod.escape(str(t['raw']))}</code>"
         + f"\n⚠️ <b>Категория:</b> {html_mod.escape(str(native))}"
-        + f"\n\n📝 <b>Текст жалобы:</b>\n<pre>{html_mod.escape(cmt[:1200])}</pre>"
+        + f"\n\n📝 <b>Текст обращения</b>\n<blockquote expandable>{html_mod.escape(cmt[:1400])}</blockquote>"
         + note
+        + "\n\n<i>Можно оставить как есть или заменить своим текстом.</i>"
     )
 
 
@@ -5353,8 +5370,8 @@ def kb_skip() -> InlineKeyboardMarkup:
 
 def kb_comment_step() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="✍️ Свой текст жалобы", callback_data="cmt:custom"),
-         InlineKeyboardButton(text="🎲 Авто-шаблон", callback_data="cmt:auto")],
+        [InlineKeyboardButton(text="Свой текст", icon_custom_emoji_id=_ico("✍️"), callback_data="cmt:custom"),
+         InlineKeyboardButton(text="Авто-шаблон", icon_custom_emoji_id=_ico("🔄"), callback_data="cmt:auto")],
         [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="cmt:back")],
     ])
 
@@ -5364,11 +5381,11 @@ def comment_step_text(data: dict) -> str:
     r = reason_meta(data.get("reason") or "spam")
     t = data["target"]
     return (
-        bq(f"<b>{NAME}</b>  —  Текст жалобы")
+        bq(f"<b>{NAME}</b>  ·  Текст жалобы")
         + f"\n\n{m['e']} <b>Метод:</b> {m['l']}"
         + f"\n🎯 <b>Цель:</b> <code>{html_mod.escape(str(t['raw']))}</code>"
-        + f"\n⚠️ {r['e']} {r['l']}"
-        + "\n\nВыбери, каким текстом жаловаться:"
+        + f"\n⚠️ <b>Причина:</b> {r['e']} {r['l']}"
+        + "\n\n<i>Выбери готовый шаблон или напиши свой текст.</i>"
     )
 
 
@@ -5392,10 +5409,10 @@ def summary_text(data: dict) -> str:
         if len(c) > 120:
             c = c[:117] + "..."
     lines = [
-        bq(f"<b>{NAME}</b>  \u2014  \u041f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u0438\u0435"),
+        bq(f"<b>{NAME}</b>  ·  Подтверждение"),
         "",
-        f"{m['e']} <b>\u041c\u0435\u0442\u043e\u0434:</b>  {m['l']}",
-        f"\U0001f3af <b>\u0426\u0435\u043b\u044c:</b>  <code>{t['raw']}</code>",
+        f"{m['e']} <b>Метод:</b> {m['l']}",
+        f"🎯 <b>Цель:</b> <code>{html_mod.escape(str(t['raw']))}</code>",
     ]
     if t.get("msg_id"):
         lines.append(f"\U0001f4e8 <b>ID:</b>  <code>#{t['msg_id']}</code>")
@@ -5624,8 +5641,11 @@ async def menu_launch(cb: CallbackQuery, state: FSMContext):
         log.warning("refs grant on launch: %s", e)
     await state.clear()
     prem = has_premium(load_subs(), cb.from_user.id)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u041a\u0430\u043a\u0443\u044e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u043c\u0435\u0442\u043e\u0434\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044c?</b>"), kb_tiers(prem))
+    await ui_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  ·  Запуск")
+        + "\n\n🎯 <b>Выбери категорию методов</b>"
+        + "\n<i>Обычные доступны по подписке, премиум — при активном премиуме.</i>"),
+        kb_tiers(prem))
     await state.set_state(Report.tier)
 
 
@@ -5636,8 +5656,12 @@ async def got_tier(cb: CallbackQuery, state: FSMContext):
         await cb.answer("\u2b50 \u041d\u0443\u0436\u043d\u0430 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0430 \u041f\u0440\u0435\u043c\u0438\u0443\u043c", show_alert=True)
         return
     await state.update_data(tier=tier)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier))
+    tier_name = "Премиум" if tier == "premium" else "Обычные"
+    await ui_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  ·  {tier_name} методы")
+        + "\n\n🧰 <b>Выбери метод атаки/жалобы</b>"
+        + "\n<i>После выбора укажешь причину и цель.</i>"),
+        kb_methods(tier))
     await state.set_state(Report.method)
     await cb.answer()
 
@@ -5646,8 +5670,11 @@ async def got_tier(cb: CallbackQuery, state: FSMContext):
 async def back_tiers(cb: CallbackQuery, state: FSMContext):
     prem = has_premium(load_subs(), cb.from_user.id)
     await state.set_state(Report.tier)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u041a\u0430\u043a\u0443\u044e \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u044e \u043c\u0435\u0442\u043e\u0434\u043e\u0432 \u043e\u0442\u043a\u0440\u044b\u0442\u044c?</b>"), kb_tiers(prem))
+    await ui_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  ·  Запуск")
+        + "\n\n🎯 <b>Выбери категорию методов</b>"
+        + "\n<i>Обычные доступны по подписке, премиум — при активном премиуме.</i>"),
+        kb_tiers(prem))
     await cb.answer()
 
 
@@ -5720,10 +5747,9 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
         return
     if key == "reg":
         await ui_edit(cb.message, _cx((
-                bq(f"<b>{NAME}</b>")
-                + "\n\n🗳 <b>Регуляторы</b>\n\n"
-                + "Жалоба уйдёт напрямую в государственный регулятор. "
-                  "Выбери площадку:"
+                bq(f"<b>{NAME}</b>  ·  Регуляторы")
+                + "\n\n🗳 <b>Официальная жалоба в регулятор</b>"
+                + "\n<i>Выбери площадку — дальше укажешь категорию, цель и текст.</i>"
             )), kb_reg_list())
         await state.set_state(Report.reg)
         await cb.answer()
@@ -5746,10 +5772,9 @@ async def got_reg_pick(cb: CallbackQuery, state: FSMContext):
     r = REGULATORS[code]
     await state.update_data(method=f"reg_{code}")
     await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>")
-            + f"\n\n{r['e']} <b>{r['l']}</b> — {r['country']}"
-            + f"\n🌐 {r['site']}\n\n"
-            + "⚠️ Выберите категорию обращения:"
+            bq(f"<b>{NAME}</b>  ·  {r['l']}")
+            + f"\n\n{r['e']} <b>{r['country']}</b> · <code>{r['site']}</code>"
+            + "\n\n⚠️ <b>Выбери категорию обращения</b>"
         )), kb_reg_reasons(code))
     await state.set_state(Report.reason)
     await cb.answer()
@@ -5758,10 +5783,9 @@ async def got_reg_pick(cb: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "reg:back")
 async def reg_back(cb: CallbackQuery, state: FSMContext):
     await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>")
-            + "\n\n🗳 <b>Регуляторы</b>\n\n"
-            + "Жалоба уйдёт напрямую в государственный регулятор. "
-              "Выбери площадку:"
+            bq(f"<b>{NAME}</b>  ·  Регуляторы")
+            + "\n\n🗳 <b>Официальная жалоба в регулятор</b>"
+            + "\n<i>Выбери площадку — дальше укажешь категорию, цель и текст.</i>"
         )), kb_reg_list())
     await state.set_state(Report.reg)
     await cb.answer()
@@ -5770,8 +5794,13 @@ async def reg_back(cb: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "back:methods")
 async def back_methods(cb: CallbackQuery, state: FSMContext):
     tier = (await state.get_data()).get("tier") or "normal"
+    tier_name = "Премиум" if tier == "premium" else "Обычные"
     await state.set_state(Report.method)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>") + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier))
+    await ui_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  ·  {tier_name} методы")
+        + "\n\n🧰 <b>Выбери метод атаки/жалобы</b>"
+        + "\n<i>После выбора укажешь причину и цель.</i>"),
+        kb_methods(tier))
     await cb.answer()
 
 
@@ -5801,9 +5830,9 @@ async def menu_refs(cb: CallbackQuery, state: FSMContext):
     text = (
         bq(f"<b>{NAME}</b>  ·  Рефералы")
         + f"\n\n👥 <b>Приглашено:</b> {total}"
-        + f"\n✅ <b>Зачитано (подписаны):</b> {valid}"
+        + f"\n✅ <b>Зачитано:</b> {valid}"
         + f"\n🎁 <b>Начислено дней:</b> {grants}"
-        + f"\n⏳ <b>До следующего дня:</b> {max(0, REF_BONUS - (valid % REF_BONUS)) if valid else REF_BONUS} чел."
+        + f"\n⏳ <b>До следующего бонуса:</b> {max(0, REF_BONUS - (valid % REF_BONUS)) if valid else REF_BONUS} чел."
         + "\n\n" + bqe(rules)
         + "\n\n<i>Твоя ссылка:</i>"
     )
@@ -5879,16 +5908,16 @@ async def menu_profile(cb: CallbackQuery):
     else:
         sub_line = "\U0001f734 \u043d\u0435\u0442 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438"
     text = (
-        bq(f"<b>{NAME}</b>  \u00b7  \u041f\u0440\u043e\u0444\u0438\u043b\u044c")
-        + f"\n\n\U0001f464 <b>{html_mod.escape(u.full_name)}</b>"
-        + (f" (@{html_mod.escape(username)})" if username != "\u2014" else "")
-        + f"\n\U0001f194 <tg-spoiler>{u.id}</tg-spoiler>"
-        + f"\n\U0001f511 {sub_line}"
-        + "\n\n\U0001f50c \u0434\u0432\u0438\u0436\u043e\u043a \u0430\u043a\u0442\u0438\u0432\u0435\u043d \u00b7 \u043e\u043d\u043b\u0430\u0439\u043d 24/7"
+        bq(f"<b>{NAME}</b>  ·  Профиль")
+        + f"\n\n👤 <b>{html_mod.escape(u.full_name)}</b>"
+        + (f"  <i>@{html_mod.escape(username)}</i>" if username != "\u2014" else "")
+        + f"\n🆔 <tg-spoiler>{u.id}</tg-spoiler>"
+        + f"\n🔑 <b>Подписка:</b> {sub_line}"
+        + "\n\n<i>Движок активен · онлайн 24/7</i>"
     )
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id=_ico("🔖"), callback_data="menu:promo")],
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+            [InlineKeyboardButton(text="Промокод", icon_custom_emoji_id=_ico("🔖"), callback_data="menu:promo")],
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -9852,11 +9881,11 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
     m = METHODS[data["method"]]
     r = reason_meta(key)
     await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>")
-            + f"\n\n{r['e']} <b>{r['l']}</b>\n\n"
-            + f"\U0001f50d {m['hint']}"
+            bq(f"<b>{NAME}</b>  ·  {m['l']}")
+            + f"\n\n{r['e']} <b>{r['l']}</b>"
+            + f"\n\n\U0001f50d {m['hint']}"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"),
+            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data=("reg:back" if _reg_code else "back:reasons"))],
         ]))
     await state.set_state(Report.target)
@@ -9872,18 +9901,17 @@ async def back_reasons(cb: CallbackQuery, state: FSMContext):
         code = method[4:]
         r = REGULATORS.get(code) or REGULATORS["de"]
         await ui_edit(cb.message, _cx((
-                bq(f"<b>{NAME}</b>")
-                + f"\n\n{r['e']} <b>{r['l']}</b> — {r['country']}"
-                + f"\n🌐 {r['site']}\n\n"
-                + "⚠️ Выберите категорию обращения:"
+                bq(f"<b>{NAME}</b>  ·  {r['l']}")
+                + f"\n\n{r['e']} <b>{r['country']}</b> · <code>{r['site']}</code>"
+                + "\n\n⚠️ <b>Выбери категорию обращения</b>"
             )), kb_reg_reasons(code))
         await state.set_state(Report.reason)
         await cb.answer()
         return
     await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>")
-            + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
-            + "\u26a0\ufe0f \u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043f\u0440\u0438\u0447\u0438\u043d\u0443 \u0436\u0430\u043b\u043e\u0431\u044b:"
+            bq(f"<b>{NAME}</b>  ·  {m['l']}")
+            + f"\n\n{m['e']} <b>Выбери причину жалобы</b>"
+            + "\n<i>Причина влияет на текст и маршрут обработки.</i>"
         )), kb_reasons(method))
     await state.set_state(Report.reason)
     await cb.answer()
@@ -11888,14 +11916,23 @@ async def cmd_subs_audit(msg: Message):
 async def sub_shop(cb: CallbackQuery, state: FSMContext):
     subs = load_subs()
     s, until = sub_quality(subs, cb.from_user.id)
+    if s == "forever":
+        st = "навсегда"
+    elif s == "active":
+        st = f"до {until}"
+    elif s == "admin":
+        st = "админ"
+    else:
+        st = "не активна"
     caption = (
-        bq(f"<b>{NAME}</b>  —  Оплата")
+        bq(f"<b>{NAME}</b>  ·  Подписка")
+        + f"\n\n🔑 <b>Статус:</b> {st}"
         + "\n\nВыбери способ оплаты:"
     )
     rows = [
-        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id=_ico("💰"), callback_data="sub:pm:ct")],
+        [InlineKeyboardButton(text="Карта РФ / СБП", icon_custom_emoji_id=_ico("💰"), callback_data="sub:pm:ct")],
         [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id=_ico("⭐️"), callback_data="sub:pm:xtr")],
-        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id=_ico("⚡"), callback_data="sub:pm:xr")],
+        [InlineKeyboardButton(text="xRocket / USDT", icon_custom_emoji_id=_ico("⚡"), callback_data="sub:pm:xr")],
         [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
     ]
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
@@ -11922,8 +11959,9 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
                   if _prem_hidden else "")
     if m == "xtr":
         caption = (
-            bq(f"<b>{NAME}</b>  —  ⭐ Telegram Stars")
-            + "\n\nТарифы:"
+            bq(f"<b>{NAME}</b>  ·  Telegram Stars")
+            + "\n\n⭐ <b>Оплата звёздами</b>"
+            + "\n<i>Выбери тариф или задай свои дни.</i>\n"
         )
         for pk, pl in _plans:
             caption += f"\n• <b>{pl['label']}</b> — <b>{STARS_PRICES[pk]} ⭐</b>"
@@ -11936,8 +11974,9 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
                 url=link or f"https://t.me/{ARCH_BOT_USERNAME}?start=buy_xtr_{pk}")])
     elif m == "ct":
         caption = (
-            bq(f"<b>{NAME}</b>  —  💳 Карта РФ / СБП")
-            + "\n\nОплата рублями через Cloudtips: карта любого банка РФ или СБП.\nТарифы:"
+            bq(f"<b>{NAME}</b>  ·  Карта РФ / СБП")
+            + "\n\n💳 <b>Оплата рублями через Cloudtips</b>"
+            + "\n<i>Карта любого банка РФ или СБП.</i>\n"
         )
         for pk, pl in _plans:
             caption += f"\n• <b>{pl['label']}</b> — <b>{ct_price_rub(pk):.0f} ₽</b>"
@@ -11949,8 +11988,9 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
                 for pk, pl in _plans]
     else:
         caption = (
-            bq(f"<b>{NAME}</b>  —  🚀 xRocket")
-            + "\n\nИнвойс в USDT через @xrocket.\nТарифы:"
+            bq(f"<b>{NAME}</b>  ·  xRocket")
+            + "\n\n🚀 <b>Оплата USDT через @xrocket</b>"
+            + "\n<i>Выбери тариф или задай свои дни.</i>\n"
         )
         for pk, pl in _plans:
             caption += f"\n• <b>{pl['label']}</b> — <b>{pl['price']:g} USDT</b>"
@@ -11975,9 +12015,11 @@ async def sub_custom_start(cb: CallbackQuery, state: FSMContext):
         return
     await state.update_data(custom_pay=m)
     await state.set_state(SubCustom.days)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>  —  🗓 Свои дни")
-                    + "\n\nПришли число дней подписки: <b>1–90</b>."
-                    + "\nЦена посчитается по тарифу и округлится вверх."), InlineKeyboardMarkup(inline_keyboard=[
+    await ui_edit(cb.message, _cx(
+        bq(f"<b>{NAME}</b>  ·  Свои дни")
+        + "\n\n🗓 <b>Укажи срок подписки</b>"
+        + "\nПришли число от <b>1</b> до <b>90</b>."
+        + "\n<i>Цена посчитается по тарифу и округлится вверх.</i>"), InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="Назад",
                                   icon_custom_emoji_id=_ico("⬅️"),
                                   callback_data=f"sub:pm:{m}")]]))
@@ -12024,7 +12066,7 @@ async def sub_custom_days(msg: Message, state: FSMContext):
         text="Назад", icon_custom_emoji_id=_ico("⬅️"),
         callback_data=f"sub:pm:{m}")])
     await msg.answer(_cx(
-        bq(f"<b>{NAME}</b>  —  🗓 {n} дн.")
+        bq(f"<b>{NAME}</b>  ·  Свой тариф")
         + f"\n\n💳 <b>{pl['label']}</b> — <b>{price_line}</b>"
         + "\nПодписка включится автоматически после оплаты."),
         parse_mode=ParseMode.HTML,
