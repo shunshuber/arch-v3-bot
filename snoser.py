@@ -5209,7 +5209,7 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
 
 
 def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
-    order = ["web", "reg", "mail", "bank", "telegraph", "dsa", "auto",
+    order = ["web", "mail", "bank", "telegraph", "dsa", "auto",
              "bot", "channel", "message", "account", "manual"]
     icons = {
         "web": "💻", "mail": "📝",
@@ -5217,7 +5217,6 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
         "channel": "📣", "message": "💬",
         "telegraph": "📰",
         "dsa": "⭐️",
-        "reg": "🗳",
         "auto": "🔄",        # automation
         "account": "👀",
         "manual": "⚙",
@@ -5254,6 +5253,10 @@ def kb_tiers(premium: bool = False) -> InlineKeyboardMarkup:
             icon_custom_emoji_id=_ico("⭐️"),
             callback_data="tier:premium")])
     rows.append([InlineKeyboardButton(
+        text="Регуляторы",
+        icon_custom_emoji_id=_ico("🗳"),
+        callback_data="tier:reg")])
+    rows.append([InlineKeyboardButton(
         text="\u041d\u0430\u0437\u0430\u0434",
         icon_custom_emoji_id=_ico("⬅️"),
         callback_data="back:home")])
@@ -5289,7 +5292,7 @@ def kb_reg_list() -> InlineKeyboardMarkup:
             callback_data=f"reg:pick:{code}")])
     rows.append([InlineKeyboardButton(
         text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-        callback_data="back:methods")])
+        callback_data="back:tiers")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -5632,6 +5635,16 @@ async def menu_launch(cb: CallbackQuery, state: FSMContext):
 @router.callback_query(Report.tier, F.data.startswith("tier:"))
 async def got_tier(cb: CallbackQuery, state: FSMContext):
     tier = cb.data.split(":", 1)[1]
+    if tier == "reg":
+        await ui_edit(cb.message, _cx((
+                bq(f"<b>{NAME}</b>")
+                + "\n\n🗳 <b>Регуляторы</b>\n\n"
+                + "Жалоба уйдёт напрямую в государственный регулятор. "
+                  "Выбери площадку:"
+            )), kb_reg_list())
+        await state.set_state(Report.reg)
+        await cb.answer()
+        return
     if tier == "premium" and not has_premium(load_subs(), cb.from_user.id):
         await cb.answer("\u2b50 \u041d\u0443\u0436\u043d\u0430 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0430 \u041f\u0440\u0435\u043c\u0438\u0443\u043c", show_alert=True)
         return
