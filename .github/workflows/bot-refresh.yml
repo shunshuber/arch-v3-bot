@@ -36,7 +36,7 @@ jobs:
       CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
       GHOST_PROXY_HOST: "gate.ghostproxies.net"
       GHOST_PROXY_PORT: "1080"
-      GHOST_PROXY_POOL: "res-any"
+      GHOST_PROXY_POOL: "mob-any"
       GHOST_PROXY_TTL: "86400"
       GHOST_PROXY_API_KEY: ${{ secrets.GHOST_PROXY_API_KEY }}
       TRANSPLANT_WORKER: "1"
