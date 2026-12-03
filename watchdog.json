@@ -1,5 +1,5 @@
 {
- "seq": 53,
+ "seq": 54,
  "items": [
   {
    "id": 8,
@@ -500,6 +500,16 @@
    "status": "alive",
    "until": 1796575001.507165,
    "last_ping": 1796315970.614358
+  },
+  {
+   "id": 54,
+   "uid": 8046739142,
+   "kind": "entity",
+   "entity": "znakomstva_vseyaNR",
+   "msg_id": 2139978,
+   "raw": "https://t.me/znakomstva_vseyaNR/2139978",
+   "status": "alive",
+   "until": 1796575296.209611
   }
  ],
  "dead": {
