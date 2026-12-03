@@ -29386,8 +29386,8 @@
   "username": "ksend",
   "name": "Seroxia ❄️",
   "first_seen": "2026-12-03T14:28:51",
-  "last_seen": "2026-12-03T14:31:54",
-  "ref_by": null,
+  "last_seen": "2026-12-03T14:55:21",
+  "ref_by": 8729145311,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
@@ -29400,7 +29400,8 @@
   "last_seen": "2026-12-03T14:33:39",
   "ref_by": null,
   "refs": [
-   1378377914
+   1378377914,
+   8472022072
   ],
   "ref_grants": 0,
   "deep_refs": 0
