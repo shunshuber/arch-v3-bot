@@ -546,7 +546,8 @@
    "msg_id": 2,
    "raw": "https://t.me/fidheheieheheh/2",
    "status": "alive",
-   "until": 1796588112.7167494
+   "until": 1796588112.7167494,
+   "last_ping": 1796329936.9131033
   }
  ],
  "dead": {
