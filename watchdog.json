@@ -123,7 +123,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796403467.5151653,
-   "_unres_until": 1796307210.9251792
+   "_unres_until": 1796311040.8415074
   },
   {
    "id": 20,
@@ -186,7 +186,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796414701.2307827,
-   "_unres_until": 1796307067.1453896
+   "_unres_until": 1796311054.5078166
   },
   {
    "id": 26,
@@ -251,7 +251,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796460972.8225613,
-   "_unres_until": 1796307104.470083
+   "_unres_until": 1796311050.3658304
   },
   {
    "id": 31,
@@ -407,7 +407,8 @@
    "msg_id": 44449,
    "raw": "https://t.me/BishkekKyrgyzstanZnakomstva/44449",
    "status": "alive",
-   "until": 1796566624.691269
+   "until": 1796566624.691269,
+   "last_ping": 1796307433.0117245
   }
  ],
  "dead": {
