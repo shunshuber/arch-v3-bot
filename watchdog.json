@@ -326,8 +326,9 @@
    "raw": "@Kapibara24Shop",
    "status": "alive",
    "until": 1796500799.6483884,
-   "last_ping": 1796307063.835321,
-   "_unres_until": 1796310953.7560918
+   "last_ping": 1796308093.4516993,
+   "_unres_until": 1796310953.7560918,
+   "silent": true
   },
   {
    "id": 38,
