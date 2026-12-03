@@ -1,5 +1,5 @@
 {
- "seq": 47,
+ "seq": 48,
  "items": [
   {
    "id": 8,
@@ -433,6 +433,18 @@
    "raw": "https://t.me/tyva_2/897420",
    "status": "alive",
    "until": 1796567172.7728634
+  },
+  {
+   "id": 48,
+   "uid": 8869051971,
+   "kind": "entity",
+   "entity": "Ebalo_ofni_pensia1",
+   "msg_id": null,
+   "raw": "@Ebalo_ofni_pensia1",
+   "origin": "https://t.me/tyva_2/897420",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796567230.635144
   }
  ],
  "dead": {
