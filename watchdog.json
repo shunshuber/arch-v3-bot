@@ -1,5 +1,5 @@
 {
- "seq": 47,
+ "seq": 48,
  "items": [
   {
    "id": 8,
@@ -326,7 +326,7 @@
    "raw": "@Kapibara24Shop",
    "status": "alive",
    "until": 1796500799.6483884,
-   "last_ping": 1796308098.520225,
+   "last_ping": 1796308099.760771,
    "_unres_until": 1796310953.7560918,
    "silent": true
   },
@@ -424,6 +424,16 @@
    "until": 1796566732.537361,
    "last_ping": 1796307611.0279279,
    "silent": true
+  },
+  {
+   "id": 48,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "znakomstvaNR",
+   "msg_id": 3964689,
+   "raw": "https://t.me/znakomstvaNR/3964689",
+   "status": "alive",
+   "until": 1796567339.5926864
   }
  ],
  "dead": {
