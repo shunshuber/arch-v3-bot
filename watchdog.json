@@ -1,5 +1,5 @@
 {
- "seq": 55,
+ "seq": 54,
  "items": [
   {
    "id": 8,
@@ -21,7 +21,7 @@
    "raw": "https://t.me/avaslyyh/3",
    "status": "alive",
    "until": 1796339020.5981715,
-   "last_ping": 1796321988.6428888,
+   "last_ping": 1796325664.9008636,
    "_unres_until": 1796310817.3170273
   },
   {
@@ -251,7 +251,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796460972.8225613,
-   "_unres_until": 1796323626.402362
+   "_unres_until": 1796329373.106416
   },
   {
    "id": 31,
@@ -487,7 +487,7 @@
    "raw": "https://t.me/tyva_2/897492",
    "status": "alive",
    "until": 1796569918.2364163,
-   "last_ping": 1796321988.6428888,
+   "last_ping": 1796325664.9008636,
    "_unres_until": 1796318248.2112072
   },
   {
@@ -513,16 +513,6 @@
    "until": 1796575296.209611,
    "last_ping": 1796316167.3160996,
    "_unres_until": 1796319863.7868998
-  },
-  {
-   "id": 55,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": "spletnimur1",
-   "msg_id": 172,
-   "raw": "https://t.me/spletnimur1/172",
-   "status": "alive",
-   "until": 1796585059.768826
   }
  ],
  "dead": {
