@@ -48,7 +48,7 @@
    "until": 1796340395.5257397,
    "last_ping": 1796081306.9862595,
    "silent": true,
-   "_unres_until": 1796270795.2672484
+   "_unres_until": 1796276219.4027536
   },
   {
    "id": 12,
@@ -302,7 +302,7 @@
    "status": "alive",
    "until": 1796490349.9621112,
    "last_ping": 1796271233.5589395,
-   "_unres_until": 1796245239.045855
+   "_unres_until": 1796276222.3350005
   },
   {
    "id": 36,
@@ -393,7 +393,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/977184",
    "status": "alive",
    "admin_only": true,
-   "until": 1796531812.8588324
+   "until": 1796531812.8588324,
+   "last_ping": 1796272613.584953
   }
  ],
  "dead": {
