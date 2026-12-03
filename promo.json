@@ -153,6 +153,17 @@
    "created": 1796307239.016182,
    "active": true,
    "note": ""
+  },
+  "1DAY": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796307622.9496415,
+   "active": true,
+   "note": ""
   }
  }
 }
