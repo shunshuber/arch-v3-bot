@@ -1117,6 +1117,8 @@ GHOST_PROXY_PORT = int((os.getenv("GHOST_PROXY_PORT") or "1080").strip() or "108
 GHOST_PROXY_POOL = (os.getenv("GHOST_PROXY_POOL") or "mob-any").strip()
 GHOST_PROXY_API_KEY = (os.getenv("GHOST_PROXY_API_KEY") or "gp_0026d149003fdd747213ae10e091b858272cfb58121db61a").strip()
 GHOST_PROXY_TTL = int((os.getenv("GHOST_PROXY_TTL") or "86400").strip() or "86400")
+# exact SOCKS5 username from the panel, when its format does not match ours
+GHOST_PROXY_USER = (os.getenv("GHOST_PROXY_USER") or "").strip()
 
 
 # gateway health: a dead/expired key must not zero the whole proxy pool.
@@ -1129,6 +1131,10 @@ _PAID_ALIVE: bool | None = None
 
 def ghost_enabled() -> bool:
     if not (GHOST_PROXY_API_KEY and GHOST_PROXY_HOST):
+        return False
+    # the dashboard renders "gp_loading_private_key" while the key is still
+    # loading; pasted as-is it authenticates nowhere, so treat it as unset
+    if GHOST_PROXY_API_KEY.startswith("gp_loading"):
         return False
     return _GHOST_ALIVE is not False
 
@@ -1145,7 +1151,10 @@ def ghost_proxy_for_session(name: str) -> tuple | None:
     if not ghost_enabled():
         return None
     sid = _ghost_sid(name)
-    user = f"{GHOST_PROXY_POOL}-Lsid-{sid}-TTL-{GHOST_PROXY_TTL}"
+    # panel formats differ (mob-any-Lsid-<sid>-TTL-<t>, mob-any-sid-<id>);
+    # GHOST_PROXY_USER pins the exact string the panel gave you
+    user = GHOST_PROXY_USER or (
+        f"{GHOST_PROXY_POOL}-Lsid-{sid}-TTL-{GHOST_PROXY_TTL}")
     return parse_proxy(
         f"socks5://{user}:{GHOST_PROXY_API_KEY}@{GHOST_PROXY_HOST}:{GHOST_PROXY_PORT}")
 
