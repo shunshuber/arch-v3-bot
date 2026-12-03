@@ -1,5 +1,5 @@
 {
- "seq": 45,
+ "seq": 46,
  "items": [
   {
    "id": 8,
@@ -409,6 +409,18 @@
    "status": "alive",
    "until": 1796566624.691269,
    "last_ping": 1796307433.0117245
+  },
+  {
+   "id": 46,
+   "uid": 8558767272,
+   "kind": "entity",
+   "entity": "Ebalo_ofni_pensia1",
+   "msg_id": null,
+   "raw": "@Ebalo_ofni_pensia1",
+   "origin": "https://t.me/BishkekKyrgyzstanZnakomstva/44449",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796566732.537361
   }
  ],
  "dead": {
