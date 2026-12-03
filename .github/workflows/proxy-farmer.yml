@@ -1,6 +1,9 @@
 name: proxy-farmer
 
 on:
+  schedule:
+    # 15 min before every bot-refresh restart, so the bot boots on a fresh pool
+    - cron: "45 */6 * * *"
   workflow_dispatch:
     inputs:
       count:
