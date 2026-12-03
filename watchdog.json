@@ -1,5 +1,5 @@
 {
- "seq": 56,
+ "seq": 57,
  "items": [
   {
    "id": 8,
@@ -537,6 +537,16 @@
    "admin_only": true,
    "until": 1796587466.756284,
    "last_ping": 1796328551.4158065
+  },
+  {
+   "id": 57,
+   "uid": 8336832157,
+   "kind": "entity",
+   "entity": "fidheheieheheh",
+   "msg_id": 2,
+   "raw": "https://t.me/fidheheieheheh/2",
+   "status": "alive",
+   "until": 1796588112.7167494
   }
  ],
  "dead": {
