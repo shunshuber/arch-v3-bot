@@ -394,7 +394,8 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796531812.8588324,
-   "last_ping": 1796272613.584953
+   "last_ping": 1796272857.4847264,
+   "silent": true
   }
  ],
  "dead": {
