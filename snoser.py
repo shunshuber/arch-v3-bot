@@ -2159,6 +2159,40 @@ def _http_proxy_session(px_url: str | None):
         connector=ProxyConnector.from_url(px_url, rdns=True))
 
 
+_EXIT_IP_CACHE: dict[str, tuple[float, str]] = {}
+
+
+async def proxy_exit_ip(px: tuple | None) -> str:
+    """Real exit IP through this proxy, cached by URL for 10 min.
+
+    GhostProxies shows a gateway hostname; reports are logged with the
+    actual exit IP so the admin/log channel sees where traffic left.
+    Falls back to the proxy hostname if the echo service is unreachable."""
+    if not px:
+        return "direct"
+    url = proxy_to_url(px)
+    host = px[1] or url
+    now = time.time()
+    hit = _EXIT_IP_CACHE.get(url)
+    if hit and now - hit[0] < 600:
+        return hit[1]
+    try:
+        async with _http_proxy_session(url) as sess:
+            for echo in ("https://api.ipify.org", "https://ipinfo.io/ip"):
+                try:
+                    async with sess.get(
+                            echo, timeout=aiohttp.ClientTimeout(total=6)) as r:
+                        ip = (await r.text()).strip()
+                        if re.fullmatch(r"[0-9a-fA-F:.]+", ip):
+                            _EXIT_IP_CACHE[url] = (now, ip)
+                            return ip
+                except Exception:
+                    continue
+    except Exception:
+        pass
+    return host
+
+
 def _snos_rand_email() -> str:
     names = ["ivan", "alex", "dmitry", "sergey", "mike", "andrey", "pavel"]
     domains = ["gmail.com", "yahoo.com", "outlook.com", "mail.ru",
@@ -3228,7 +3262,7 @@ async def fire_bot_reports(target_entity: str, reason_key: str,
     async def worker(sess: Path) -> tuple[str, str, bool, str]:
         name = sess.stem
         proxy = pin_for_session(name, proxies)
-        px_name = proxy[1] if proxy else "direct"
+        px_name = await proxy_exit_ip(proxy)
         async with _session_lock(sess):
             client = None
             try:
@@ -3332,7 +3366,7 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
     async def session_worker(sess: Path, idx: int) -> tuple[str, str, bool, str]:
         name = sess.stem
         proxy = pin_for_session(name, proxies)
-        px_name = proxy[1] if proxy else "direct"
+        px_name = await proxy_exit_ip(proxy)
         text = (variants[idx % len(variants)] if variants
                 else (comment or pick_comment(reason_key, method)))
         async with _session_lock(sess):
@@ -3482,7 +3516,7 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
         if _dedup_check(name, tgt_key):
             return name, "—", 0, "dedup"
         proxy = pin_for_session(name, proxies)
-        px_name = proxy[1] if proxy else "direct"
+        px_name = await proxy_exit_ip(proxy)
         body = (variants[idx % len(variants)] if variants
                 else comment if comment
                 else random.choice(pool) if pool else "")
@@ -3663,7 +3697,7 @@ async def fire_message_reports(target_entity: str, comment: str,
         if _dedup_check(name, tgt_key):
             return name, "—", False, "dedup"
         proxy   = pin_for_session(name, proxies)
-        px_name = proxy[1] if proxy else "direct"
+        px_name = await proxy_exit_ip(proxy)
         body = (variants[idx % len(variants)] if variants
                 else comment if comment
                 else random.choice(txt_pool))
@@ -3948,7 +3982,7 @@ async def web_send_one(session, i, subject, message_text, px: tuple | None,
         "email": valid_email,
         "phone": web_gen_phone(),
     }
-    px_name = px[1] if px else "direct"
+    px_name = await proxy_exit_ip(px)
     proxy_url = None
     conn = None
     if px:
@@ -4032,7 +4066,7 @@ async def fire_account_strike(
         if _dedup_check(name, tgt_key):
             return name, "—", False, "dedup"
         proxy   = pin_for_session(name, proxies)
-        px_name = proxy[1] if proxy else "direct"
+        px_name = await proxy_exit_ip(proxy)
         body = (variants[idx % len(variants)] if variants
                 else comment if comment
                 else random.choice(gen_pool))
@@ -4337,7 +4371,7 @@ async def fire_combined(
         if _dedup_check(name, tgt_key):
             return name, "—", 0, "dedup"
         proxy   = pin_for_session(name, proxies)
-        px_name = proxy[1] if proxy else "direct"
+        px_name = await proxy_exit_ip(proxy)
         body = (variants[idx % len(variants)] if variants
                 else comment if comment
                 else random.choice(txt_pool))
