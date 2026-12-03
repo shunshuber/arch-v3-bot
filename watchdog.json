@@ -377,7 +377,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2137212",
    "status": "alive",
    "admin_only": true,
-   "until": 1796515949.0952065
+   "until": 1796515949.0952065,
+   "last_ping": 1796256751.5709836
   }
  ],
  "dead": {
