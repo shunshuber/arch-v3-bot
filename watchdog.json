@@ -1,5 +1,5 @@
 {
- "seq": 44,
+ "seq": 45,
  "items": [
   {
    "id": 8,
@@ -398,6 +398,16 @@
    "last_ping": 1796272857.4847264,
    "silent": true,
    "_unres_until": 1796310946.5726242
+  },
+  {
+   "id": 45,
+   "uid": 8558767272,
+   "kind": "entity",
+   "entity": "BishkekKyrgyzstanZnakomstva",
+   "msg_id": 44449,
+   "raw": "https://t.me/BishkekKyrgyzstanZnakomstva/44449",
+   "status": "alive",
+   "until": 1796566624.691269
   }
  ],
  "dead": {
