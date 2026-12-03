@@ -10,7 +10,7 @@
    "raw": "https://t.me/c/2498725440/1666558",
    "status": "alive",
    "until": 1796338415.1731658,
-   "_unres_until": 1796325592.4254503
+   "_unres_until": 1796330662.47371
   },
   {
    "id": 9,
@@ -186,7 +186,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796414701.2307827,
-   "_unres_until": 1796323599.0768187
+   "_unres_until": 1796330718.9443166
   },
   {
    "id": 26,
@@ -212,7 +212,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796451262.8772898,
-   "_unres_until": 1796323652.5464363
+   "_unres_until": 1796330710.7194664
   },
   {
    "id": 28,
@@ -522,7 +522,8 @@
    "msg_id": 171,
    "raw": "https://t.me/spletnimur1/171",
    "status": "alive",
-   "until": 1796585399.2820284
+   "until": 1796585399.2820284,
+   "last_ping": 1796327041.3863156
   }
  ],
  "dead": {
