@@ -504,8 +504,26 @@ def _iwf_pick_option(options: list[dict], alias: str, reason_key: str) -> dict |
     return options[0]
 
 
+def _iwf_dedupe(answers: list[dict]) -> list[dict]:
+    merged: dict[str, object] = {}
+    for a in answers:
+        alias = str(a.get("apiAlias") or "").strip()
+        if not alias:
+            continue
+        merged[alias] = a.get("value")
+    return [{"apiAlias": k, "value": v} for k, v in merged.items()]
+
+
 def iwf_plan(tree: dict, reason_key: str, target_url: str,
              text: str) -> tuple[dict | None, str]:
+    plan, err = _iwf_plan_raw(tree, reason_key, target_url, text)
+    if plan:
+        plan["answers"] = _iwf_dedupe(plan.get("answers") or [])
+    return plan, err
+
+
+def _iwf_plan_raw(tree: dict, reason_key: str, target_url: str,
+                  text: str) -> tuple[dict | None, str]:
     questions = [q for q in (tree.get("questions") or []) if isinstance(q, dict)]
     by_id = {str(q.get("id")): q for q in questions}
     if not questions:
@@ -636,7 +654,7 @@ async def send_uk(target_url: str, text: str, reason_key: str = "") -> tuple[boo
             return False, f"капча: {err}"
         payload = {"recaptchaResponse": token,
                    "answeredQuestions": plan["answers"],
-                   "portalId": int(cfg["portal"])}
+                   "portalId": str(cfg["portal"])}
         try:
             async with s.post(api + "/submitform/", json=payload,
                               headers={**_headers(REGULATORS["uk"]["url"], "en-GB,en;q=0.9"),
