@@ -1,5 +1,5 @@
 {
- "seq": 50,
+ "seq": 51,
  "items": [
   {
    "id": 8,
@@ -461,6 +461,16 @@
    "status": "alive",
    "until": 1796567735.2303722,
    "last_ping": 1796308611.1713219
+  },
+  {
+   "id": 51,
+   "uid": 8558767272,
+   "kind": "entity",
+   "entity": "tyva_2",
+   "msg_id": 977620,
+   "raw": "https://t.me/tyva_2/977620",
+   "status": "alive",
+   "until": 1796568819.7101455
   }
  ],
  "dead": {
