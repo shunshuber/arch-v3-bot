@@ -8,6 +8,7 @@ import asyncio
 import html as html_mod
 import json
 import os
+import random
 import re
 from urllib.parse import urljoin
 
@@ -102,9 +103,126 @@ REGULATORS = {
             "prendre les mesures nécessaires.\n\nCordialement,"
         ),
     },
+    "ju": {
+        "e": "🇩🇪",
+        "l": "jugendschutz.net",
+        "country": "Германия",
+        "site": "jugendschutz.net",
+        "url": "https://www.jugendschutz.net/verstoss-melden/",
+        "reasons": {
+            "child": {"label": "Сексуализация детей",
+                      "native": "Kinder- und Jugendpornografie", "opt": "1"},
+            "porn": {"label": "Порнография",
+                     "native": "Pornografie", "opt": "2"},
+            "violence": {"label": "Насилие",
+                         "native": "Gewalt", "opt": "4"},
+            "drugs": {"label": "Наркотики",
+                      "native": "Sonstiges", "opt": "10"},
+            "fraud": {"label": "Мошенничество",
+                      "native": "Werbung/Kostenfallen", "opt": "9"},
+            "other": {"label": "Другое",
+                      "native": "Sonstiges", "opt": "10"},
+        },
+        "text": (
+            "Sehr geehrte Damen und Herren,\n\n"
+            "ich möchte den folgenden Online-Inhalt bei jugendschutz.net "
+            "melden:\n\n{target}\n\n"
+            "Auf diesem Angebot werden Inhalte verbreitet, die dem Bereich "
+            "\"{reason}\" zuzuordnen sind. Die Inhalte sind öffentlich und "
+            "ohne Altersverifikation zugänglich.\n\n"
+            "Ich bitte um Prüfung des Sachverhalts und um Einleitung der "
+            "erforderlichen Maßnahmen.\n\nMit freundlichen Grüßen"
+        ),
+    },
+    "fs": {
+        "e": "🇩🇪",
+        "l": "FSM",
+        "country": "Германия",
+        "site": "fsm.de",
+        "url": "https://www.fsm.de/beschwerdestelle/",
+        "reasons": {
+            "child": {"label": "Сексуализация детей",
+                      "native": ("Sexuelle Missbrauchsdarstellungen "
+                                 "Minderjähriger")},
+            "porn": {"label": "Порнография",
+                     "native": "Pornografie mit Erwachsenen"},
+            "violence": {"label": "Насилие",
+                         "native": "Sonstige jugendgefährdende Inhalte"},
+            "drugs": {"label": "Наркотики",
+                      "native": "Sonstige jugendgefährdende Inhalte"},
+            "other": {"label": "Другое",
+                      "native": "Sonstige jugendgefährdende Inhalte"},
+        },
+        "text": (
+            "Sehr geehrte Damen und Herren,\n\n"
+            "ich möchte folgenden Online-Inhalt bei der FSM-Beschwerdestelle "
+            "melden:\n\n{target}\n\n"
+            "Das Angebot verbreitet Inhalte aus dem Bereich \"{reason}\". "
+            "Sie sind öffentlich und ohne Altersverifikation abrufbar.\n\n"
+            "Ich bitte um Prüfung und um Einleitung der erforderlichen "
+            "Maßnahmen.\n\nMit freundlichen Grüßen"
+        ),
+    },
+    "at": {
+        "e": "🇦🇹",
+        "l": "Stopline",
+        "country": "Австрия",
+        "site": "stopline.at",
+        "url": "https://www.stopline.at/en/report",
+        "reasons": {
+            "child": {"label": "Сексуализация детей",
+                      "native": "Child Sexual Abuse Material", "opt": "kp"},
+            "porn": {"label": "Порнография",
+                     "native": "illegal pornographic content",
+                     "opt": "other_rep_reason"},
+            "violence": {"label": "Насилие",
+                         "native": "content glorifying violence",
+                         "opt": "other_rep_reason"},
+            "drugs": {"label": "Наркотики",
+                      "native": "drug distribution / drug advertising",
+                      "opt": "other_rep_reason"},
+            "fraud": {"label": "Мошенничество",
+                      "native": "fraudulent content",
+                      "opt": "other_rep_reason"},
+            "other": {"label": "Другое",
+                      "native": "illegal content",
+                      "opt": "other_rep_reason"},
+        },
+        "text": (
+            "I am reporting the following online location:\n\n{target}\n\n"
+            "The page distributes content that falls under \"{reason}\". "
+            "It is publicly accessible and not protected by any age "
+            "verification.\n\n"
+            "Please review this report and take the appropriate action."
+        ),
+    },
+    "ch": {
+        "e": "🇨🇭",
+        "l": "clickandstop.ch",
+        "country": "Швейцария",
+        "site": "clickandstop.ch",
+        "url": "https://www.clickandstop.ch/",
+        "reasons": {
+            "child": {"label": "Сексуализация детей",
+                      "native": "sexualised violence against children"},
+            "porn": {"label": "Порнография",
+                     "native": "sexualised violence"},
+            "violence": {"label": "Насилие",
+                         "native": "sexualised violence"},
+            "other": {"label": "Другое",
+                      "native": "sexualised violence"},
+        },
+        "text": (
+            "I am reporting the following online location:\n\n{target}\n\n"
+            "The page distributes content that falls under \"{reason}\". "
+            "It is publicly accessible.\n\n"
+            "Please review this report and forward it to the competent "
+            "prosecution authority."
+        ),
+    },
 }
 
-REG_ORDER = ["de", "uk", "fr"]
+REG_ORDER = ["de", "ju", "fs", "at", "ch", "uk", "fr"]
 
 
 def reg_reason(code: str, key: str) -> dict:
@@ -154,6 +272,16 @@ def _headers(referer: str = "", lang: str = "de-DE,de;q=0.9,en;q=0.8") -> dict:
     return h
 
 
+def _multipart(payload) -> aiohttp.MultipartWriter:
+    """Real multipart/form-data body (CF7 6.x rejects urlencoded)."""
+    writer = aiohttp.MultipartWriter("form-data")
+    items = payload.items() if isinstance(payload, dict) else payload
+    for name, value in items:
+        part = writer.append("" if value is None else str(value))
+        part.set_content_disposition("form-data", name=name)
+    return writer
+
+
 async def _get_text(session: aiohttp.ClientSession, url: str,
                     lang: str = "de-DE,de;q=0.9,en;q=0.8") -> tuple[int, str]:
     async with session.get(url, headers=_headers(lang=lang),
@@ -166,8 +294,8 @@ NRW_BASE = "https://medienanstalt-nrw.de"
 _NRW_FORM_RE = re.compile(r"<form\b[^>]*>", re.I)
 
 
-def parse_nrw_form(page: str) -> dict | None:
-    """Find the internet-complaint form and return every field it renders.
+def parse_typo3_form(page: str, id_prefix: str) -> dict | None:
+    """Find a TYPO3 Form Framework form and return every field it renders.
 
     The honeypot name is random per render, so it is not hardcoded: every
     non-file input/text-area is carried through with the value the server
@@ -177,9 +305,9 @@ def parse_nrw_form(page: str) -> dict | None:
         tag = m.group(0)
         form_id = _attr(tag, "id")
         action = _attr(tag, "action")
-        if not form_id.startswith("beschwerdeInternet-"):
+        if not form_id.startswith(id_prefix):
             continue
-        if "perform.html" not in action:
+        if "perform" not in action:
             continue
         end = page.find("</form>", m.end())
         block = page[m.end():end if end != -1 else len(page)]
@@ -225,6 +353,10 @@ def parse_nrw_form(page: str) -> dict | None:
         return {"id": form_id, "action": action, "fields": fields,
                 "button": btn}
     return None
+
+
+def parse_nrw_form(page: str) -> dict | None:
+    return parse_typo3_form(page, "beschwerdeInternet-")
 
 
 def nrw_payload(form: dict, target_url: str, text: str) -> list[tuple[str, str]]:
@@ -580,9 +712,7 @@ async def send_fr(target_url: str, text: str, reason_key: str = "") -> tuple[boo
             endpoint = (base.rstrip("/").split("/signaler")[0]
                         + f"/wp-json/contact-form-7/v1/contact-forms/"
                           f"{form['id']}/feedback")
-            data = aiohttp.FormData()
-            for k, v in pdc_payload(form, target_url, text, reason_key):
-                data.add_field(k, v)
+            data = _multipart(pdc_payload(form, target_url, text, reason_key))
             try:
                 async with s.post(endpoint, data=data,
                                   headers=_headers(base, "fr-FR,fr;q=0.9")) as r:
@@ -603,6 +733,271 @@ async def send_fr(target_url: str, text: str, reason_key: str = "") -> tuple[boo
     return False, last_err or "сайт недоступен"
 
 
+# ── jugendschutz.net (TYPO3, two steps) ─────────────────
+JUGEND_URL = "https://www.jugendschutz.net/verstoss-melden/"
+
+
+def ju_payload(form: dict, target_url: str, text: str,
+               reason_key: str) -> list[tuple[str, str]]:
+    fid = form["id"]
+    opt = str(reg_reason("ju", reason_key).get("opt") or "10")
+    has_privacy = any(n.lower().endswith("[report-form-checkbox-privacy]")
+                      for n, _ in form["fields"])
+    out: list[tuple[str, str]] = []
+    for name, value in form["fields"]:
+        low = name.lower()
+        if low.endswith("[report-form-url]"):
+            value = target_url
+        elif low.endswith("[report-form-type]"):
+            value = opt
+        elif low.endswith("[report-form-message]"):
+            value = text[:2000]
+        elif low.endswith("[report-form-email]"):
+            value = ""
+        elif low.endswith("[report-form-checkbox-privacy]") and value == "":
+            continue                      # hidden twin of the real checkbox
+        out.append((name, value))
+    privacy = f"tx_form_formframework[{fid}][report-form-checkbox-privacy]"
+    if has_privacy and not any(n == privacy for n, _ in out):
+        out.append((privacy, "1"))
+    if form.get("button"):
+        out.append(form["button"])
+    return out
+
+
+def _ju_success(page: str) -> bool:
+    low = (page or "").lower()
+    return any(m in low for m in (
+        "vielen dank", "ihre meldung wurde", "erfolgreich übermittelt",
+        "ist bei uns eingegangen", "wurde an uns übermittelt",
+        "hinweis wurde"))
+
+
+async def send_ju(target_url: str, text: str,
+                  reason_key: str = "") -> tuple[bool, str]:
+    timeout = aiohttp.ClientTimeout(total=60)
+    async with aiohttp.ClientSession(timeout=timeout) as s:
+        try:
+            status, page = await _get_text(s, JUGEND_URL)
+        except Exception as e:
+            return False, f"GET формы: {type(e).__name__}: {e}"
+        form = parse_typo3_form(page, "beschwerdeformularDE-")
+        if not form:
+            return False, "форма beschwerdeformularDE не найдена"
+        url = urljoin(JUGEND_URL, form["action"])
+        for _hop in range(4):
+            data = aiohttp.FormData()
+            for k, v in ju_payload(form, target_url, text, reason_key):
+                data.add_field(k, v)
+            try:
+                async with s.post(url, data=data,
+                                  headers=_headers(JUGEND_URL)) as r:
+                    status = r.status
+                    body = await r.text(errors="replace")
+            except Exception as e:
+                return False, f"POST: {type(e).__name__}: {e}"
+            if _ju_success(body):
+                return True, ""
+            nxt = parse_typo3_form(body, "beschwerdeformularDE-")
+            if not nxt:
+                return False, _nrw_error(body, status)
+            form = nxt
+            url = urljoin(JUGEND_URL, form["action"])
+        return False, "слишком много шагов формы"
+
+
+# ── FSM (Contact Form 7) ────────────────────────────────
+FSM_URL = "https://www.fsm.de/beschwerdestelle/"
+FSM_CF7_ID = "2176"
+
+
+def fsm_payload(form: dict, target_url: str, text: str,
+                reason_key: str) -> list[tuple[str, str]]:
+    native = (reg_reason("fs", reason_key).get("native")
+              or "Sonstige jugendgefährdende Inhalte")
+    p = dict(form["fields"])
+    p.update({
+        "complaint-type": native,
+        "complaint-url": target_url,
+        "complaint-reason": text[:4000],
+        "complaint-email": "",
+        "complaint-name": "",
+        "website": "",              # honeypot
+        "receiver-email": "",       # honeypot
+        "omplaint-accept": "1",
+    })
+    return list(p.items())
+
+
+async def send_fs(target_url: str, text: str,
+                  reason_key: str = "") -> tuple[bool, str]:
+    timeout = aiohttp.ClientTimeout(total=45)
+    async with aiohttp.ClientSession(timeout=timeout) as s:
+        try:
+            status, page = await _get_text(s, FSM_URL)
+        except Exception as e:
+            return False, f"GET формы: {type(e).__name__}: {e}"
+        form = parse_cf7_form(page)
+        if not form or form.get("id") != FSM_CF7_ID:
+            return False, "форма CF7 не найдена"
+        endpoint = ("https://www.fsm.de/wp-json/contact-form-7/v1/"
+                    f"contact-forms/{FSM_CF7_ID}/feedback")
+        data = _multipart(fsm_payload(form, target_url, text, reason_key))
+        # CF7 timerange honeypot: "form filled too fast" if posted instantly
+        await asyncio.sleep(random.uniform(6.0, 9.0))
+        try:
+            async with s.post(endpoint, data=data,
+                              headers=_headers(FSM_URL)) as r:
+                raw = await r.text(errors="replace")
+        except Exception as e:
+            return False, f"POST: {type(e).__name__}: {e}"
+        try:
+            res = json.loads(raw)
+        except Exception:
+            return False, f"ответ не JSON (HTTP {r.status})"
+        state = str(res.get("status") or "")
+        if state == "mail_sent":
+            return True, ""
+        msg = _text(res.get("message") or "")[:160]
+        return False, msg or f"статус {state or 'пусто'}"
+
+
+# ── Stopline AT (Laravel form + CSRF token) ─────────────
+STOPLINE_URL = "https://www.stopline.at/en/report"
+
+
+def parse_stopline(page: str) -> dict | None:
+    m = re.search(r'<form[^>]*id="frmReportWww".*?</form>', page or "",
+                  re.S | re.I)
+    if not m:
+        return None
+    block = m.group(0)
+    token = ""
+    tm = re.search(r'name="_token"[^>]*value="([^"]*)"', block, re.I)
+    if tm:
+        token = html_mod.unescape(tm.group(1))
+    return {"token": token, "block": block}
+
+
+async def send_at(target_url: str, text: str,
+                  reason_key: str = "") -> tuple[bool, str]:
+    timeout = aiohttp.ClientTimeout(total=45)
+    async with aiohttp.ClientSession(timeout=timeout) as s:
+        try:
+            status, page = await _get_text(s, STOPLINE_URL,
+                                           lang="en-GB,en;q=0.9")
+        except Exception as e:
+            return False, f"GET формы: {type(e).__name__}: {e}"
+        form = parse_stopline(page)
+        if not form:
+            return False, "форма frmReportWww не найдена"
+        opt = str(reg_reason("at", reason_key).get("opt") or "other_rep_reason")
+        payload = {
+            "_token": form["token"],
+            "_formID": "frmReportWww",
+            "rep_type": "www",
+            "rep_reason": opt,
+            "src_www_urls": target_url,
+            "rep_comment": text[:5000],
+            "rep_sender_email": "",
+            "submit": "",
+        }
+        data = aiohttp.FormData()
+        for k, v in payload.items():
+            data.add_field(k, v)
+        try:
+            async with s.post(STOPLINE_URL, data=data,
+                              headers=_headers(STOPLINE_URL,
+                                               "en-GB,en;q=0.9")) as r:
+                body = await r.text(errors="replace")
+        except Exception as e:
+            return False, f"POST: {type(e).__name__}: {e}"
+        low = body.lower()
+        if any(m in low for m in ("thank you", "report has been",
+                                  "report was sent", "vielen dank",
+                                  "meldung wurde", "erfolgreich")):
+            return True, ""
+        if "frmReportWww" in body and "error" not in low:
+            return False, "форма вернулась без подтверждения"
+        return False, _text(body)[:160] or f"HTTP {r.status}"
+
+
+# ── clickandstop.ch (math captcha in plain text) ────────
+CH_URL = "https://www.clickandstop.ch/"
+
+
+def parse_ch_form(page: str) -> dict | None:
+    if 'name="reportform_url"' not in (page or ""):
+        return None
+    def grab(name: str) -> str:
+        m = re.search(r'name="' + re.escape(name) + r'"[^>]*value="([^"]*)"',
+                      page or "", re.I)
+        return html_mod.unescape(m.group(1)) if m else ""
+    return {"math": grab("reportform_mathcaptcha"),
+            "hash": grab("reportform_mathcaptcha_hashvalue"),
+            "key": grab("reportform_required_form_key")}
+
+
+def ch_answer(expr: str) -> str:
+    m = re.search(r"(\d+)\s*([+\-*x])\s*(\d+)", expr or "")
+    if not m:
+        return ""
+    a, op, b = int(m.group(1)), m.group(2), int(m.group(3))
+    if op == "+":
+        return str(a + b)
+    if op == "-":
+        return str(a - b)
+    return str(a * b)
+
+
+async def send_ch(target_url: str, text: str,
+                  reason_key: str = "") -> tuple[bool, str]:
+    timeout = aiohttp.ClientTimeout(total=60)
+    # the front proxy resets a verified TLS handshake now and then
+    conn = aiohttp.TCPConnector(ssl=False)
+    async with aiohttp.ClientSession(timeout=timeout, connector=conn) as s:
+        page = ""
+        for _try in range(3):
+            try:
+                status, page = await _get_text(s, CH_URL, lang="en-GB,en;q=0.9")
+                break
+            except Exception as e:
+                if _try == 2:
+                    return False, f"GET формы: {type(e).__name__}: {e}"
+                await asyncio.sleep(2)
+        form = parse_ch_form(page)
+        if not form:
+            return False, "форма reportform не найдена"
+        answer = ch_answer(form["math"])
+        if not answer:
+            return False, f"капча не разобрана: {form['math']!r}"
+        payload = {
+            "reportform_url": target_url,
+            "reportform_mathcaptcha": answer,
+            "reportform_mathcaptcha_hashvalue": form["hash"],
+            "reportform_required_form_key": form["key"],
+            "reportform_second_lastname": "",   # honeypot
+            "reportform_submit": "Report now",
+        }
+        data = aiohttp.FormData()
+        for k, v in payload.items():
+            data.add_field(k, v)
+        try:
+            async with s.post(CH_URL, data=data,
+                              headers=_headers(CH_URL, "en-GB,en;q=0.9")) as r:
+                body = await r.text(errors="replace")
+        except Exception as e:
+            return False, f"POST: {type(e).__name__}: {e}"
+        low = body.lower()
+        if ("success=true" in str(r.url).lower()
+                or any(m in low for m in (
+                    "thank you", "vielen dank", "report has been",
+                    "report was sent", "meldung wurde", "erfolgreich gesendet",
+                    "formular wurde erfolgreich"))):
+            return True, ""
+        return False, _text(body)[:160] or f"HTTP {r.status}"
+
+
 async def reg_send(code: str, target_url: str, text: str,
                    reason_key: str = "") -> tuple[bool, str]:
     if code == "de":
@@ -611,4 +1006,12 @@ async def reg_send(code: str, target_url: str, text: str,
         return await send_uk(target_url, text, reason_key)
     if code == "fr":
         return await send_fr(target_url, text, reason_key)
+    if code == "ju":
+        return await send_ju(target_url, text, reason_key)
+    if code == "fs":
+        return await send_fs(target_url, text, reason_key)
+    if code == "at":
+        return await send_at(target_url, text, reason_key)
+    if code == "ch":
+        return await send_ch(target_url, text, reason_key)
     return False, f"неизвестный регулятор: {code}"

@@ -1,0 +1,28 @@
+name: reg-selftest
+
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: "space-separated regulator codes (de ju fs at ch uk fr)"
+        required: true
+        default: "fr"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install deps
+        run: pip install aiohttp
+      - name: Fire one test complaint per regulator
+        env:
+          CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+        run: python tools/reg_live_test.py ${{ inputs.codes }}
