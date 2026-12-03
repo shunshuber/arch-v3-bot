@@ -397,16 +397,6 @@
    "until": 1796531812.8588324,
    "last_ping": 1796272857.4847264,
    "silent": true
-  },
-  {
-   "id": 44,
-   "uid": 8558767272,
-   "kind": "entity",
-   "entity": "ghostakademi",
-   "msg_id": 337,
-   "raw": "https://t.me/ghostakademi/337",
-   "status": "alive",
-   "until": 1796556585.788102
   }
  ],
  "dead": {
