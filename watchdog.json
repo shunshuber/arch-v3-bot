@@ -420,7 +420,8 @@
    "origin": "https://t.me/BishkekKyrgyzstanZnakomstva/44449",
    "status": "alive",
    "admin_only": true,
-   "until": 1796566732.537361
+   "until": 1796566732.537361,
+   "last_ping": 1796307576.300585
   }
  ],
  "dead": {
