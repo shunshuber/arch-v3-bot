@@ -48,7 +48,7 @@
    "until": 1796340395.5257397,
    "last_ping": 1796081306.9862595,
    "silent": true,
-   "_unres_until": 1796314637.7260904
+   "_unres_until": 1796319772.3496566
   },
   {
    "id": 12,
@@ -198,7 +198,7 @@
    "status": "alive",
    "until": 1796449739.9507935,
    "last_ping": 1796224945.0007534,
-   "_unres_until": 1796314661.3067503,
+   "_unres_until": 1796319774.3506558,
    "silent": true
   },
   {
@@ -212,7 +212,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796451262.8772898,
-   "_unres_until": 1796314670.5288682
+   "_unres_until": 1796319777.7238533
   },
   {
    "id": 28,
@@ -355,7 +355,7 @@
    "until": 1796512864.1332152,
    "last_ping": 1796253803.1722436,
    "silent": true,
-   "_unres_until": 1796310937.217731
+   "_unres_until": 1796319779.6251283
   },
   {
    "id": 40,
@@ -509,7 +509,8 @@
    "msg_id": 2139978,
    "raw": "https://t.me/znakomstva_vseyaNR/2139978",
    "status": "alive",
-   "until": 1796575296.209611
+   "until": 1796575296.209611,
+   "last_ping": 1796316167.3160996
   }
  ],
  "dead": {
