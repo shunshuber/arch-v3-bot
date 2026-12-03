@@ -397,16 +397,6 @@
    "until": 1796531812.8588324,
    "last_ping": 1796272857.4847264,
    "silent": true
-  },
-  {
-   "id": 43,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "tesla24uzbot",
-   "msg_id": null,
-   "raw": "@tesla24uzbot",
-   "status": "alive",
-   "until": 1796541858.076587
   }
  ],
  "dead": {
