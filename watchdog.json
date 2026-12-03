@@ -1,5 +1,5 @@
 {
- "seq": 48,
+ "seq": 49,
  "items": [
   {
    "id": 8,
@@ -436,6 +436,18 @@
    "status": "alive",
    "until": 1796567339.5926864,
    "last_ping": 1796308178.9267852
+  },
+  {
+   "id": 49,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "9293981475",
+   "msg_id": null,
+   "raw": "9293981475",
+   "origin": "https://t.me/znakomstvaNR/3964689",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796567603.3523643
   }
  ],
  "dead": {
