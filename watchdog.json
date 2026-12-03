@@ -1,5 +1,5 @@
 {
- "seq": 40,
+ "seq": 41,
  "items": [
   {
    "id": 8,
@@ -366,6 +366,18 @@
    "until": 1796513191.6044312,
    "last_ping": 1796254026.718672,
    "silent": true
+  },
+  {
+   "id": 41,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "aivornalicerjm",
+   "msg_id": null,
+   "raw": "@aivornalicerjm",
+   "origin": "https://t.me/znakomstva_vseyaNR/2137212",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796515949.0952065
   }
  ],
  "dead": {
