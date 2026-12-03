@@ -1,5 +1,5 @@
 {
- "seq": 48,
+ "seq": 47,
  "items": [
   {
    "id": 8,
@@ -276,7 +276,7 @@
    "status": "alive",
    "until": 1796476677.2609859,
    "last_ping": 1796230385.6291475,
-   "_unres_until": 1796295273.061729,
+   "_unres_until": 1796311635.6314578,
    "silent": true
   },
   {
@@ -302,7 +302,7 @@
    "status": "alive",
    "until": 1796490349.9621112,
    "last_ping": 1796307176.4289134,
-   "_unres_until": 1796276222.3350005
+   "_unres_until": 1796311641.2690086
   },
   {
    "id": 36,
@@ -382,7 +382,7 @@
    "until": 1796515949.0952065,
    "last_ping": 1796256917.0464985,
    "silent": true,
-   "_unres_until": 1796295278.152234
+   "_unres_until": 1796311648.5211601
   },
   {
    "id": 42,
@@ -432,19 +432,8 @@
    "msg_id": 897420,
    "raw": "https://t.me/tyva_2/897420",
    "status": "alive",
-   "until": 1796567172.7728634
-  },
-  {
-   "id": 48,
-   "uid": 8869051971,
-   "kind": "entity",
-   "entity": "Ebalo_ofni_pensia1",
-   "msg_id": null,
-   "raw": "@Ebalo_ofni_pensia1",
-   "origin": "https://t.me/tyva_2/897420",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796567230.635144
+   "until": 1796567172.7728634,
+   "last_ping": 1796308029.2738082
   }
  ],
  "dead": {
