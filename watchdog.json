@@ -409,8 +409,9 @@
    "raw": "https://t.me/BishkekKyrgyzstanZnakomstva/44449",
    "status": "alive",
    "until": 1796566624.691269,
-   "last_ping": 1796312135.3845189,
-   "_unres_until": 1796311934.4057376
+   "last_ping": 1796312238.791574,
+   "_unres_until": 1796311934.4057376,
+   "silent": true
   },
   {
    "id": 46,
