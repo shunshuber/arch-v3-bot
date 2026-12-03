@@ -462,7 +462,8 @@
    "raw": "@MS13SUP13bot",
    "status": "alive",
    "until": 1796567735.2303722,
-   "last_ping": 1796312581.5701182
+   "last_ping": 1796313135.4927232,
+   "silent": true
   },
   {
    "id": 51,
