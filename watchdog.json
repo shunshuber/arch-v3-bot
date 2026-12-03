@@ -342,7 +342,7 @@
    "admin_only": true,
    "until": 1796503364.4873276,
    "last_ping": 1796307063.835321,
-   "_unres_until": 1796270821.9679952
+   "_unres_until": 1796312232.341765
   },
   {
    "id": 39,
@@ -435,7 +435,8 @@
    "raw": "https://t.me/znakomstvaNR/3964689",
    "status": "alive",
    "until": 1796567339.5926864,
-   "last_ping": 1796308178.9267852
+   "last_ping": 1796308178.9267852,
+   "_unres_until": 1796312225.5358257
   },
   {
    "id": 49,
@@ -447,7 +448,8 @@
    "origin": "https://t.me/znakomstvaNR/3964689",
    "status": "alive",
    "admin_only": true,
-   "until": 1796567603.3523643
+   "until": 1796567603.3523643,
+   "_unres_until": 1796312239.305757
   },
   {
    "id": 50,
@@ -457,7 +459,8 @@
    "msg_id": null,
    "raw": "@MS13SUP13bot",
    "status": "alive",
-   "until": 1796567735.2303722
+   "until": 1796567735.2303722,
+   "last_ping": 1796308611.1713219
   }
  ],
  "dead": {
