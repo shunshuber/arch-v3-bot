@@ -61,7 +61,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796340408.078527,
-   "_unres_until": 1796310791.9026234
+   "_unres_until": 1796315396.217197
   },
   {
    "id": 13,
@@ -123,7 +123,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796403467.5151653,
-   "_unres_until": 1796311040.8415074
+   "_unres_until": 1796315390.371007
   },
   {
    "id": 20,
@@ -161,7 +161,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796407365.2438157,
-   "_unres_until": 1796310868.6532903
+   "_unres_until": 1796315404.2639368
   },
   {
    "id": 23,
@@ -186,7 +186,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796414701.2307827,
-   "_unres_until": 1796311054.5078166
+   "_unres_until": 1796315412.6129162
   },
   {
    "id": 26,
@@ -251,7 +251,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796460972.8225613,
-   "_unres_until": 1796311050.3658304
+   "_unres_until": 1796315423.5649493
   },
   {
    "id": 31,
@@ -301,7 +301,7 @@
    "raw": "https://t.me/chatik_dnr_lnr/972702",
    "status": "alive",
    "until": 1796490349.9621112,
-   "last_ping": 1796307176.4289134,
+   "last_ping": 1796311765.8712523,
    "_unres_until": 1796311641.2690086
   },
   {
@@ -482,7 +482,8 @@
    "msg_id": 897492,
    "raw": "https://t.me/tyva_2/897492",
    "status": "alive",
-   "until": 1796569918.2364163
+   "until": 1796569918.2364163,
+   "last_ping": 1796311765.8712523
   }
  ],
  "dead": {
