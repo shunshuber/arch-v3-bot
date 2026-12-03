@@ -140,6 +140,17 @@
    "created": 1796296823.3095376,
    "active": true,
    "note": ""
+  },
+  "BOMZH": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796307239.016182,
+   "active": true,
+   "note": ""
   }
  }
 }
