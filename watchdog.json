@@ -1,5 +1,5 @@
 {
- "seq": 49,
+ "seq": 50,
  "items": [
   {
    "id": 8,
@@ -448,6 +448,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796567603.3523643
+  },
+  {
+   "id": 50,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "MS13SUP13bot",
+   "msg_id": null,
+   "raw": "@MS13SUP13bot",
+   "status": "alive",
+   "until": 1796567735.2303722
   }
  ],
  "dead": {
