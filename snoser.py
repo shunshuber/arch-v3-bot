@@ -3123,7 +3123,7 @@ def pool_status_line() -> str:
         parts.append(f"дневной лимит {quota}"
                      f" ({REPORTS_PER_SESSION_DAY}/сессия)")
     if rest:
-        parts.append(f"остывают {rest}")
+        parts.append(f"во флуде {rest}")
     if dead:
         parts.append(f"мёртвых {len(dead)}")
     return "пул: " + ", ".join(parts)
@@ -3138,7 +3138,7 @@ def session_usable(name: str, ledger: dict | None = None) -> tuple[bool, str]:
     led = (ledger or {}).get(name) or {}
     rest_until = led.get("rest_until") or 0
     if time.time() < rest_until:
-        return False, "rest " + str(int(rest_until - time.time())) + "s"
+        return False, "flood " + str(int(rest_until - time.time())) + "s"
     if led.get("day") != time.strftime("%Y-%m-%d"):
         return True, ""
     if (led.get("day_count") or 0) >= REPORTS_PER_SESSION_DAY:
@@ -3156,8 +3156,6 @@ def _ledger_bump(name: str) -> int:
     e["day_count"] = e.get("day_count", 0) + 1
     e["total"] = e.get("total", 0) + 1
     e["last_ts"] = int(time.time())
-    if e["total"] % 3 == 0:
-        e["rest_until"] = time.time() + SESSION_REST_SEC
     led[name] = e
     _ledger_save(led)
     if e.get("rest_until"):
@@ -5798,7 +5796,9 @@ async def count_valid_refs_async_check():
 # ── main menu ───────────────────────────────────────────
 # ── wash flag / per-method cooldown / session-rest gates ──
 METHOD_COOLDOWN_SEC = 20 * 60
-SESSION_REST_SEC = 400
+# artificial cool-down removed: sessions fire until Telegram itself says
+# FloodWait (that timer stays, it is the server's, not ours)
+SESSION_REST_SEC = 0
 WASH_ETA_SEC = 300
 COOLDOWN_FILE = Path(__file__).parent / "method_cooldown.json"
 _CD_PUT_TASKS: set = set()
@@ -5867,6 +5867,8 @@ async def method_cooldown_set(uid: int, method: str) -> None:
 
 def sessions_rest_left() -> int:
     """0 if any session can attack; else seconds until the first thaws."""
+    if not SESSION_REST_SEC:
+        return 0
     led = _ledger_load()
     waits = []
     for s in load_sessions():
@@ -9869,9 +9871,6 @@ async def report_gate_block(uid: int, method: str) -> str | None:
     _cd = await method_cooldown_left(uid, method)
     if _cd:
         return f"Метод доступен через {_cd} сек. Дай сессиям отдохнуть."
-    _rest = sessions_rest_left()
-    if _rest:
-        return f"Сессии остывают. Попробуйте через {_rest} секунд."
     await method_cooldown_set(uid, method)
     return None
 
