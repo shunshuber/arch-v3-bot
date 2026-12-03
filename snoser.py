@@ -1122,6 +1122,9 @@ GHOST_PROXY_TTL = int((os.getenv("GHOST_PROXY_TTL") or "86400").strip() or "8640
 # gateway health: a dead/expired key must not zero the whole proxy pool.
 # None = not probed yet, True = key accepted, False = rejected (fall back).
 _GHOST_ALIVE: bool | None = None
+# same for the paid static: connection refused must not pin every session
+# to a dead IP. None = unprobed, True = routes, False = dark.
+_PAID_ALIVE: bool | None = None
 
 
 def ghost_enabled() -> bool:
@@ -1187,37 +1190,92 @@ async def ghost_probe(timeout: float = 8.0) -> bool:
 
 
 async def ghost_health_loop(interval: int = 600) -> None:
-    """Re-probe every 10 min: a topped-up key comes back without a redeploy."""
-    global _GHOST_ALIVE
+    """Re-probe every 10 min: a topped-up key or a revived static comes back
+    without a redeploy, and the log channel learns about every flip."""
+    global _GHOST_ALIVE, _PAID_ALIVE
     first = True
     while True:
-        ok = await ghost_probe()
-        prev = _GHOST_ALIVE
-        _GHOST_ALIVE = ok
-        if prev != ok and (not first or not ok):
-            try:
-                if ok:
-                    await push_send_log("GhostProxies", [
-                        f"\u2705 \u043a\u043b\u044e\u0447 \u043f\u0440\u0438\u043d\u044f\u0442 \u00b7 \u043f\u0443\u043b {GHOST_PROXY_POOL}",
-                        "\u0441\u0435\u0441\u0441\u0438\u0438 \u0441\u043d\u043e\u0432\u0430 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 sticky Ghost"])
+        ghost_ok = await ghost_probe()
+        paid_ok = None
+        if not ghost_ok:
+            paid = _read_paid_file()
+            paid_ok = await proxy_probe(paid[0]) if paid else False
+        flip = (ghost_ok != _GHOST_ALIVE) or (paid_ok != _PAID_ALIVE)
+        prev_g, prev_p = _GHOST_ALIVE, _PAID_ALIVE
+        _GHOST_ALIVE, _PAID_ALIVE = ghost_ok, paid_ok
+        if flip and (not first or not ghost_ok):
+            lines = []
+            if ghost_ok:
+                lines.append(f"\u2705 Ghost \u00b7 \u043a\u043b\u044e\u0447 \u043f\u0440\u0438\u043d\u044f\u0442 \u00b7 \u043f\u0443\u043b {GHOST_PROXY_POOL}")
+            else:
+                lines.append("\u274c Ghost \u00b7 \u043a\u043b\u044e\u0447 \u043e\u0442\u043a\u043b\u043e\u043d\u0451\u043d \u0438\u043b\u0438 \u043a\u0432\u043e\u0442\u0430 \u043a\u043e\u043d\u0447\u0438\u043b\u0430\u0441\u044c")
+            if not ghost_ok:
+                if paid_ok:
+                    lines.append("\u2705 \u0441\u0442\u0430\u0442\u0438\u043a \u0436\u0438\u0432\u043e\u0439 \u00b7 \u0441\u0435\u0441\u0441\u0438\u0438 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u043d\u0435\u0433\u043e")
                 else:
-                    await push_send_log("GhostProxies", [
-                        "\u274c \u043a\u043b\u044e\u0447 \u043e\u0442\u043a\u043b\u043e\u043d\u0451\u043d \u0438\u043b\u0438 \u043a\u0432\u043e\u0442\u0430 \u043a\u043e\u043d\u0447\u0438\u043b\u0430\u0441\u044c",
-                        "\u043f\u0443\u043b Ghost \u043e\u0442\u043a\u043b\u044e\u0447\u0451\u043d \u00b7 \u0441\u0435\u0441\u0441\u0438\u0438 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0442\u0430\u0442\u0438\u043a"])
-            except Exception as e:
-                log.debug("ghost health log: %s", e)
+                    lines.append("\u274c \u0441\u0442\u0430\u0442\u0438\u043a \u043c\u0451\u0440\u0442\u0432 \u00b7 \u0441\u0435\u0441\u0441\u0438\u0438 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u0444\u0435\u0440\u043c\u0443")
+            if prev_g is not None and lines:
+                try:
+                    await push_send_log("\u041f\u0443\u043b \u043f\u0440\u043e\u043a\u0441\u0438", lines)
+                except Exception as e:
+                    log.debug("proxy health log: %s", e)
         first = False
         await asyncio.sleep(interval)
+
+
+async def proxy_probe(px: tuple | None, timeout: float = 8.0) -> bool:
+    """SOCKS5 handshake + CONNECT through px. True when it actually routes."""
+    if not px:
+        return False
+    writer = None
+    try:
+        reader, writer = await asyncio.wait_for(
+            asyncio.open_connection(px[1], int(px[2])), timeout)
+        auth = bool(px[4])
+        writer.write(b"\x05\x02\x00\x02" if auth else b"\x05\x01\x00")
+        await writer.drain()
+        greet = await asyncio.wait_for(reader.readexactly(2), timeout)
+        if greet[1] == 0x02:
+            u = str(px[4] or "").encode()
+            p = str(px[5] or "").encode()
+            writer.write(bytes([1, len(u)]) + u + bytes([len(p)]) + p)
+            await writer.drain()
+            rep = await asyncio.wait_for(reader.readexactly(2), timeout)
+            if rep[1] != 0:
+                return False
+        elif greet[1] != 0x00:
+            return False
+        host = b"api.ipify.org"
+        writer.write(b"\x05\x01\x00\x03" + bytes([len(host)]) + host
+                     + (443).to_bytes(2, "big"))
+        await writer.drain()
+        rep = await asyncio.wait_for(reader.readexactly(4), timeout)
+        return rep[1] == 0
+    except Exception as e:
+        log.debug("proxy probe %s:%s: %s", px[1], px[2], e)
+        return False
+    finally:
+        if writer is not None:
+            try:
+                writer.close()
+            except Exception:
+                pass
+
+
+def _read_paid_file() -> list[tuple]:
+    if not PAID_PROXIES_FILE.exists():
+        return []
+    lines = PAID_PROXIES_FILE.read_text(encoding="utf-8").splitlines()
+    return [px for line in lines if (px := parse_proxy(line))]
 
 
 def load_paid_proxies() -> list[tuple]:
     if ghost_enabled():
         px = ghost_proxy_for_session("_pool")
         return [px] if px else []
-    if not PAID_PROXIES_FILE.exists():
+    if _PAID_ALIVE is False:      # static went dark: the farm takes over
         return []
-    lines = PAID_PROXIES_FILE.read_text(encoding="utf-8").splitlines()
-    return [px for line in lines if (px := parse_proxy(line))]
+    return _read_paid_file()
 
 
 def load_pin_proxies() -> list[tuple]:
@@ -14464,9 +14522,15 @@ async def main():
     # ── maintenance gate: boss only, everyone else gets the notice ──────
     dp.update.outer_middleware(_make_maintenance_gate())
     dp.update.outer_middleware(_SlowUpdate())
-    global _GHOST_ALIVE
+    global _GHOST_ALIVE, _PAID_ALIVE
     _GHOST_ALIVE = await ghost_probe()
-    log.info("ghost gateway: %s", "ok" if _GHOST_ALIVE else "down (key rejected)")
+    if not _GHOST_ALIVE:
+        _paid = _read_paid_file()
+        _PAID_ALIVE = await proxy_probe(_paid[0]) if _paid else False
+    log.info("proxy pool: ghost=%s paid=%s free=%d",
+             "ok" if _GHOST_ALIVE else "down",
+             {None: "n/a", True: "ok", False: "down"}[_PAID_ALIVE],
+             len(load_proxies()))
     n = len(load_sessions())
     p = len(load_proxies())
     log.info("%s starting... sessions=%d proxies=%d paid=%d",

@@ -8,6 +8,9 @@ on:
         required: false
         default: "20"
 
+permissions:
+  contents: write
+
 jobs:
   farm:
     runs-on: ubuntu-latest
@@ -20,8 +23,11 @@ jobs:
       - name: Install deps
         run: |
           pip install --upgrade pip
-          pip install aiohttp aiohttp-socks
+          pip install aiohttp aiohttp-socks telethon
       - name: Harvest and validate
+        env:
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
         run: |
           python -c "
           import asyncio, os
@@ -39,3 +45,11 @@ jobs:
         with:
           name: proxies
           path: proxies.txt
+      - name: Commit pool back to the repo
+        run: |
+          git config user.name "arch-v3-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add proxies.txt
+          git diff --cached --quiet && { echo "pool unchanged"; exit 0; }
+          git commit -m "pool: refresh free proxies"
+          git push
