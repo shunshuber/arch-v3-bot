@@ -1119,8 +1119,15 @@ GHOST_PROXY_API_KEY = (os.getenv("GHOST_PROXY_API_KEY") or "gp_0026d149003fdd747
 GHOST_PROXY_TTL = int((os.getenv("GHOST_PROXY_TTL") or "86400").strip() or "86400")
 
 
+# gateway health: a dead/expired key must not zero the whole proxy pool.
+# None = not probed yet, True = key accepted, False = rejected (fall back).
+_GHOST_ALIVE: bool | None = None
+
+
 def ghost_enabled() -> bool:
-    return bool(GHOST_PROXY_API_KEY and GHOST_PROXY_HOST)
+    if not (GHOST_PROXY_API_KEY and GHOST_PROXY_HOST):
+        return False
+    return _GHOST_ALIVE is not False
 
 
 def _ghost_sid(name: str) -> str:
@@ -1138,6 +1145,69 @@ def ghost_proxy_for_session(name: str) -> tuple | None:
     user = f"{GHOST_PROXY_POOL}-Lsid-{sid}-TTL-{GHOST_PROXY_TTL}"
     return parse_proxy(
         f"socks5://{user}:{GHOST_PROXY_API_KEY}@{GHOST_PROXY_HOST}:{GHOST_PROXY_PORT}")
+
+
+async def ghost_probe(timeout: float = 8.0) -> bool:
+    """SOCKS5 greeting + RFC1929 auth straight against the gateway.
+
+    Ghost answers a bad or quota-exhausted key with auth status 1 (and
+    403 on the HTTP port) instead of a routing error, so the pool used to
+    die one session at a time with "Username and password authentication
+    failure". Probe once, then route around it."""
+    if not (GHOST_PROXY_API_KEY and GHOST_PROXY_HOST):
+        return False
+    writer = None
+    try:
+        reader, writer = await asyncio.wait_for(
+            asyncio.open_connection(GHOST_PROXY_HOST, GHOST_PROXY_PORT),
+            timeout)
+        writer.write(b"\x05\x01\x02")
+        await writer.drain()
+        greet = await asyncio.wait_for(reader.readexactly(2), timeout)
+        if greet[1] == 0x00:            # no-auth port: key not checked at all
+            return True
+        if greet[1] != 0x02:
+            return False
+        user = (f"{GHOST_PROXY_POOL}-Lsid-_health-TTL-{GHOST_PROXY_TTL}"
+                ).encode()
+        pwd = GHOST_PROXY_API_KEY.encode()
+        writer.write(bytes([1, len(user)]) + user + bytes([len(pwd)]) + pwd)
+        await writer.drain()
+        rep = await asyncio.wait_for(reader.readexactly(2), timeout)
+        return rep[1] == 0
+    except Exception as e:
+        log.debug("ghost probe: %s", e)
+        return False
+    finally:
+        if writer is not None:
+            try:
+                writer.close()
+            except Exception:
+                pass
+
+
+async def ghost_health_loop(interval: int = 600) -> None:
+    """Re-probe every 10 min: a topped-up key comes back without a redeploy."""
+    global _GHOST_ALIVE
+    first = True
+    while True:
+        ok = await ghost_probe()
+        prev = _GHOST_ALIVE
+        _GHOST_ALIVE = ok
+        if prev != ok and (not first or not ok):
+            try:
+                if ok:
+                    await push_send_log("GhostProxies", [
+                        f"\u2705 \u043a\u043b\u044e\u0447 \u043f\u0440\u0438\u043d\u044f\u0442 \u00b7 \u043f\u0443\u043b {GHOST_PROXY_POOL}",
+                        "\u0441\u0435\u0441\u0441\u0438\u0438 \u0441\u043d\u043e\u0432\u0430 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 sticky Ghost"])
+                else:
+                    await push_send_log("GhostProxies", [
+                        "\u274c \u043a\u043b\u044e\u0447 \u043e\u0442\u043a\u043b\u043e\u043d\u0451\u043d \u0438\u043b\u0438 \u043a\u0432\u043e\u0442\u0430 \u043a\u043e\u043d\u0447\u0438\u043b\u0430\u0441\u044c",
+                        "\u043f\u0443\u043b Ghost \u043e\u0442\u043a\u043b\u044e\u0447\u0451\u043d \u00b7 \u0441\u0435\u0441\u0441\u0438\u0438 \u0438\u0434\u0443\u0442 \u0447\u0435\u0440\u0435\u0437 \u0441\u0442\u0430\u0442\u0438\u043a"])
+            except Exception as e:
+                log.debug("ghost health log: %s", e)
+        first = False
+        await asyncio.sleep(interval)
 
 
 def load_paid_proxies() -> list[tuple]:
@@ -14394,6 +14464,9 @@ async def main():
     # ── maintenance gate: boss only, everyone else gets the notice ──────
     dp.update.outer_middleware(_make_maintenance_gate())
     dp.update.outer_middleware(_SlowUpdate())
+    global _GHOST_ALIVE
+    _GHOST_ALIVE = await ghost_probe()
+    log.info("ghost gateway: %s", "ok" if _GHOST_ALIVE else "down (key rejected)")
     n = len(load_sessions())
     p = len(load_proxies())
     log.info("%s starting... sessions=%d proxies=%d paid=%d",
@@ -14466,6 +14539,9 @@ async def main():
             if not globals().get("_chan_started"):
                 globals()["_chan_started"] = True
                 asyncio.create_task(resolve_invite_channel())
+            if not globals().get("_ghost_hc_started"):
+                globals()["_ghost_hc_started"] = True
+                asyncio.create_task(ghost_health_loop())
             # one-time bridge: v32-era flow states live in the store
             # doc; the carrier is the repo file now — pull the doc
             # (read-only fetch, no chat writes) when the file is missing
