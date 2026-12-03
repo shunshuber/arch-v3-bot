@@ -1006,11 +1006,24 @@ METHODS = {
                   "hint": "Отправка жалобы через DSA (премиум)."},
     "reg":       {"e": "🗳", "l": "Регуляторы",
                   "hint": "Жалоба уйдёт напрямую в государственный регулятор:\n"
-                          "• LfM NRW — Германия\n"
+                          "• LfM NRW, jugendschutz.net, FSM — Германия\n"
+                          "• Stopline — Австрия\n"
+                          "• clickandstop.ch — Швейцария\n"
                           "• IWF — Великобритания (CSAM)\n"
                           "• Point de Contact — Франция"},
     "reg_de":    {"e": "🇩🇪", "l": "LfM NRW",
                   "hint": "Жалоба уйдёт в медиарегулятор земли Северный Рейн-Вестфалия."},
+    "reg_ju":    {"e": "🇩🇪", "l": "jugendschutz.net",
+                  "hint": "Жалоба уйдёт в профильный орган по молодёжной защите, "
+                          "работает по Telegram."},
+    "reg_fs":    {"e": "🇩🇪", "l": "FSM",
+                  "hint": "Жалоба уйдёт в FSM-Beschwerdestelle (немецкий "
+                          "саморегулятор)."},
+    "reg_at":    {"e": "🇦🇹", "l": "Stopline",
+                  "hint": "Жалоба уйдёт в австрийский хотлайн Stopline."},
+    "reg_ch":    {"e": "🇨🇭", "l": "clickandstop.ch",
+                  "hint": "Жалоба уйдёт в швейцарский центр по сексуализированному "
+                          "насилию."},
     "reg_uk":    {"e": "🇬🇧", "l": "IWF",
                   "hint": "Жалоба уйдёт в IWF — только материалы с детьми."},
     "reg_fr":    {"e": "🇫🇷", "l": "Point de Contact",
@@ -5641,7 +5654,7 @@ def kb_comment_step() -> InlineKeyboardMarkup:
 
 
 def comment_step_text(data: dict) -> str:
-    m = METHODS[data["method"]]
+    m = METHODS.get(data["method"]) or METHODS["reg"]
     r = reason_meta(data.get("reason") or "spam")
     t = data["target"]
     return (
@@ -5663,7 +5676,7 @@ def kb_confirm() -> InlineKeyboardMarkup:
 def summary_text(data: dict) -> str:
     r = reason_meta(data.get("reason") or "spam")
     t = data["target"]
-    m = METHODS[data["method"]]
+    m = METHODS.get(data["method"]) or METHODS["reg"]
     c = data.get("comment", "")
     if data["method"] == "account":
         c = PROFILE_REPORT_TEXT
@@ -10214,7 +10227,7 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
             return
     await state.update_data(reason=key)
     data = await state.get_data()
-    m = METHODS[data["method"]]
+    m = METHODS.get(data["method"]) or METHODS["reg"]
     r = reason_meta(key)
     await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
@@ -10379,7 +10392,7 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         await cb.message.answer(_block, parse_mode=ParseMode.HTML)
         return
     r = reason_meta(data.get("reason") or "spam")
-    m = METHODS[data["method"]]
+    m = METHODS.get(data["method"]) or METHODS["reg"]
     c = data.get("comment", "")   # empty = per-session unique templates downstream
     variants = data.get("variants")
     ts = datetime.now().strftime("%H:%M:%S")

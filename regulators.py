@@ -648,7 +648,7 @@ async def send_uk(target_url: str, text: str, reason_key: str = "") -> tuple[boo
                     return True, ""
                 if r.status in (401, 403):
                     return False, "капча отклонена сервером"
-                return False, f"HTTP {r.status}: {_text(body)[:120]}"
+                return False, f"HTTP {r.status}: {_text(body)[:600]}"
         except Exception as e:
             return False, f"POST: {type(e).__name__}: {e}"
 
