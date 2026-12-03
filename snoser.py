@@ -3323,6 +3323,10 @@ def entity_resolve_hint(target) -> str:
     if s.startswith("-100") or "t.me/c/" in s:
         return ("приватная ссылка t.me/c: ни одна сессия не состоит в этом "
                 "канале — дай @username или публичную ссылку")
+    u = s.strip().lstrip("@")
+    if not u.isdigit() and re.fullmatch(r"[A-Za-z0-9_]{4,32}", u):
+        return (f"цель @{u} не найдена: username не существует, удалён "
+                f"или переименован — проверь написание")
     return ""
 
 
@@ -3369,6 +3373,58 @@ async def int_target_preflight(target_entity, sessions: list,
     return hint if saw_value_error else ""
 
 
+async def target_preflight(target_entity, sessions: list,
+                          proxies: list) -> str:
+    """One honest reason before the pool burns itself on a dead target.
+
+    A mistyped or renamed @username fails every session with the same
+    ValueError, so the run used to end as 15 rows of "No user has ... as
+    username". Two probes decide instead: both say the user is gone -> one
+    line for the whole run."""
+    if isinstance(target_entity, int):
+        return await int_target_preflight(target_entity, sessions, proxies)
+    raw = str(target_entity or "").strip()
+    if raw.startswith("-100") or "t.me/c/" in raw:
+        return ""
+    m = re.search(r"(?:t\.me/|@)?([A-Za-z0-9_]{4,32})/?$", raw)
+    if not m or m.group(1).isdigit():
+        return ""
+    uname = m.group(1)
+    probe = sessions[:2]
+    miss = 0
+    for sess in probe:
+        client = None
+        try:
+            async with _session_lock(sess):
+                fp = session_fingerprint(sess.stem)
+                client = TelegramClient(
+                    str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                    proxy=pin_for_session(sess.stem, proxies),
+                    device_model=fp["device"],
+                    system_version=fp["system_version"],
+                    app_version=fp["app_version"], lang_code=fp["lang_code"])
+                await _connect_safe(client)
+                if not await client.is_user_authorized():
+                    continue
+                await client.get_entity(uname)
+                return ""
+        except ValueError as e:
+            miss += 1
+            log.info("preflight @%s via %s: %s", uname, sess.stem, e)
+        except Exception as e:
+            log.info("preflight %s: %s", sess.stem, e)
+        finally:
+            if client is not None:
+                try:
+                    await client.disconnect()
+                except Exception:
+                    pass
+    if probe and miss >= len(probe):
+        return (f"цель @{uname} не найдена: username не существует, удалён "
+                f"или переименован — проверь написание")
+    return ""
+
+
 async def fire_bot_reports(target_entity: str, reason_key: str,
                            msg_id: int | None, text: str = "",
                            variants: list[str] | None = None) -> dict:
@@ -3385,6 +3441,17 @@ async def fire_bot_reports(target_entity: str, reason_key: str,
     results = {"ok": 0, "fail": 0, "total": len(sessions), "details": []}
     if not sessions or not API_ID or not API_HASH:
         log.info("bot blast skipped: no live sessions or api creds")
+        return results
+
+    _pre = await target_preflight(target_entity, sessions, proxies)
+    if _pre:
+        log.info("bot blast preflight: %s", _pre)
+        await push_send_log("Report (бот)", [
+            f"🎯 <code>{html_mod.escape(str(target_entity))}</code>",
+            f"❌ {_pre}"])
+        results["fail"] = len(sessions)
+        results["details"] = [{"name": "preflight", "proxy": "-",
+                               "ok": False, "err": _pre}]
         return results
 
     async def worker(sess: Path) -> tuple[str, str, bool, str]:
@@ -3801,7 +3868,7 @@ async def fire_message_reports(target_entity: str, comment: str,
         log.info("message blast skipped: no live sessions or api creds")
         return results
 
-    _pre = await int_target_preflight(target_entity, sessions, proxies)
+    _pre = await target_preflight(target_entity, sessions, proxies)
     if _pre:
         log.info("message blast preflight: %s", _pre)
         await push_send_log("Report (сообщение)",
@@ -4175,7 +4242,7 @@ async def fire_account_strike(
                  len(sessions), bool(API_ID and API_HASH))
         return results
 
-    _pre = await int_target_preflight(target_entity, sessions, proxies)
+    _pre = await target_preflight(target_entity, sessions, proxies)
     if _pre:
         log.info("account strike preflight: %s", _pre)
         await push_send_log("Report (аккаунт · account_strike)",

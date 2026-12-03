@@ -23,6 +23,13 @@ import aiohttp
 GEMINI_KEY = os.getenv("GEMINI_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
 POLLINATIONS_MODEL = os.getenv("POLLINATIONS_MODEL", "openai-fast").strip()
+# sim-proxy: a local OpenAI-compatible bridge in front of sim.ai
+# (sim-proxy.mjs, listens on 127.0.0.1:3456). Set SIM_PROXY_URL to the
+# /v1 base — a localhost URL only reaches the bridge when the bot runs on
+# the same host, otherwise point it at a tunnel.
+SIM_PROXY_URL = os.getenv("SIM_PROXY_URL", "").strip().rstrip("/")
+SIM_PROXY_KEY = os.getenv("SIM_PROXY_KEY", "123").strip()
+SIM_PROXY_MODEL = os.getenv("SIM_PROXY_MODEL", "claude-opus-5-5").strip()
 POLLINATIONS_INTERVAL = float(os.getenv("POLLINATIONS_INTERVAL", "45"))
 DATA_DIR = Path(__file__).parent / "dsa_data"
 
@@ -118,6 +125,21 @@ async def _post_json(session: aiohttp.ClientSession, url: str,
         return ""
 
 
+async def _sim_proxy(system: str, user: str, max_tokens: int = 120) -> str:
+    """sim.ai through the local bridge; skipped when no URL is configured."""
+    if not SIM_PROXY_URL:
+        return ""
+    url = f"{SIM_PROXY_URL}/chat/completions"
+    payload = {"model": SIM_PROXY_MODEL,
+               "messages": [{"role": "system", "content": system},
+                            {"role": "user", "content": user}],
+               "temperature": 0.7, "max_tokens": max_tokens}
+    headers = {"Authorization": f"Bearer {SIM_PROXY_KEY}",
+               "Content-Type": "application/json"}
+    async with aiohttp.ClientSession() as s:
+        return await _post_json(s, url, payload, headers)
+
+
 async def _gemini(system: str, user: str, max_tokens: int = 120) -> str:
     if not GEMINI_KEY:
         return ""
@@ -165,7 +187,7 @@ async def generate_complaint_text(reason: str, sub_reason: str,
         user += f"\nSub-reason: {sub_reason}"
     if message_text:
         user += f"\nMessage content: {message_text[:300]}"
-    for call in (_gemini, _pollinations):
+    for call in (_sim_proxy, _gemini, _pollinations):
         try:
             out = _clean(await call(SYSTEM_PROMPT, user))
             if out:
@@ -296,7 +318,7 @@ async def generate_complaint_variants(reason: str, sub_reason: str,
     if clean:
         user += f"\nMessage text: {clean[:400]}"
     user += f"\nСгенерируй {count} жалоб."
-    for call in (_gemini, _pollinations):
+    for call in (_sim_proxy, _gemini, _pollinations):
         try:
             raw = await call(VARIANTS_PROMPT, user, max_tokens=3000)
             variants = _parse_variants(raw, reason, sub_reason,
