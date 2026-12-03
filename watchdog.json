@@ -1,5 +1,5 @@
 {
- "seq": 41,
+ "seq": 42,
  "items": [
   {
    "id": 8,
@@ -382,6 +382,18 @@
    "until": 1796515949.0952065,
    "last_ping": 1796256917.0464985,
    "silent": true
+  },
+  {
+   "id": 42,
+   "uid": 8885570193,
+   "kind": "entity",
+   "entity": "DONATEEIk",
+   "msg_id": null,
+   "raw": "@DONATEEIk",
+   "origin": "https://t.me/chatik_dnr_lnr/977184",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796531812.8588324
   }
  ],
  "dead": {
