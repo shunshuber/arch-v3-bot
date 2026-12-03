@@ -423,17 +423,6 @@
    "until": 1796566732.537361,
    "last_ping": 1796307611.0279279,
    "silent": true
-  },
-  {
-   "id": 47,
-   "uid": 8869051971,
-   "kind": "entity",
-   "entity": "tyva_2",
-   "msg_id": 897420,
-   "raw": "https://t.me/tyva_2/897420",
-   "status": "alive",
-   "until": 1796567172.7728634,
-   "last_ping": 1796308029.2738082
   }
  ],
  "dead": {
