@@ -563,23 +563,6 @@
     "title": "OkoSearch Mirror"
    },
    "last_ping": 1796426677.3347607
-  },
-  {
-   "id": 147,
-   "uid": 8305530683,
-   "kind": "entity",
-   "entity": "znakomstvaNR",
-   "msg_id": 3975594,
-   "raw": "https://t.me/znakomstvaNR/3975594",
-   "status": "alive",
-   "until": 1796687331.0126734,
-   "meta": {
-    "type": "group",
-    "id": 2390858009,
-    "username": "znakomstvaNR",
-    "title": "🤗Знакомства | ДОНЕЦК | МАРИУПОЛЬ🇷🇺"
-   },
-   "last_ping": 1796428168.8009057
   }
  ],
  "dead": {
