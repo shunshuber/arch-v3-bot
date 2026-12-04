@@ -2,68 +2,6 @@
  "seq": 57,
  "items": [
   {
-   "id": 8,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": -1002498725440,
-   "msg_id": 1666558,
-   "raw": "https://t.me/c/2498725440/1666558",
-   "status": "alive",
-   "until": 1796338415.1731658,
-   "_unres_until": 1796334906.8147585
-  },
-  {
-   "id": 9,
-   "uid": 5306222101,
-   "kind": "entity",
-   "entity": "avaslyyh",
-   "msg_id": 3,
-   "raw": "https://t.me/avaslyyh/3",
-   "status": "alive",
-   "until": 1796339020.5981715,
-   "last_ping": 1796329266.9372995,
-   "_unres_until": 1796310817.3170273
-  },
-  {
-   "id": 10,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": "Vape_baraholka_Murom",
-   "msg_id": 27375,
-   "raw": "https://t.me/Vape_baraholka_Murom/27375",
-   "status": "alive",
-   "until": 1796340272.9764128,
-   "last_ping": 1796081750.7972484,
-   "silent": true,
-   "_unres_until": 1796319829.316747
-  },
-  {
-   "id": 11,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 765165,
-   "raw": "https://t.me/Trip_skanq/765165",
-   "status": "alive",
-   "until": 1796340395.5257397,
-   "last_ping": 1796081306.9862595,
-   "silent": true,
-   "_unres_until": 1796319772.3496566
-  },
-  {
-   "id": 12,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "9013466203",
-   "msg_id": null,
-   "raw": "9013466203",
-   "origin": "https://t.me/Trip_skanq/765165",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796340408.078527,
-   "_unres_until": 1796332176.7004557
-  },
-  {
    "id": 13,
    "uid": 8885570193,
    "kind": "entity",
@@ -123,7 +61,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796403467.5151653,
-   "_unres_until": 1796332893.281835
+   "_unres_until": 1796350881.091951
   },
   {
    "id": 20,
@@ -225,7 +163,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796455472.3963382,
-   "_unres_until": 1796332237.7797565
+   "_unres_until": 1796350922.298485
   },
   {
    "id": 29,
@@ -251,7 +189,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796460972.8225613,
-   "_unres_until": 1796329373.106416
+   "_unres_until": 1796350918.8637223
   },
   {
    "id": 31,
@@ -487,7 +425,7 @@
    "raw": "https://t.me/tyva_2/897492",
    "status": "alive",
    "until": 1796569918.2364163,
-   "last_ping": 1796330594.1175232,
+   "last_ping": 1796347235.2856238,
    "_unres_until": 1796318248.2112072
   },
   {
