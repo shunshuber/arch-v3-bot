@@ -383,7 +383,9 @@
  },
  "8394631079": {
   "until": 1796090562.808594,
-  "free_reports": 0
+  "free_reports": 0,
+  "premium": true,
+  "forever": true
  },
  "__channel_id": -1004458766049,
  "8336832157": {
