@@ -99,7 +99,8 @@
    "origin": "https://t.me/topkillchat/28112",
    "status": "alive",
    "admin_only": true,
-   "until": 1796654348.1629798
+   "until": 1796654348.1629798,
+   "_unres_until": 1796399605.1161118
   },
   {
    "id": 76,
@@ -109,7 +110,14 @@
    "msg_id": null,
    "raw": "I’m reporting this channel because it promotes or coordinates the use of bots and mass reports to get other people’s accounts and channels removed. This may enable targeted harassment and abuse of the platform’s reporting system.\n\nPlease review the channel and take appropriate action if it violates your policies. I can provide links or screenshots as evidence.   \nhttps://t.me/Arch_Logs",
    "status": "alive",
-   "until": 1796655195.5917861
+   "until": 1796655195.5917861,
+   "meta": {
+    "type": "channel",
+    "id": 4458766049,
+    "username": "Arch_Logs",
+    "title": "Логи"
+   },
+   "last_ping": 1796395995.823967
   }
  ],
  "dead": {
