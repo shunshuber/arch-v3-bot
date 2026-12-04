@@ -1,5 +1,5 @@
 {
- "seq": 67,
+ "seq": 66,
  "items": [
   {
    "id": 17,
@@ -28,7 +28,8 @@
    "raw": "https://t.me/chatik_dnr_lnr/966966",
    "status": "alive",
    "until": 1796403302.8715823,
-   "last_ping": 1796144134.1568968
+   "last_ping": 1796144134.1568968,
+   "strikes": 1
   },
   {
    "id": 19,
@@ -53,7 +54,8 @@
    "status": "alive",
    "until": 1796403913.57997,
    "last_ping": 1796144934.3836248,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 21,
@@ -79,18 +81,6 @@
    "admin_only": true,
    "until": 1796407365.2438157,
    "_unres_until": 1796390584.3925633
-  },
-  {
-   "id": 23,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "znakomstva_vseyaNR",
-   "msg_id": 2132173,
-   "raw": "https://t.me/znakomstva_vseyaNR/2132173",
-   "status": "alive",
-   "until": 1796414654.675003,
-   "last_ping": 1796155571.6725843,
-   "strikes": 1
   },
   {
    "id": 24,
@@ -196,7 +186,8 @@
     "id": 2583193933,
     "username": "Akumov_channel",
     "title": "soon"
-   }
+   },
+   "strikes": 1
   },
   {
    "id": 32,
@@ -489,7 +480,8 @@
    "raw": "https://t.me/znakomstva_vseyaNR/2139976",
    "status": "alive",
    "until": 1796575001.507165,
-   "last_ping": 1796323055.743672
+   "last_ping": 1796323055.743672,
+   "strikes": 1
   },
   {
    "id": 54,
@@ -500,7 +492,8 @@
    "raw": "https://t.me/znakomstva_vseyaNR/2139978",
    "status": "alive",
    "until": 1796575296.209611,
-   "last_ping": 1796316167.3160996
+   "last_ping": 1796316167.3160996,
+   "strikes": 1
   },
   {
    "id": 55,
@@ -571,7 +564,8 @@
     "id": 3832550179,
     "username": "werconchat",
     "title": "версон"
-   }
+   },
+   "strikes": 1
   },
   {
    "id": 61,
@@ -644,18 +638,6 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796388964.205686
-  },
-  {
-   "id": 67,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "9121422858",
-   "msg_id": null,
-   "raw": "9121422858",
-   "origin": "https://t.me/Trip_skanq/765915",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796648481.3988295
   }
  ],
  "dead": {
@@ -664,6 +646,7 @@
   "entity:wkptzldliif3tmbot:": 1796359842.7390862,
   "entity:sherlock_lshevojcv_bot:": 1796369037.4038985,
   "entity:bishkekkyrgyzstanznakomstva:44449": 1796383233.9526677,
-  "entity:jovo8y7eak0hoobot:": 1796388370.6197374
+  "entity:jovo8y7eak0hoobot:": 1796388370.6197374,
+  "entity:znakomstva_vseyanr:2132173": 1796389085.1204238
  }
 }
