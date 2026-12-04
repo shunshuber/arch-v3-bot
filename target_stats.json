@@ -228,5 +228,10 @@
   "ok": 6,
   "fail": 7,
   "last": 1796421768
+ },
+ "mtpulseproxybot": {
+  "ok": 31,
+  "fail": 7,
+  "last": 1796422089
  }
 }
