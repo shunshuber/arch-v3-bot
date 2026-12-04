@@ -69,7 +69,8 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657722.9404957
+   "until": 1796657722.9404957,
+   "_unres_until": 1796413841.8408535
   },
   {
    "id": 85,
@@ -168,24 +169,7 @@
     "username": "freecp333",
     "title": "FREE CHILD PORN"
    },
-   "last_ping": 1796407973.4022334
-  },
-  {
-   "id": 95,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766307,
-   "raw": "https://t.me/Trip_skanq/766307",
-   "status": "alive",
-   "until": 1796667281.4658105,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796408093.4059634,
+   "last_ping": 1796407973.4022334,
    "strikes": 1
   },
   {
@@ -255,6 +239,7 @@
   "entity:ksdfljjkldfsbot:": 1796405160.9395607,
   "entity:report_baze_bot:": 1796407073.3635907,
   "entity:trip_skanq:766271": 1796409258.6357248,
-  "entity:crismas_vpn_bot:": 1796409988.5189917
+  "entity:crismas_vpn_bot:": 1796409988.5189917,
+  "entity:trip_skanq:766307": 1796410228.5309505
  }
 }
