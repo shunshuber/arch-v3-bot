@@ -488,17 +488,6 @@
    "last_ping": 1796351409.7589755
   },
   {
-   "id": 58,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "L1IYw8G1oEYGWVbot",
-   "msg_id": null,
-   "raw": "@L1IYw8G1oEYGWVbot",
-   "status": "alive",
-   "until": 1796610811.5748043,
-   "strikes": 1
-  },
-  {
    "id": 59,
    "uid": 8558767272,
    "kind": "entity",
@@ -506,10 +495,12 @@
    "msg_id": 22395,
    "raw": "https://t.me/werconchat/22395",
    "status": "alive",
-   "until": 1796612470.5023875
+   "until": 1796612470.5023875,
+   "last_ping": 1796353449.8450358
   }
  ],
  "dead": {
-  "entity:atomanenoo:": 1796218899.9350364
+  "entity:atomanenoo:": 1796218899.9350364,
+  "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358
  }
 }
