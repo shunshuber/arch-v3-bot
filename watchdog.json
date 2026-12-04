@@ -1,5 +1,5 @@
 {
- "seq": 144,
+ "seq": 143,
  "items": [
   {
    "id": 68,
@@ -260,7 +260,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796420558.4755247,
+   "last_ping": 1796424207.1807625,
    "strikes": 0
   },
   {
@@ -305,26 +305,6 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796421709.407543
-  },
-  {
-   "id": 126,
-   "uid": 8801712916,
-   "kind": "entity",
-   "entity": "MKTTHETRIGGER",
-   "msg_id": null,
-   "raw": "@MKTTHETRIGGER",
-   "origin": "https://t.me/MKTTHETRIGGER/1230",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796677136.0774214,
-   "meta": {
-    "type": "channel",
-    "id": 3942370098,
-    "username": "MKTTHETRIGGER",
-    "title": "МКТ (THE TRIGGER)"
-   },
-   "last_ping": 1796421649.406927,
-   "strikes": 1
   },
   {
    "id": 127,
@@ -378,24 +358,6 @@
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
    "last_ping": 1796421709.407543
-  },
-  {
-   "id": 132,
-   "uid": 8046739142,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 990815,
-   "raw": "https://t.me/chatik_dnr_lnr/990815",
-   "status": "alive",
-   "until": 1796678753.1272993,
-   "meta": {
-    "type": "group",
-    "id": 4435385204,
-    "username": "chatik_dnr_lnr",
-    "title": "Знакомства Донецк Луганск Мариуполь"
-   },
-   "last_ping": 1796419592.8343472,
-   "strikes": 1
   },
   {
    "id": 133,
@@ -550,18 +512,6 @@
    "admin_only": true,
    "until": 1796683180.051076,
    "_unres_until": 1796427697.665181
-  },
-  {
-   "id": 144,
-   "uid": 8305530683,
-   "kind": "entity",
-   "entity": "9242002437",
-   "msg_id": null,
-   "raw": "9242002437",
-   "origin": "https://t.me/Trip_skanq/766487",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796683448.408779
   }
  ],
  "dead": {
@@ -599,6 +549,8 @@
   "entity:trip_skanq:766465": 1796419172.8115134,
   "entity:fastfreezing:": 1796420685.8313498,
   "entity:znakomstva_vseyanr:2146195": 1796423493.942666,
-  "entity:botik_akbwvr_gicb_bot:": 1796423628.2734144
+  "entity:botik_akbwvr_gicb_bot:": 1796423628.2734144,
+  "entity:mktthetrigger:": 1796424207.1807625,
+  "entity:chatik_dnr_lnr:990815": 1796424207.1807625
  }
 }
