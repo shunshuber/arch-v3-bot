@@ -1,5 +1,5 @@
 {
- "seq": 91,
+ "seq": 92,
  "items": [
   {
    "id": 68,
@@ -151,6 +151,16 @@
    },
    "last_ping": 1796406953.3586257,
    "strikes": 1
+  },
+  {
+   "id": 92,
+   "uid": 8336832157,
+   "kind": "entity",
+   "entity": "spletnimur1",
+   "msg_id": 183,
+   "raw": "https://t.me/spletnimur1/183",
+   "status": "alive",
+   "until": 1796666274.1649067
   }
  ],
  "dead": {
