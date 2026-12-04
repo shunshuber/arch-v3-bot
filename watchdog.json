@@ -216,7 +216,13 @@
    "status": "alive",
    "until": 1796490349.9621112,
    "last_ping": 1796386972.3498416,
-   "_unres_until": 1796383352.8140063
+   "_unres_until": 1796383352.8140063,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   }
   },
   {
    "id": 36,
@@ -229,7 +235,13 @@
    "until": 1796500635.220445,
    "last_ping": 1796241587.96861,
    "silent": true,
-   "_unres_until": 1796387032.206052
+   "_unres_until": 1796387032.206052,
+   "meta": {
+    "type": "bot",
+    "id": 8813918620,
+    "username": "Kapibar_officialBot",
+    "title": "𝐊𝐚𝐩𝐢𝐛𝐚𝐫𝐚 𝟐𝟒"
+   }
   },
   {
    "id": 37,
@@ -327,7 +339,13 @@
    "until": 1796566732.537361,
    "last_ping": 1796307611.0279279,
    "silent": true,
-   "_unres_until": 1796386782.0602846
+   "_unres_until": 1796386782.0602846,
+   "meta": {
+    "type": "account",
+    "id": 6809774461,
+    "username": "Ebalo_ofni_pensia1",
+    "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
+   }
   },
   {
    "id": 48,
@@ -505,7 +523,7 @@
    "until": 1796629484.6925433,
    "last_ping": 1796370528.8130312,
    "silent": true,
-   "_unres_until": 1796383411.3787193
+   "_unres_until": 1796390767.7754564
   },
   {
    "id": 65,
@@ -518,7 +536,13 @@
    "until": 1796638367.8457692,
    "last_ping": 1796387070.1058612,
    "_unres_until": 1796383412.1987333,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "bot",
+    "id": 9198961298,
+    "username": "JOvo8Y7EAK0hoObot",
+    "title": "qpi0uohbkcjzxblcknjhcvxgwh"
+   }
   }
  ],
  "dead": {
