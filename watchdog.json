@@ -1,5 +1,5 @@
 {
- "seq": 146,
+ "seq": 145,
  "items": [
   {
    "id": 68,
@@ -138,7 +138,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670403.2483819,
-   "_unres_until": 1796426105.7341285
+   "_unres_until": 1796429742.1072006
   },
   {
    "id": 103,
@@ -151,7 +151,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796426106.1553276
+   "_unres_until": 1796429745.6304255
   },
   {
    "id": 105,
@@ -196,7 +196,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796426087.8211098
+   "_unres_until": 1796429740.8597438
   },
   {
    "id": 111,
@@ -545,16 +545,6 @@
    "admin_only": true,
    "until": 1796683603.3568606,
    "_unres_until": 1796428038.4805732
-  },
-  {
-   "id": 146,
-   "uid": 8305530683,
-   "kind": "invite",
-   "entity": "jrJt0oslFPw1ZDI6",
-   "msg_id": null,
-   "raw": "https://t.me/+jrJt0oslFPw1ZDI6",
-   "status": "alive",
-   "until": 1796685346.2686992
   }
  ],
  "dead": {
