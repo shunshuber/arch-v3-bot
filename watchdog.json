@@ -555,7 +555,14 @@
    "msg_id": null,
    "raw": "@oko_m8593169911_35f4_bot",
    "status": "alive",
-   "until": 1796685735.1929963
+   "until": 1796685735.1929963,
+   "meta": {
+    "type": "bot",
+    "id": 9285357254,
+    "username": "oko_m8593169911_35f4_bot",
+    "title": "OkoSearch Mirror"
+   },
+   "last_ping": 1796426677.3347607
   }
  ],
  "dead": {
