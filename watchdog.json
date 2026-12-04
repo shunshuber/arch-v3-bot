@@ -514,7 +514,8 @@
    "raw": "@Sherlock_lshevojcv_bot",
    "status": "alive",
    "until": 1796628020.218199,
-   "last_ping": 1796368848.2741716
+   "last_ping": 1796368926.3685422,
+   "silent": true
   }
  ],
  "dead": {
