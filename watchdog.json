@@ -274,7 +274,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344
+   "until": 1796676365.5308344,
+   "_unres_until": 1796431775.5712886
   },
   {
    "id": 124,
@@ -531,7 +532,7 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796424422.1155255
+   "last_ping": 1796428168.8009057
   },
   {
    "id": 145,
@@ -543,7 +544,8 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683603.3568606
+   "until": 1796683603.3568606,
+   "_unres_until": 1796431785.0146177
   },
   {
    "id": 146,
@@ -570,7 +572,14 @@
    "msg_id": 3975594,
    "raw": "https://t.me/znakomstvaNR/3975594",
    "status": "alive",
-   "until": 1796687331.0126734
+   "until": 1796687331.0126734,
+   "meta": {
+    "type": "group",
+    "id": 2390858009,
+    "username": "znakomstvaNR",
+    "title": "🤗Знакомства | ДОНЕЦК | МАРИУПОЛЬ🇷🇺"
+   },
+   "last_ping": 1796428168.8009057
   }
  ],
  "dead": {
