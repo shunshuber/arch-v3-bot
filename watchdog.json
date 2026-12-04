@@ -1,5 +1,5 @@
 {
- "seq": 61,
+ "seq": 62,
  "items": [
   {
    "id": 16,
@@ -502,6 +502,16 @@
    "until": 1796620707.415531,
    "last_ping": 1796365207.052932,
    "_unres_until": 1796371875.9150918
+  },
+  {
+   "id": 62,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "Sherlock_lshevojcv_bot",
+   "msg_id": null,
+   "raw": "@Sherlock_lshevojcv_bot",
+   "status": "alive",
+   "until": 1796628020.218199
   }
  ],
  "dead": {
