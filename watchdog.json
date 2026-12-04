@@ -1,6 +1,17 @@
 {
- "seq": 66,
- "items": [],
+ "seq": 67,
+ "items": [
+  {
+   "id": 67,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "znakomstva_vseyaNR",
+   "msg_id": 2144149,
+   "raw": "https://t.me/znakomstva_vseyaNR/2144149",
+   "status": "alive",
+   "until": 1796649050.5324059
+  }
+ ],
  "dead": {
   "entity:atomanenoo:": 1796218899.9350364,
   "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358,
