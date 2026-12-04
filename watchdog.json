@@ -1,5 +1,5 @@
 {
- "seq": 130,
+ "seq": 131,
  "items": [
   {
    "id": 68,
@@ -426,6 +426,16 @@
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
    "last_ping": 1796418041.3506973
+  },
+  {
+   "id": 131,
+   "uid": 8305530683,
+   "kind": "entity",
+   "entity": "znakomstva_vseyaNR",
+   "msg_id": 2146195,
+   "raw": "https://t.me/znakomstva_vseyaNR/2146195",
+   "status": "alive",
+   "until": 1796677942.9410145
   }
  ],
  "dead": {
