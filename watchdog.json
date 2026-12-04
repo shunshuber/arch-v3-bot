@@ -120,7 +120,14 @@
    "msg_id": null,
    "raw": "@oKC4RUygbkiPRLbot",
    "status": "alive",
-   "until": 1796656179.9522026
+   "until": 1796656179.9522026,
+   "meta": {
+    "type": "bot",
+    "id": 9272185764,
+    "username": "oKC4RUygbkiPRLbot",
+    "title": "qpi0uohbkcjzxblcknjhcvxgwh"
+   },
+   "last_ping": 1796396985.347435
   }
  ],
  "dead": {
