@@ -1406,6 +1406,9 @@ def _session_lock(session_path: Path) -> asyncio.Lock:
 SESSION_PIN_FILE = Path(__file__).parent / "session_proxy.json"
 
 
+_PINS_LOCK = threading.Lock()
+
+
 def _load_pins() -> dict[str, dict]:
     try:
         raw = json.loads(SESSION_PIN_FILE.read_text(encoding="utf-8"))
@@ -1428,20 +1431,23 @@ def pin_for_session(name: str, proxies: list[tuple]) -> tuple | None:
         return ghost_proxy_for_session(name)
     if not proxies:
         return None
-    pins = _load_pins()
-    live = [px for px in proxies if _px_alive(px)] or list(proxies)
-    by_url = {proxy_to_url(px): px for px in live}
-    entry = pins.get(name)
-    if entry and entry.get("url") in by_url:
-        return by_url[entry["url"]]
-    idx = int(hashlib.sha1(name.encode()).hexdigest(), 16) % len(live)
-    px = live[idx]
-    pins[name] = {"url": proxy_to_url(px), "since": int(time.time())}
-    try:
-        SESSION_PIN_FILE.write_text(
-            json.dumps(pins, ensure_ascii=False, indent=1), encoding="utf-8")
-    except Exception:
-        pass
+    # parallel workers (6-session DC probe, full report wave) rewrote this file
+    # at the same time and the last writer dropped the other pins
+    with _PINS_LOCK:
+        pins = _load_pins()
+        live = [px for px in proxies if _px_alive(px)] or list(proxies)
+        by_url = {proxy_to_url(px): px for px in live}
+        entry = pins.get(name)
+        if entry and entry.get("url") in by_url:
+            return by_url[entry["url"]]
+        idx = int(hashlib.sha1(name.encode()).hexdigest(), 16) % len(live)
+        px = live[idx]
+        pins[name] = {"url": proxy_to_url(px), "since": int(time.time())}
+        try:
+            SESSION_PIN_FILE.write_text(
+                json.dumps(pins, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception:
+            pass
     commit_file_to_repo("session_proxy.json", f"pin {name}", cooldown=120)
     return px
 
