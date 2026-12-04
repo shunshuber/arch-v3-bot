@@ -178,7 +178,13 @@
    "until": 1796463848.7461977,
    "last_ping": 1796221805.755056,
    "_unres_until": 1796387024.0210059,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "channel",
+    "id": 2583193933,
+    "username": "Akumov_channel",
+    "title": "soon"
+   }
   },
   {
    "id": 32,
@@ -535,7 +541,7 @@
    "status": "alive",
    "until": 1796638367.8457692,
    "last_ping": 1796387070.1058612,
-   "_unres_until": 1796383412.1987333,
+   "_unres_until": 1796390829.048794,
    "silent": true,
    "meta": {
     "type": "bot",
