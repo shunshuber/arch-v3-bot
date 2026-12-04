@@ -279,7 +279,14 @@
    "origin": "https://t.me/chatik_dnr_lnr/990473",
    "status": "alive",
    "admin_only": true,
-   "until": 1796674988.145906
+   "until": 1796674988.145906,
+   "meta": {
+    "type": "account",
+    "id": 9233596946,
+    "username": "merrrykmii",
+    "title": "Ainsley"
+   },
+   "last_ping": 1796415813.0869849
   }
  ],
  "dead": {
