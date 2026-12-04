@@ -276,23 +276,6 @@
    "_unres_until": 1796420783.261159
   },
   {
-   "id": 122,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "fastfreezing",
-   "msg_id": null,
-   "raw": "@fastfreezing",
-   "status": "alive",
-   "until": 1796676785.5145495,
-   "meta": {
-    "type": "account",
-    "id": 6044164916,
-    "title": "тимур ньюбеланс"
-   },
-   "last_ping": 1796417621.3469598,
-   "strikes": 1
-  },
-  {
    "id": 124,
    "uid": 8046739142,
    "kind": "entity",
@@ -498,6 +481,7 @@
   "entity:chatik_dnr_lnr:990473": 1796416233.0967743,
   "entity:viealeaca8nkfibot:": 1796417561.3462903,
   "entity:chatik_dnr_lnr:990671": 1796419043.08719,
-  "entity:trip_skanq:766465": 1796419172.8115134
+  "entity:trip_skanq:766465": 1796419172.8115134,
+  "entity:fastfreezing:": 1796420685.8313498
  }
 }
