@@ -63,11 +63,33 @@ def _proxies() -> list[str]:
                 out.append(line)
     except OSError:
         pass
-    # hosts that already carried a full DSA pass go first
-    pref = ("31.207.89.159", "84.205.229.213")
-    out.sort(key=lambda u: next(
-        (i for i, h in enumerate(pref) if h in u), len(pref)))
-    return out[:MAX_PROXIES]
+    return out[:12]
+
+
+# a proxy either serves the real form or bounces to the telegram.org
+# index page (runner-direct does too) — only form-mark pages are usable
+FORM_MARK = "data-cdata"
+
+
+async def _serves_form(proxy: str) -> bool:
+    connector = ProxyConnector.from_url(proxy, rdns=True)
+    try:
+        async with aiohttp.ClientSession(
+                connector=connector,
+                headers={"User-Agent": UA,
+                         "Accept-Language": "en-US,en;q=0.9"},
+                timeout=aiohttp.ClientTimeout(total=9, connect=5)) as s:
+            async with s.get(REPORT_URL) as r:
+                page = await r.text()
+            return FORM_MARK in page
+    except Exception:
+        return False
+
+
+async def _working_proxies() -> list[str]:
+    """Probe the pool in parallel; a dead or bouncing proxy costs one GET."""
+    res = await asyncio.gather(*[_serves_form(u) for u in _proxies()])
+    return [u for u, ok in zip(_proxies(), res) if ok]
 
 
 def _hostport(proxy: str) -> tuple[str, int]:
@@ -236,8 +258,8 @@ async def _attempt(proxy: str, target: str, reason: str,
         async with s.get(REPORT_URL) as r:
             page = await r.text()
             status = r.status
-        if status != 200 or "DSA" not in page:
-            return False, f"страница {status}"
+        if status != 200 or FORM_MARK not in page:
+            return False, f"страница {status} (нет формы)"
         mh = re.search(r"hash:\s*'([0-9a-f]+)'", page)
         wg = re.search(
             r'data-action="([^"]+)"[^>]*data-cdata="([^"]+)"', page)
@@ -275,8 +297,13 @@ async def dsa_report(target: str, reason: str, comment: str,
     report methods so track_report counts it without special cases."""
     started = time.monotonic()
     details: list[dict] = []
-    last = "нет прокси"
-    for proxy in _proxies():
+    last = "нет живого прокси"
+    pool = _proxies()
+    try:
+        pool = await asyncio.wait_for(_working_proxies(), timeout=12)
+    except asyncio.TimeoutError:
+        last = "префылайт прокси таймаут"
+    for proxy in pool[:MAX_PROXIES]:
         left = DEADLINE - (time.monotonic() - started)
         if left < 20:
             last = f"дедлайн {int(DEADLINE)}с"
