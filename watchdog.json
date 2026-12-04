@@ -1,5 +1,5 @@
 {
- "seq": 141,
+ "seq": 140,
  "items": [
   {
    "id": 68,
@@ -261,7 +261,7 @@
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
    "last_ping": 1796420558.4755247,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 119,
@@ -449,7 +449,8 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796419892.5600407
+   "last_ping": 1796419892.5600407,
+   "strikes": 1
   },
   {
    "id": 136,
@@ -512,7 +513,14 @@
    "msg_id": 766481,
    "raw": "https://t.me/Trip_skanq/766481",
    "status": "alive",
-   "until": 1796682087.3495154
+   "until": 1796682087.3495154,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796423223.8122394
   },
   {
    "id": 140,
@@ -522,19 +530,14 @@
    "msg_id": 990728,
    "raw": "https://t.me/chatik_dnr_lnr/990728",
    "status": "alive",
-   "until": 1796682349.5895452
-  },
-  {
-   "id": 141,
-   "uid": 5973077171,
-   "kind": "entity",
-   "entity": "Lerchik_uy",
-   "msg_id": null,
-   "raw": "@Lerchik_uy",
-   "origin": "https://t.me/chatik_dnr_lnr/990728",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796682450.9128866
+   "until": 1796682349.5895452,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   },
+   "last_ping": 1796423223.8122394
   }
  ],
  "dead": {
