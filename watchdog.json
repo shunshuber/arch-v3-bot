@@ -161,24 +161,6 @@
    "admin_only": true,
    "until": 1796657722.9404957,
    "_unres_until": 1796402920.1343021
-  },
-  {
-   "id": 84,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "gIYjdda4qc4qzDbot",
-   "msg_id": null,
-   "raw": "@gIYjdda4qc4qzDbot",
-   "status": "alive",
-   "until": 1796658387.1397872,
-   "meta": {
-    "type": "bot",
-    "id": 9146491324,
-    "username": "gIYjdda4qc4qzDbot",
-    "title": "gwiuohijqpicnkjxbcgwvnxcmv"
-   },
-   "last_ping": 1796399237.6419976,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -192,6 +174,7 @@
   "entity:znakomstva_vseyanr:2144149": 1796391919.4390817,
   "entity:zlowcohmjxowgcbot:": 1796394128.95105,
   "entity:twhrnbjzgpvhfybot:": 1796394675.7779164,
-  "entity:okc4ruygbkiprlbot:": 1796397105.3494446
+  "entity:okc4ruygbkiprlbot:": 1796397105.3494446,
+  "entity:giyjdda4qc4qzdbot:": 1796399357.6574981
  }
 }
