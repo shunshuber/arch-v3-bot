@@ -230,7 +230,7 @@
     "username": "regefdrsdfbot",
     "title": "SHE"
    },
-   "last_ping": 1796419958.4616873
+   "last_ping": 1796423628.2734144
   },
   {
    "id": 115,
@@ -519,17 +519,6 @@
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
    "last_ping": 1796423223.8122394
-  },
-  {
-   "id": 141,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "Botik_aKBwVR_gICb_bot",
-   "msg_id": null,
-   "raw": "@Botik_aKBwVR_gICb_bot",
-   "status": "alive",
-   "until": 1796682599.1912775,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -566,6 +555,7 @@
   "entity:chatik_dnr_lnr:990671": 1796419043.08719,
   "entity:trip_skanq:766465": 1796419172.8115134,
   "entity:fastfreezing:": 1796420685.8313498,
-  "entity:znakomstva_vseyanr:2146195": 1796423493.942666
+  "entity:znakomstva_vseyanr:2146195": 1796423493.942666,
+  "entity:botik_akbwvr_gicb_bot:": 1796423628.2734144
  }
 }
