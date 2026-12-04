@@ -1,5 +1,5 @@
 {
- "seq": 103,
+ "seq": 104,
  "items": [
   {
    "id": 68,
@@ -206,6 +206,16 @@
    "admin_only": true,
    "until": 1796670538.5298982,
    "_unres_until": 1796414949.3899739
+  },
+  {
+   "id": 104,
+   "uid": 8305530683,
+   "kind": "entity",
+   "entity": "Adapter_WillsonSexy",
+   "msg_id": null,
+   "raw": "https://t.me/Adapter_WillsonSexy",
+   "status": "alive",
+   "until": 1796670939.5174155
   }
  ],
  "dead": {
