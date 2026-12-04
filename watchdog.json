@@ -1,5 +1,5 @@
 {
- "seq": 65,
+ "seq": 66,
  "items": [
   {
    "id": 17,
@@ -627,6 +627,16 @@
     "username": "Sherlock_r5g6pkfis_bot",
     "title": "Sherlock"
    }
+  },
+  {
+   "id": 66,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 765914,
+   "raw": "https://t.me/Trip_skanq/765914",
+   "status": "alive",
+   "until": 1796648161.5059772
   }
  ],
  "dead": {
