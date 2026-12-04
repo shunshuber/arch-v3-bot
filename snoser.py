@@ -12421,11 +12421,20 @@ async def channels_missing(bot, uid: int) -> list[dict]:
             ok = m.status in ("member", "administrator", "creator")
         except Exception as ex:
             txt = str(ex).lower()
-            # Telegram refused the *check* itself (bot lost admin rights in
-            # the channel). Locking every user out over that would brick the
-            # bot, so fail open and shout in the log.
-            if "not enough rights" in txt or "chat not found" in txt:
-                log.warning("channel rights missing in %s: %s",
+            # Telegram refused the *check* itself (the bot is a plain
+            # member of the channel or lost its admin rights — without
+            # admin a bot cannot read the member list at all). Locking
+            # every user out over that would brick the bot, so fail open
+            # and shout in the log. "user not found" stays a real miss.
+            refusal = ("not enough rights" in txt
+                       or "chat not found" in txt
+                       or "member list is inaccessible" in txt
+                       or "chat_admin_required" in txt
+                       or "admin required" in txt
+                       or "bot is not a member" in txt
+                       or "not a member of the" in txt)
+            if refusal:
+                log.warning("channel check refused in %s: %s",
                             e["title"], ex)
                 ok = True
             else:
