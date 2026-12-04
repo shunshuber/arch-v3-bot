@@ -99,7 +99,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796407365.2438157,
-   "_unres_until": 1796332197.361996
+   "_unres_until": 1796351747.6622488
   },
   {
    "id": 23,
@@ -239,7 +239,7 @@
    "raw": "https://t.me/chatik_dnr_lnr/972702",
    "status": "alive",
    "until": 1796490349.9621112,
-   "last_ping": 1796329266.9372995,
+   "last_ping": 1796348117.907624,
    "_unres_until": 1796316202.0879
   },
   {
@@ -279,7 +279,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796503364.4873276,
-   "last_ping": 1796328551.4158065,
+   "last_ping": 1796348117.907624,
    "_unres_until": 1796316206.0430272
   },
   {
@@ -474,7 +474,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796587466.756284,
-   "last_ping": 1796328551.4158065
+   "last_ping": 1796348117.907624
   },
   {
    "id": 57,
