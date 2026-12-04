@@ -108,5 +108,10 @@
   "ok": 30,
   "fail": 8,
   "last": 1796408430
+ },
+ "hello_leadscambot": {
+  "ok": 1,
+  "fail": 1,
+  "last": 1796408797
  }
 }
