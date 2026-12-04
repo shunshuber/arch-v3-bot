@@ -1,5 +1,5 @@
 {
- "seq": 99,
+ "seq": 100,
  "items": [
   {
    "id": 68,
@@ -252,6 +252,16 @@
    "admin_only": true,
    "until": 1796669021.9409451,
    "_unres_until": 1796413516.3720214
+  },
+  {
+   "id": 100,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "yiffchatowo",
+   "msg_id": 82233,
+   "raw": "https://t.me/yiffchatowo/82233/267932",
+   "status": "alive",
+   "until": 1796669227.052885
   }
  ],
  "dead": {
