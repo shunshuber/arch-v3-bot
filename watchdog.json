@@ -81,8 +81,9 @@
     "username": "Snooolz_bot",
     "title": "Q"
    },
-   "last_ping": 1796421427.5256584,
-   "strikes": 0
+   "last_ping": 1796423495.691206,
+   "strikes": 0,
+   "silent": true
   },
   {
    "id": 89,
