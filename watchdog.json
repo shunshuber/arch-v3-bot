@@ -1,5 +1,5 @@
 {
- "seq": 60,
+ "seq": 61,
  "items": [
   {
    "id": 16,
@@ -488,6 +488,18 @@
    "last_ping": 1796353740.3338788,
    "silent": true,
    "_unres_until": 1796363487.3085191
+  },
+  {
+   "id": 61,
+   "uid": 8558767272,
+   "kind": "entity",
+   "entity": "cmeptnikov",
+   "msg_id": null,
+   "raw": "@cmeptnikov",
+   "origin": "https://t.me/werconchat/22395",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796620707.415531
   }
  ],
  "dead": {
