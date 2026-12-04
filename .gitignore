@@ -13,3 +13,5 @@ sessions/*.session-journal
 dashboard/
 mirrors/
 .git-push.lock
+backups/
+backup_*/
