@@ -30,6 +30,7 @@ CAP_KEY = os.getenv("CAPMONSTER_KEY", "").strip()
 DEADLINE = float(os.getenv("DSA_DEADLINE") or "100")
 CAP_POLL = float(os.getenv("DSA_CAP_POLL") or "45")
 MAX_PROXIES = int(os.getenv("DSA_PROXIES") or "2")
+DEBUG = os.getenv("DSA_DEBUG") == "1"
 REQ_TIMEOUT = aiohttp.ClientTimeout(total=18, connect=8)
 
 # user-facing reason key -> option label on the DSA menu
@@ -210,11 +211,25 @@ async def _solve(host: str, port: int, action: str, cdata: str) -> str | None:
     return None
 
 
+def _dbg(label: str, dec: dict) -> None:
+    if not DEBUG:
+        return
+    form = _dialog_form(dec.get("messages_html") or "")
+    print(f"[dsa] {label}: keys={sorted(dec)} replace={dec.get('replace')} "
+          f"text={dec.get('need_text_reply')} file={dec.get('need_file_reply')} "
+          f"restart={dec.get('need_restart')} cap={dec.get('need_captcha_reply')} "
+          f"form={'None' if not form else (form['msg_id'], form['options'])}",
+          flush=True)
+    txt = _plain(dec.get("messages_html") or "")
+    print(f"[dsa] text: {txt[:500]!r}", flush=True)
+
+
 async def _dialog(s: aiohttp.ClientSession, opts: dict, target: str,
                   reason: str, comment: str) -> tuple[bool, str]:
     dec = await _api(s, opts, "sendDialogMessage", {"text": target})
     sent_text = False
     for step in range(7):
+        _dbg("step %d" % step, dec)
         if dec.get("need_restart"):
             return True, "диалог завершён"
         if dec.get("error"):

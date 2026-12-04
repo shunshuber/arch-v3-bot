@@ -19,6 +19,8 @@ jobs:
           python-version: "3.11"
       - run: pip install -q aiohttp aiohttp-socks
       - name: Live DSA pass
+        env:
+          DSA_DEBUG: "1"
         run: |
           python - <<'PY'
           import asyncio, json, time
