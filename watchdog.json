@@ -110,7 +110,14 @@
    "msg_id": null,
    "raw": "@kLaru8tsqFOOCcbot",
    "status": "alive",
-   "until": 1796657324.4981096
+   "until": 1796657324.4981096,
+   "meta": {
+    "type": "bot",
+    "id": 9027705756,
+    "username": "kLaru8tsqFOOCcbot",
+    "title": "gwiuohijqpicnkjxbcgwvnxcmv"
+   },
+   "last_ping": 1796398169.530345
   },
   {
    "id": 80,
