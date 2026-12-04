@@ -276,24 +276,6 @@
    "_unres_until": 1796420783.261159
   },
   {
-   "id": 120,
-   "uid": 8864452428,
-   "kind": "entity",
-   "entity": "vieaLEAcA8NkFibot",
-   "msg_id": null,
-   "raw": "@vieaLEAcA8NkFibot",
-   "status": "alive",
-   "until": 1796676559.8610356,
-   "meta": {
-    "type": "bot",
-    "id": 8585529709,
-    "username": "vieaLEAcA8NkFibot",
-    "title": "gwiuohijqpicnkjxbcgwvnxcmv"
-   },
-   "last_ping": 1796417415.2897682,
-   "strikes": 1
-  },
-  {
    "id": 121,
    "uid": 8256699454,
    "kind": "entity",
@@ -301,7 +283,14 @@
    "msg_id": 990671,
    "raw": "https://t.me/chatik_dnr_lnr/990671",
    "status": "alive",
-   "until": 1796676727.8002057
+   "until": 1796676727.8002057,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   },
+   "last_ping": 1796417561.3462903
   }
  ],
  "dead": {
@@ -333,6 +322,7 @@
   "entity:chatik_dnr_lnr:990304": 1796415463.2437065,
   "entity:merrrykmii:": 1796415933.0915086,
   "entity:chatik_dnr_lnr:990374": 1796416053.0952332,
-  "entity:chatik_dnr_lnr:990473": 1796416233.0967743
+  "entity:chatik_dnr_lnr:990473": 1796416233.0967743,
+  "entity:viealeaca8nkfibot:": 1796417561.3462903
  }
 }
