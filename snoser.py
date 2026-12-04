@@ -12155,9 +12155,13 @@ botRefCtx: dict = {"bot": None}
 CHANNEL_INVITE = (os.getenv("SUB_CHANNEL_INVITE")
                   or "https://t.me/+Qs9fZpicO9g3NTMy").strip()
 CHANNEL_INVITE_HASH = CHANNEL_INVITE.rsplit("/", 1)[-1].lstrip("+")
+MAIN_CHANNEL_INVITE = (os.getenv("MAIN_CHANNEL_INVITE")
+                       or "https://t.me/+CEBbDQvUjlVhY2Ey").strip()
+MAIN_INVITE_HASH = MAIN_CHANNEL_INVITE.rsplit("/", 1)[-1].lstrip("+")
 CHANNEL_MEM_TTL = 90
 _CHANNEL_RESOLVED: dict = {"id": 0, "ts": 0.0}
 _INVITE_CACHE: dict = {"id": 0, "title": "", "ts": 0.0, "tried": 0.0}
+_MAIN_INVITE_CACHE: dict = {"id": 0, "title": "", "ts": 0.0, "tried": 0.0}
 _CHANNEL_MEM: dict[int, tuple[float, list]] = {}
 
 
@@ -12203,24 +12207,24 @@ async def resolve_channel_id(bot) -> int:
     return get_channel_id()
 
 
-async def resolve_invite_channel() -> dict:
-    """(id, title) behind the private invite, resolved by a live user
-    session — CheckChatInviteRequest needs no join. Cached in subs.json;
+async def _resolve_invite(invite_url: str, inv_hash: str, cache: dict,
+                          id_key: str, title_key: str) -> dict:
+    """(id, title) behind a private invite, resolved by a live user
+    session - CheckChatInviteRequest needs no join. Cached in subs.json;
     a failure retries in 10 minutes, not on every button press."""
     now = time.time()
-    if _INVITE_CACHE["id"]:
-        return _INVITE_CACHE
-    if now - float(_INVITE_CACHE.get("tried") or 0) < 600:
-        return _INVITE_CACHE
-    _INVITE_CACHE["tried"] = now
+    if cache["id"]:
+        return cache
+    if now - float(cache.get("tried") or 0) < 600:
+        return cache
+    cache["tried"] = now
     subs = load_subs()
-    cid = int(subs.get("__channel2_id") or 0)
+    cid = int(subs.get(id_key) or 0)
     if cid:
-        _INVITE_CACHE.update(id=cid, title=subs.get("__channel2_title") or "",
-                             ts=now)
-        return _INVITE_CACHE
-    if not CHANNEL_INVITE_HASH:
-        return _INVITE_CACHE
+        cache.update(id=cid, title=subs.get(title_key) or "", ts=now)
+        return cache
+    if not inv_hash:
+        return cache
     from telethon.tl.functions.messages import CheckChatInviteRequest
     for sess in load_sessions()[:6]:
         client = None
@@ -12236,21 +12240,22 @@ async def resolve_invite_channel() -> dict:
                 if not await client.is_user_authorized():
                     continue
                 inv = await asyncio.wait_for(
-                    client(CheckChatInviteRequest(hash=CHANNEL_INVITE_HASH)), 15)
+                    client(CheckChatInviteRequest(hash=inv_hash)), 15)
             chat = getattr(inv, "chat", None)
             if chat is None:
-                log.info("invite %s: not joined by %s — no id yet",
-                         CHANNEL_INVITE_HASH, sess.stem)
+                log.info("invite %s: not joined by %s - no id yet",
+                         inv_hash, sess.stem)
                 continue
             cid = int(chat.id)
             title = getattr(chat, "title", "") or ""
-            _INVITE_CACHE.update(id=cid, title=title, ts=time.time())
+            cache.update(id=cid, title=title, ts=time.time())
             subs = load_subs()
-            subs["__channel2_id"] = cid
-            subs["__channel2_title"] = title
+            subs[id_key] = cid
+            subs[title_key] = title
             save_subs(subs)
-            log.info("invite channel: %s (%s) via %s", cid, title, sess.stem)
-            return _INVITE_CACHE
+            log.info("invite %s: %s (%s) via %s",
+                     invite_url, cid, title, sess.stem)
+            return cache
         except Exception as e:
             log.warning("invite resolve %s: %s", sess.stem, e)
         finally:
@@ -12259,12 +12264,27 @@ async def resolve_invite_channel() -> dict:
                     await client.disconnect()
                 except Exception:
                     pass
-    return _INVITE_CACHE
+    return cache
 
 
-def _channel_entries(base_id: int, invite: dict) -> list[dict]:
+async def resolve_invite_channel() -> dict:
+    return await _resolve_invite(CHANNEL_INVITE, CHANNEL_INVITE_HASH,
+                                 _INVITE_CACHE, "__channel2_id",
+                                 "__channel2_title")
+
+
+async def resolve_main_invite() -> dict:
+    return await _resolve_invite(MAIN_CHANNEL_INVITE, MAIN_INVITE_HASH,
+                                 _MAIN_INVITE_CACHE, "__channel3_id",
+                                 "__channel3_title")
+
+
+def _channel_entries(base_id: int, invite: dict,
+                     main_invite: dict | None = None) -> list[dict]:
     public_link = f"https://t.me/{SUB_CHANNEL_USERNAME}"
     inv_id = int(invite.get("id") or 0)
+    main_invite = main_invite or {}
+    main_id = int(main_invite.get("id") or 0)
     # the invite is the better join link only when it points at the same chat
     base_link = (CHANNEL_INVITE if (inv_id and inv_id == base_id)
                  else public_link)
@@ -12276,6 +12296,10 @@ def _channel_entries(base_id: int, invite: dict) -> list[dict]:
         entries.append({"id": inv_id,
                         "title": invite.get("title") or "закрытый канал",
                         "link": CHANNEL_INVITE})
+    if main_id and main_id not in (base_id, inv_id):
+        entries.append({"id": main_id,
+                        "title": main_invite.get("title") or "основной канал",
+                        "link": MAIN_CHANNEL_INVITE})
     return entries
 
 
@@ -12287,8 +12311,9 @@ async def channels_missing(bot, uid: int) -> list[dict]:
         return hit[1]
     base = await resolve_channel_id(bot)
     invite = await resolve_invite_channel()
+    main_invite = await resolve_main_invite()
     missing = []
-    for e in _channel_entries(base, invite):
+    for e in _channel_entries(base, invite, main_invite):
         try:
             m = await bot.get_chat_member(e["id"], uid)
             ok = m.status in ("member", "administrator", "creator")
@@ -15152,6 +15177,7 @@ async def main():
             if not globals().get("_chan_started"):
                 globals()["_chan_started"] = True
                 asyncio.create_task(resolve_invite_channel())
+                asyncio.create_task(resolve_main_invite())
             if not globals().get("_ghost_hc_started"):
                 globals()["_ghost_hc_started"] = True
                 asyncio.create_task(ghost_health_loop())
