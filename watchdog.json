@@ -77,7 +77,14 @@
    "msg_id": 28112,
    "raw": "https://t.me/topkillchat/28112",
    "status": "alive",
-   "until": 1796654278.17775
+   "until": 1796654278.17775,
+   "meta": {
+    "type": "group",
+    "id": 2846721531,
+    "username": "topkillchat",
+    "title": "чат для доксеров/осинтеров/тролей"
+   },
+   "last_ping": 1796395095.7930279
   }
  ],
  "dead": {
