@@ -323,7 +323,8 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796421649.406927
+   "last_ping": 1796421649.406927,
+   "strikes": 1
   },
   {
    "id": 127,
@@ -554,11 +555,13 @@
    "id": 144,
    "uid": 8305530683,
    "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766487,
-   "raw": "https://t.me/Trip_skanq/766487",
+   "entity": "9242002437",
+   "msg_id": null,
+   "raw": "9242002437",
+   "origin": "https://t.me/Trip_skanq/766487",
    "status": "alive",
-   "until": 1796683372.1835024
+   "admin_only": true,
+   "until": 1796683448.408779
   }
  ],
  "dead": {
