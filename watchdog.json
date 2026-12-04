@@ -57,7 +57,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796409184.0359778
+   "_unres_until": 1796412819.0096033
   },
   {
    "id": 83,
@@ -231,7 +231,14 @@
    "msg_id": null,
    "raw": "@crismas_vpn_bot",
    "status": "alive",
-   "until": 1796668397.1798885
+   "until": 1796668397.1798885,
+   "meta": {
+    "type": "bot",
+    "id": 9023908111,
+    "username": "crismas_vpn_bot",
+    "title": "Crismas VPN"
+   },
+   "last_ping": 1796409198.6351209
   }
  ],
  "dead": {
