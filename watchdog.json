@@ -118,25 +118,6 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796397045.3484435
-  },
-  {
-   "id": 78,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "oKC4RUygbkiPRLbot",
-   "msg_id": null,
-   "raw": "@oKC4RUygbkiPRLbot",
-   "status": "alive",
-   "until": 1796656179.9522026,
-   "meta": {
-    "type": "bot",
-    "id": 9272185764,
-    "username": "oKC4RUygbkiPRLbot",
-    "title": "qpi0uohbkcjzxblcknjhcvxgwh"
-   },
-   "last_ping": 1796397073.7927227,
-   "strikes": 1,
-   "silent": true
   }
  ],
  "dead": {
@@ -149,6 +130,7 @@
   "entity:znakomstva_vseyanr:2132173": 1796389085.1204238,
   "entity:znakomstva_vseyanr:2144149": 1796391919.4390817,
   "entity:zlowcohmjxowgcbot:": 1796394128.95105,
-  "entity:twhrnbjzgpvhfybot:": 1796394675.7779164
+  "entity:twhrnbjzgpvhfybot:": 1796394675.7779164,
+  "entity:okc4ruygbkiprlbot:": 1796397105.3494446
  }
 }
