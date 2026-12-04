@@ -285,7 +285,8 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243
+   "until": 1796676948.093243,
+   "_unres_until": 1796425252.2498376
   },
   {
    "id": 125,
@@ -321,7 +322,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796418041.3506973
+   "last_ping": 1796421649.406927
   },
   {
    "id": 127,
