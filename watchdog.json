@@ -1,5 +1,5 @@
 {
- "seq": 100,
+ "seq": 99,
  "items": [
   {
    "id": 68,
@@ -131,7 +131,8 @@
     "username": "chatik_dnr_lnr",
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
-   "last_ping": 1796407193.3652508
+   "last_ping": 1796407193.3652508,
+   "strikes": 1
   },
   {
    "id": 93,
@@ -234,18 +235,6 @@
    "admin_only": true,
    "until": 1796669021.9409451,
    "_unres_until": 1796413516.3720214
-  },
-  {
-   "id": 100,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "761069964",
-   "msg_id": null,
-   "raw": "761069964",
-   "origin": "https://t.me/yiffchatowo/82233/267932",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796669310.9706676
   }
  ],
  "dead": {
