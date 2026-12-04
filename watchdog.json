@@ -1,5 +1,5 @@
 {
- "seq": 58,
+ "seq": 59,
  "items": [
   {
    "id": 13,
@@ -497,6 +497,16 @@
    "status": "alive",
    "until": 1796610811.5748043,
    "strikes": 1
+  },
+  {
+   "id": 59,
+   "uid": 8558767272,
+   "kind": "entity",
+   "entity": "werconchat",
+   "msg_id": 22395,
+   "raw": "https://t.me/werconchat/22395",
+   "status": "alive",
+   "until": 1796612470.5023875
   }
  ],
  "dead": {
