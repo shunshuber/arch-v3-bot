@@ -1,0 +1,147 @@
+name: dsa-menu-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q aiohttp aiohttp-socks
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+
+          import aiohttp
+          from aiohttp_socks import ProxyConnector
+
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          BASE = "https://telegram.org"
+          KEY = os.environ["CAPMONSTER_KEY"].strip()
+          TARGET = "https://t.me/znakomstva_vseyaNR/2057794"
+
+          async def solve(host, port, action, cdata):
+              task = {"type": "TurnstileTask",
+                      "websiteURL": BASE + "/dsa-report",
+                      "websiteKey": SITEKEY, "userAgent": UA,
+                      "proxyAddress": host, "proxyPort": port,
+                      "proxyType": "SOCKS5"}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": KEY, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  print("cap:", json.dumps(d)[:140], flush=True)
+                  if d.get("errorId"):
+                      return None
+                  for _ in range(30):
+                      await asyncio.sleep(3)
+                      async with s.post(
+                              "https://api.capmonster.cloud/getTaskResult",
+                              json={"clientKey": KEY,
+                                    "taskId": d["taskId"]},
+                              timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          return res["solution"]["token"]
+                      if res.get("errorId"):
+                          print("cap err:", json.dumps(res)[:160], flush=True)
+                          return None
+              return None
+
+          def unalias(opts, raw):
+              inv = {v: k for k, v in
+                     (opts.get("wire", {}).get("envelope") or {}).items()}
+              return {inv.get(k, k): v for k, v in raw.items()}
+
+          async def main():
+              host, port = "31.207.89.159", 1080
+              conn = ProxyConnector.from_url(f"socks5://{host}:{port}",
+                                             rdns=True)
+              s = aiohttp.ClientSession(
+                  connector=conn,
+                  headers={"User-Agent": UA,
+                           "Accept-Language": "en-US,en;q=0.9"},
+                  timeout=aiohttp.ClientTimeout(total=30))
+              try:
+                  async with s.get(BASE + "/dsa-report") as r:
+                      html = await r.text()
+                  print("page:", r.status, len(html), flush=True)
+                  h = re.search(r"hash:\s*'([0-9a-f]+)'", html).group(1)
+                  w = re.search(
+                      r'data-action="([^"]+)"[^>]*data-cdata="([^"]+)"', html)
+                  tok = await solve(host, port, w.group(1), w.group(2))
+                  print("token:", len(tok or ""), flush=True)
+                  if not tok:
+                      return
+                  for i in range(10):
+                      async with s.post(BASE + "/dsa-report/captcha",
+                                        data={"token": tok, "hash": h},
+                                        headers={"X-Requested-With":
+                                                 "XMLHttpRequest"}) as r:
+                          b = await r.text()
+                      print("captcha", i, b[:100], flush=True)
+                      if '"pending"' not in b:
+                          break
+                      await asyncio.sleep(0.6)
+                  async with s.post(BASE + "/dsa-report/auth",
+                                    data={"unauth": "true"},
+                                    headers={"X-Requested-With":
+                                             "XMLHttpRequest"}) as r:
+                      print("auth:", (await r.text())[:100], flush=True)
+                  async with s.get(BASE + "/dsa-report") as r:
+                      p2 = await r.text()
+                  m2 = re.search(r"DSA\.init\((\{.*?\})\);", p2, re.S)
+                  opts = json.loads(m2.group(1))
+                  w = opts.get("wire", {})
+                  data = {opts["params"]["text"]: TARGET,
+                          opts["params"]["files"]: "",
+                          w["method"]: opts["methods"]["sendDialogMessage"],
+                          w["gtag"]: opts.get("gtag", "")}
+                  async with s.post(BASE + opts["apiUrl"], data=data,
+                                    headers={"X-Requested-With":
+                                             "XMLHttpRequest"}) as r:
+                      raw = await r.text()
+                  dec = unalias(opts, json.loads(raw))
+                  html = dec.get("messages_html", "") or ""
+                  print("decoded:", {k: v for k, v in dec.items()
+                                     if k != "messages_html"}, flush=True)
+                  print("HTML LEN:", len(html), flush=True)
+                  for i in range(0, len(html), 3500):
+                      print(f"--- chunk {i} ---", flush=True)
+                      print(html[i:i + 3500], flush=True)
+                  print("--- tags ---", flush=True)
+                  tags = re.findall(r"<[^>]+>", html)
+                  print("TAG COUNT:", len(tags), flush=True)
+                  for t in tags[:120]:
+                      print(t[:200], flush=True)
+                  print("--- option-ish ---", flush=True)
+                  for m in re.finditer(
+                          r"<(\w+)[^>]*(?:radio|option|choice|value|data-opt)"
+                          r"[^>]*>", html, re.I):
+                      print(m.group(0)[:240], flush=True)
+              finally:
+                  await s.close()
+
+          asyncio.run(main())
+          PY
