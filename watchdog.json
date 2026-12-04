@@ -516,8 +516,9 @@
    "raw": "@JOvo8Y7EAK0hoObot",
    "status": "alive",
    "until": 1796638367.8457692,
-   "last_ping": 1796387032.3525763,
-   "_unres_until": 1796383412.1987333
+   "last_ping": 1796387070.1058612,
+   "_unres_until": 1796383412.1987333,
+   "silent": true
   }
  ],
  "dead": {
