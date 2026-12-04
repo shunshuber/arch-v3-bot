@@ -44,7 +44,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796403275.1584866
+   "_unres_until": 1796406885.8219953
   },
   {
    "id": 81,
@@ -93,7 +93,14 @@
    "msg_id": null,
    "raw": "@Snooolz_bot",
    "status": "alive",
-   "until": 1796662447.2745473
+   "until": 1796662447.2745473,
+   "meta": {
+    "type": "bot",
+    "id": 9194136562,
+    "username": "Snooolz_bot",
+    "title": "Q"
+   },
+   "last_ping": 1796403281.5414832
   }
  ],
  "dead": {
