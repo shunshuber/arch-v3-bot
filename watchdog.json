@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796411337.44238
+   "_unres_until": 1796414956.2625155
   },
   {
    "id": 86,
@@ -149,7 +149,8 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796409836.1713738
+   "last_ping": 1796409836.1713738,
+   "strikes": 1
   },
   {
    "id": 99,
@@ -191,7 +192,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819
+   "until": 1796670403.2483819,
+   "_unres_until": 1796414956.3809156
   },
   {
    "id": 102,
@@ -213,7 +215,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670538.5298982
+   "until": 1796670538.5298982,
+   "_unres_until": 1796414949.3899739
   }
  ],
  "dead": {
