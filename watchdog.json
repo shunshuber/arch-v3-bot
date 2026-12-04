@@ -1,5 +1,5 @@
 {
- "seq": 136,
+ "seq": 135,
  "items": [
   {
    "id": 68,
@@ -95,7 +95,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796664475.9126809,
-   "_unres_until": 1796419836.4031436
+   "_unres_until": 1796423495.3761487
   },
   {
    "id": 96,
@@ -287,7 +287,7 @@
    "meta": {
     "type": "account",
     "id": 6044164916,
-    "title": "@retinize"
+    "title": "тимур ньюбеланс"
    },
    "last_ping": 1796417621.3469598
   },
@@ -455,17 +455,14 @@
    "origin": "https://t.me/xosaluchat/25252",
    "status": "alive",
    "admin_only": true,
-   "until": 1796679039.557031
-  },
-  {
-   "id": 136,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "xosaluchat",
-   "msg_id": 25252,
-   "raw": "https://t.me/xosaluchat/25252",
-   "status": "alive",
-   "until": 1796679101.6492407
+   "until": 1796679039.557031,
+   "meta": {
+    "type": "account",
+    "id": 6990399515,
+    "username": "Akana_47",
+    "title": "Aƙαɳα 47 "
+   },
+   "last_ping": 1796419892.5600407
   }
  ],
  "dead": {
