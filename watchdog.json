@@ -1,5 +1,5 @@
 {
- "seq": 73,
+ "seq": 74,
  "items": [
   {
    "id": 68,
@@ -68,6 +68,16 @@
    "last_ping": 1796393842.1369076,
    "silent": true,
    "strikes": 0
+  },
+  {
+   "id": 74,
+   "uid": 9011768346,
+   "kind": "entity",
+   "entity": "topkillchat",
+   "msg_id": 28112,
+   "raw": "https://t.me/topkillchat/28112",
+   "status": "alive",
+   "until": 1796654278.17775
   }
  ],
  "dead": {
