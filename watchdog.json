@@ -1,5 +1,5 @@
 {
- "seq": 122,
+ "seq": 123,
  "items": [
   {
    "id": 68,
@@ -301,6 +301,18 @@
    "raw": "@fastfreezing",
    "status": "alive",
    "until": 1796676785.5145495
+  },
+  {
+   "id": 123,
+   "uid": 8256699454,
+   "kind": "entity",
+   "entity": "9269954163",
+   "msg_id": null,
+   "raw": "9269954163",
+   "origin": "https://t.me/chatik_dnr_lnr/990671",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796676830.6518831
   }
  ],
  "dead": {
