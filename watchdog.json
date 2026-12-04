@@ -1,5 +1,5 @@
 {
- "seq": 123,
+ "seq": 124,
  "items": [
   {
    "id": 68,
@@ -324,6 +324,18 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796417681.3471575
+  },
+  {
+   "id": 124,
+   "uid": 8046739142,
+   "kind": "entity",
+   "entity": "9124546334",
+   "msg_id": null,
+   "raw": "9124546334",
+   "origin": "https://t.me/Trip_skanq/766465",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796676948.093243
   }
  ],
  "dead": {
