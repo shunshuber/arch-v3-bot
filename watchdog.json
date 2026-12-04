@@ -1,5 +1,5 @@
 {
- "seq": 95,
+ "seq": 96,
  "items": [
   {
    "id": 68,
@@ -204,6 +204,16 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796408093.4059634
+  },
+  {
+   "id": 96,
+   "uid": 9166744145,
+   "kind": "entity",
+   "entity": "kindeershop1bbot",
+   "msg_id": null,
+   "raw": "@kindeershop1bbot",
+   "status": "alive",
+   "until": 1796667571.0598717
   }
  ],
  "dead": {
