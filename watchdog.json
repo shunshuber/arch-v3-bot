@@ -101,24 +101,6 @@
     "title": "Q"
    },
    "last_ping": 1796403281.5414832
-  },
-  {
-   "id": 87,
-   "uid": 6981088241,
-   "kind": "entity",
-   "entity": "ksdfljjkldfsbot",
-   "msg_id": null,
-   "raw": "@ksdfljjkldfsbot",
-   "status": "alive",
-   "until": 1796664203.0480917,
-   "meta": {
-    "type": "bot",
-    "id": 9201651132,
-    "username": "ksdfljjkldfsbot",
-    "title": "sdfkl"
-   },
-   "last_ping": 1796405040.9322684,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -136,6 +118,7 @@
   "entity:giyjdda4qc4qzdbot:": 1796399357.6574981,
   "entity:trip_skanq:765938": 1796400756.942663,
   "entity:doxchat2:19172": 1796400876.9446378,
-  "entity:xxketll:": 1796400876.9446378
+  "entity:xxketll:": 1796400876.9446378,
+  "entity:ksdfljjkldfsbot:": 1796405160.9395607
  }
 }
