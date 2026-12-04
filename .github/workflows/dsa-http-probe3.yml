@@ -1,0 +1,285 @@
+name: dsa-http-probe3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q aiohttp aiohttp-socks
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+
+          import aiohttp
+          from aiohttp_socks import ProxyConnector
+
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          BASE = "https://telegram.org"
+          KEY = os.environ["CAPMONSTER_KEY"].strip()
+          PROXIES = [("31.207.89.159", 1080), ("84.205.229.213", 8080),
+                     ("5.255.97.22", 1080)]
+          TARGET = "https://t.me/znakomstva_vseyaNR/2057794"
+          COMPLAINT = ("This channel distributes and sells illegal drugs. "
+                       "The posts contain offers and prices for narcotic "
+                       "substances. Please review and remove this content.")
+
+          async def solve(host, port, action, cdata):
+              task = {"type": "TurnstileTask",
+                      "websiteURL": BASE + "/dsa-report",
+                      "websiteKey": SITEKEY, "userAgent": UA,
+                      "proxyAddress": host, "proxyPort": port,
+                      "proxyType": "SOCKS5"}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": KEY, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  print("  cap create:", json.dumps(d)[:160], flush=True)
+                  if d.get("errorId"):
+                      return None
+                  for _ in range(50):
+                      await asyncio.sleep(3)
+                      async with s.post(
+                              "https://api.capmonster.cloud/getTaskResult",
+                              json={"clientKey": KEY,
+                                    "taskId": d["taskId"]},
+                              timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          return res["solution"]["token"]
+                      if res.get("errorId"):
+                          print("  cap err:", json.dumps(res)[:200], flush=True)
+                          return None
+              return None
+
+          async def bootstrap(host, port):
+              conn = ProxyConnector.from_url(f"socks5://{host}:{port}",
+                                             rdns=True)
+              s = aiohttp.ClientSession(
+                  connector=conn,
+                  headers={"User-Agent": UA,
+                           "Accept-Language": "en-US,en;q=0.9"},
+                  timeout=aiohttp.ClientTimeout(total=45))
+              try:
+                  async with s.get(BASE + "/dsa-report") as r:
+                      html = await r.text()
+                      print("page:", r.status, len(html), flush=True)
+                  if "data-sitekey" not in html:
+                      print("no form on page", flush=True)
+                      await s.close()
+                      return None
+                  m = re.search(r"hash:\s*'([0-9a-f]+)'", html)
+                  w = re.search(
+                      r'data-action="([^"]+)"[^>]*data-cdata="([^"]+)"', html)
+                  if not m or not w:
+                      print("hash/action not found", flush=True)
+                      await s.close()
+                      return None
+                  h, action, cdata = m.group(1), w.group(1), w.group(2)
+                  tok = None
+                  for attempt in range(2):
+                      tok = await solve(host, port, action, cdata)
+                      print("  token len:", len(tok or ""), flush=True)
+                      if tok:
+                          break
+                  if not tok:
+                      await s.close()
+                      return None
+                  state = "pending"
+                  for i in range(20):
+                      async with s.post(
+                              BASE + "/dsa-report/captcha",
+                              data={"token": tok, "hash": h},
+                              headers={"X-Requested-With": "XMLHttpRequest",
+                                       "Referer": BASE + "/dsa-report"}) as r:
+                          body = await r.text()
+                      print("captcha", i, ":", r.status, body[:160],
+                            flush=True)
+                      if '"pending"' not in body:
+                          if '"error"' in body:
+                              await s.close()
+                              return None
+                          break
+                      await asyncio.sleep(0.7)
+                  for i in range(10):
+                      async with s.post(
+                              BASE + "/dsa-report/auth",
+                              data={"unauth": "true"},
+                              headers={"X-Requested-With": "XMLHttpRequest",
+                                       "Referer": BASE + "/dsa-report"}) as r:
+                          body = await r.text()
+                      print("auth", i, ":", r.status, body[:160], flush=True)
+                      if '"ok"' in body:
+                          break
+                      await asyncio.sleep(0.8)
+                  async with s.get(BASE + "/dsa-report") as r:
+                      page2 = await r.text()
+                      print("page2:", r.status, len(page2),
+                            "DSA Bot" in page2, flush=True)
+                  if "DSA Bot" not in page2:
+                      await s.close()
+                      return None
+                  m2 = re.search(r"DSA\.init\((\{.*?\})\);", page2, re.S)
+                  if not m2:
+                      print("DSA.init not found", flush=True)
+                      await s.close()
+                      return None
+                  opts = json.loads(m2.group(1))
+                  print("OPTIONS:", json.dumps(opts)[:900], flush=True)
+                  return s, opts
+              except Exception as e:
+                  print("bootstrap ERR", type(e).__name__, e, flush=True)
+                  try:
+                      await s.close()
+                  except Exception:
+                      pass
+                  return None
+
+          def unalias(opts, raw):
+              env = opts.get("wire", {}).get("envelope") or {}
+              inv = {v: k for k, v in env.items()}
+              return {inv.get(k, k): v for k, v in raw.items()}
+
+          async def post_api(s, opts, method, **params):
+              data = {}
+              for k, v in params.items():
+                  data[opts.get("params", {}).get(k, k)] = v
+              w = opts.get("wire", {})
+              data[w.get("method", "method")] = \
+                  opts.get("methods", {}).get(method, method)
+              data[w.get("gtag", "gtag")] = opts.get("gtag", "")
+              url = BASE + opts["apiUrl"]
+              async with s.post(url, data=data,
+                                headers={"X-Requested-With": "XMLHttpRequest",
+                                         "Referer": BASE + "/dsa-report"}) as r:
+                  txt = await r.text()
+                  print("api", method, r.status, txt[:2400], flush=True)
+                  return unalias(opts, json.loads(txt)), txt
+
+          def radios(html, opts):
+              name = opts.get("params", {}).get("opt", "opt")
+              out = []
+              for m in re.finditer(r"<input[^>]*>", html, re.I):
+                  tag = m.group(0)
+                  if "radio" not in tag.lower():
+                      continue
+                  val = re.search(r'value="([^"]*)"', tag)
+                  label = ""
+                  tail = html[m.end():m.end() + 500]
+                  lm = re.search(r"<label[^>]*>(.*?)</label>", tail, re.S | re.I)
+                  if lm:
+                      label = " ".join(
+                          re.sub(r"<[^>]+>", " ", lm.group(1)).split())
+                  out.append({"value": val.group(1) if val else "",
+                              "label": label, "name": name})
+              return out
+
+          def plain(dec):
+              html = dec.get("messages_html", "") or ""
+              txt = re.sub(r"<[^>]+>", " ", html)
+              return " ".join(txt.split())
+
+          def pick(options, needles):
+              for need in needles:
+                  for o in options:
+                      if need in o["label"].lower():
+                          return o
+              return None
+
+          async def main():
+              boot = None
+              for host, port in PROXIES:
+                  print("== proxy", host, port, flush=True)
+                  boot = await bootstrap(host, port)
+                  if boot:
+                      print("AUTHED via", host, port, flush=True)
+                      break
+              if not boot:
+                  print("NO PROXY WORKED", flush=True)
+                  return
+              s, opts = boot
+              w = opts.get("wire", {})
+              try:
+                  dec, _ = await post_api(s, opts, "sendDialogMessage",
+                                          text=TARGET, files="")
+                  print("decoded keys:", list(dec.keys()), flush=True)
+                  print("TEXT:", plain(dec)[:1200], flush=True)
+                  html = dec.get("messages_html", "") or ""
+                  rds = radios(html, opts)
+                  print("RADIOS:", json.dumps(rds, ensure_ascii=False)[:1500],
+                        flush=True)
+                  open("/tmp/dsa_step1.html", "w",
+                       encoding="utf-8").write(html)
+
+                  step = 0
+                  while step < 8:
+                      step += 1
+                      need_text = dec.get("need_text_reply")
+                      need_restart = dec.get("need_restart")
+                      print(f"-- step {step}: text={need_text} "
+                            f"restart={need_restart} "
+                            f"captcha={dec.get('need_captcha_reply')}",
+                            flush=True)
+                      if need_restart:
+                          print("RESTART FLAG — dialog finished", flush=True)
+                          break
+                      html = dec.get("messages_html", "") or ""
+                      rds = radios(html, opts)
+                      if rds:
+                          print("RADIOS:", json.dumps(rds, ensure_ascii=False)
+                                [:1200], flush=True)
+                          choice = pick(rds, ["illegal goods", "drugs",
+                                              "narcotic", "other"])
+                          if not choice:
+                              print("NO MATCHING RADIO — stop", flush=True)
+                              break
+                          print("PICK:", choice, flush=True)
+                          hid = re.search(
+                              r'<input[^>]*name="' +
+                              re.escape(w.get("msg_id", "msg_id")) +
+                              r'"[^>]*value="([^"]*)"', html)
+                          print("msg_id:", hid.group(1) if hid else None,
+                                flush=True)
+                          dec, _ = await post_api(
+                              s, opts, "selectDialogOption",
+                              msg_id=hid.group(1) if hid else "",
+                              opt=choice["value"])
+                          print("TEXT:", plain(dec)[:900], flush=True)
+                          continue
+                      if need_text:
+                          dec, _ = await post_api(
+                              s, opts, "sendDialogMessage",
+                              text=COMPLAINT, files="")
+                          print("TEXT:", plain(dec)[:900], flush=True)
+                          continue
+                      print("NO ACTION KNOWN — stop", flush=True)
+                      break
+                  print("FINAL:", json.dumps(dec, ensure_ascii=False)[:1500],
+                        flush=True)
+              finally:
+                  await s.close()
+
+          asyncio.run(main())
+          PY
