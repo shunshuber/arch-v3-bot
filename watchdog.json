@@ -1,5 +1,5 @@
 {
- "seq": 140,
+ "seq": 141,
  "items": [
   {
    "id": 68,
@@ -523,6 +523,18 @@
    "raw": "https://t.me/chatik_dnr_lnr/990728",
    "status": "alive",
    "until": 1796682349.5895452
+  },
+  {
+   "id": 141,
+   "uid": 5973077171,
+   "kind": "entity",
+   "entity": "Lerchik_uy",
+   "msg_id": null,
+   "raw": "@Lerchik_uy",
+   "origin": "https://t.me/chatik_dnr_lnr/990728",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796682450.9128866
   }
  ],
  "dead": {
