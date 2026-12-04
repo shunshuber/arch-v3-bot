@@ -1,5 +1,5 @@
 {
- "seq": 73,
+ "seq": 72,
  "items": [
   {
    "id": 68,
@@ -75,19 +75,14 @@
    "msg_id": 765938,
    "raw": "https://t.me/Trip_skanq/765938",
    "status": "alive",
-   "until": 1796652976.7283666
-  },
-  {
-   "id": 73,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "9065684064",
-   "msg_id": null,
-   "raw": "9065684064",
-   "origin": "https://t.me/Trip_skanq/765938",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796653031.6572402
+   "until": 1796652976.7283666,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796393828.9398727
   }
  ],
  "dead": {
