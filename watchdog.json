@@ -315,20 +315,6 @@
    "_unres_until": 1796386491.9570527
   },
   {
-   "id": 45,
-   "uid": 8558767272,
-   "kind": "entity",
-   "entity": "BishkekKyrgyzstanZnakomstva",
-   "msg_id": 44449,
-   "raw": "https://t.me/BishkekKyrgyzstanZnakomstva/44449",
-   "status": "alive",
-   "until": 1796566624.691269,
-   "last_ping": 1796312238.791574,
-   "_unres_until": 1796382688.8456876,
-   "silent": true,
-   "strikes": 1
-  },
-  {
    "id": 46,
    "uid": 8558767272,
    "kind": "entity",
@@ -538,6 +524,7 @@
   "entity:atomanenoo:": 1796218899.9350364,
   "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358,
   "entity:wkptzldliif3tmbot:": 1796359842.7390862,
-  "entity:sherlock_lshevojcv_bot:": 1796369037.4038985
+  "entity:sherlock_lshevojcv_bot:": 1796369037.4038985,
+  "entity:bishkekkyrgyzstanznakomstva:44449": 1796383233.9526677
  }
 }
