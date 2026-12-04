@@ -9,7 +9,14 @@
    "msg_id": 2144149,
    "raw": "https://t.me/znakomstva_vseyaNR/2144149",
    "status": "alive",
-   "until": 1796649050.5324059
+   "until": 1796649050.5324059,
+   "meta": {
+    "type": "group",
+    "id": 2406937554,
+    "username": "znakomstva_vseyaNR",
+    "title": "❤️‍🔥 ЗНАКОМСТВА 18+ ДОНЕЦК | ШАХТЕРСК | ГОРЛОВКА❤️‍🔥"
+   },
+   "last_ping": 1796389969.031919
   },
   {
    "id": 68,
@@ -21,7 +28,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2144149",
    "status": "alive",
    "admin_only": true,
-   "until": 1796649138.273339
+   "until": 1796649138.273339,
+   "_unres_until": 1796393584.1192322
   }
  ],
  "dead": {
