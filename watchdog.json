@@ -1,5 +1,5 @@
 {
- "seq": 108,
+ "seq": 109,
  "items": [
   {
    "id": 68,
@@ -220,6 +220,18 @@
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
    "last_ping": 1796414442.8156981
+  },
+  {
+   "id": 109,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "9062540003",
+   "msg_id": null,
+   "raw": "9062540003",
+   "origin": "https://t.me/chatik_dnr_lnr/990304",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796673722.9681482
   }
  ],
  "dead": {
