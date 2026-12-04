@@ -505,16 +505,6 @@
    "until": 1796620707.415531,
    "last_ping": 1796365207.052932,
    "_unres_until": 1796371875.9150918
-  },
-  {
-   "id": 63,
-   "uid": 7215797490,
-   "kind": "entity",
-   "entity": "vlada4",
-   "msg_id": 601837,
-   "raw": "https://t.me/vlada4/601837",
-   "status": "alive",
-   "until": 1796628359.7041688
   }
  ],
  "dead": {
