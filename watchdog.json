@@ -444,16 +444,6 @@
     "title": "ＤＥＮＤＩ ＭＡＲＫＥＴ"
    },
    "last_ping": 1796419660.5107129
-  },
-  {
-   "id": 134,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "xosaluchat",
-   "msg_id": 25252,
-   "raw": "https://t.me/xosaluchat/25252",
-   "status": "alive",
-   "until": 1796678983.7148216
   }
  ],
  "dead": {
