@@ -135,24 +135,6 @@
    "last_ping": 1796408453.4240026
   },
   {
-   "id": 98,
-   "uid": 6044164916,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766319,
-   "raw": "https://t.me/Trip_skanq/766319",
-   "status": "alive",
-   "until": 1796668920.3752122,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796409836.1713738,
-   "strikes": 1
-  },
-  {
    "id": 99,
    "uid": 6044164916,
    "kind": "entity",
@@ -203,7 +185,14 @@
    "msg_id": 989850,
    "raw": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
-   "until": 1796670439.1947536
+   "until": 1796670439.1947536,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   },
+   "last_ping": 1796411413.0838654
   },
   {
    "id": 103,
@@ -242,6 +231,7 @@
   "entity:trip_skanq:766307": 1796410228.5309505,
   "entity:topkillchat:28112": 1796410301.6373887,
   "entity:chatik_dnr_lnr:989379": 1796410301.6373887,
-  "entity:freecp333:7": 1796410301.6373887
+  "entity:freecp333:7": 1796410301.6373887,
+  "entity:trip_skanq:766319": 1796411413.0838654
  }
 }
