@@ -1,0 +1,117 @@
+name: dsa-http-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q aiohttp aiohttp-socks
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+
+          import aiohttp
+          from aiohttp_socks import ProxyConnector
+
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          PX_HOST, PX_PORT = "84.205.229.213", 8080
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          BASE = "https://telegram.org"
+          KEY = os.environ["CAPMONSTER_KEY"].strip()
+
+          async def solve(action, cdata):
+              task = {"type": "TurnstileTask", "websiteURL": BASE + "/dsa-report",
+                      "websiteKey": SITEKEY, "userAgent": UA,
+                      "proxyAddress": PX_HOST, "proxyPort": PX_PORT,
+                      "proxyType": "SOCKS5"}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": KEY, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  print("cap create:", json.dumps(d)[:200], flush=True)
+                  if d.get("errorId"):
+                      return None
+                  for _ in range(40):
+                      await asyncio.sleep(3)
+                      async with s.post("https://api.capmonster.cloud/getTaskResult",
+                                        json={"clientKey": KEY,
+                                              "taskId": d["taskId"]},
+                                        timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          return res["solution"]["token"]
+                      if res.get("errorId"):
+                          print("cap err:", json.dumps(res)[:200], flush=True)
+                          return None
+              return None
+
+          async def main():
+              conn = ProxyConnector.from_url(f"socks5://{PX_HOST}:{PX_PORT}",
+                                             rdns=True)
+              async with aiohttp.ClientSession(
+                      connector=conn,
+                      headers={"User-Agent": UA,
+                               "Accept-Language": "en-US,en;q=0.9"},
+                      timeout=aiohttp.ClientTimeout(total=40)) as s:
+                  async with s.get(BASE + "/dsa-report") as r:
+                      html = await r.text()
+                      print("page:", r.status, len(html), flush=True)
+                  m = re.search(r"hash:\s*'([0-9a-f]+)'", html)
+                  print("hash:", m.group(1) if m else None, flush=True)
+                  w = re.search(r'data-action="([^"]+)"[^>]*data-cdata="([^"]+)"',
+                                html)
+                  action = w.group(1) if w else None
+                  cdata = w.group(2) if w else None
+                  print("action/cdata:", action, cdata, flush=True)
+                  tok = await solve(action, cdata)
+                  print("token len:", len(tok or ""), flush=True)
+                  if not tok:
+                      return
+                  async with s.post(BASE + "/dsa-report/captcha",
+                                    data={"token": tok, "hash": m.group(1)},
+                                    headers={"X-Requested-With": "XMLHttpRequest",
+                                             "Referer": BASE + "/dsa-report"}) as r:
+                      print("captcha:", r.status, (await r.text())[:200], flush=True)
+                  async with s.post(BASE + "/dsa-report/auth",
+                                    data={"unauth": "true"},
+                                    headers={"X-Requested-With": "XMLHttpRequest",
+                                             "Referer": BASE + "/dsa-report"}) as r:
+                      print("auth:", r.status, (await r.text())[:200], flush=True)
+                  async with s.get(BASE + "/dsa-report") as r:
+                      page2 = await r.text()
+                      print("page2:", r.status, len(page2), flush=True)
+                  for pat in ("DSA.init", "DSA Bot", "apiUrl", "init_hash",
+                              "data-init-hash"):
+                      i = page2.find(pat)
+                      print(f"--- {pat} @ {i} ---", flush=True)
+                      if i > 0:
+                          print(page2[max(0, i - 300):i + 900]
+                                .replace("\n", " ")[:1100], flush=True)
+                  m2 = re.search(r"DSA\.init\((\{.*?\})\);", page2, re.S)
+                  print("OPTIONS:", (m2.group(1)[:3000] if m2 else "NOT FOUND"),
+                        flush=True)
+
+          asyncio.run(main())
+          PY
