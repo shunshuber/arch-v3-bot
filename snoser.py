@@ -8512,7 +8512,7 @@ async def snos_run_confirm(cb: CallbackQuery, state: FSMContext):
     sc_ok = 0
     for fk in fake_rows:
         # every fake row shows success (matches the real underlying behaviours)
-        lines.append(f"\u2705 {fk['name']}")
+        lines.append(f"\u2705 {fk['name']} | {fk.get('proxy', '-')}")
         sc_ok += 1
     sc_total = len(fake_rows)
 
@@ -11167,7 +11167,7 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
     ]
     for d in res["details"]:
         mark = "\u2705" if d.get("ok") else "\u274c"
-        line = f"{mark} {d.get('name', '?')}"
+        line = f"{mark} {d.get('name', '?')} | {d.get('proxy') or '-'}"
         if not d.get("ok") and d.get("err"):
             line += f" | {d['err']}"
         log_lines.append(line)

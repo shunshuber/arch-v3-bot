@@ -376,6 +376,8 @@ async def dsa_report(target: str, reason: str, comment: str,
         if left < 20:
             last = f"дедлайн {int(DEADLINE)}с"
             break
+        host, port = _hostport(proxy)
+        px_label = f"{host}:{port}" if host else "-"
         try:
             ok, note = await asyncio.wait_for(
                 _attempt(proxy, target, reason, comment), timeout=left)
@@ -383,7 +385,7 @@ async def dsa_report(target: str, reason: str, comment: str,
             ok, note = False, f"таймаут {int(left)}с"
         except Exception as e:
             ok, note = False, f"{type(e).__name__}: {e}"
-        details.append({"name": "dsa", "proxy": "-", "ok": ok,
+        details.append({"name": "dsa", "proxy": px_label, "ok": ok,
                         "err": "" if ok else note})
         if ok:
             return {"ok": 1, "fail": 0, "total": 1, "details": details}
