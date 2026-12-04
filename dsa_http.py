@@ -224,25 +224,40 @@ def _dbg(label: str, dec: dict) -> None:
     print(f"[dsa] text: {txt[:500]!r}", flush=True)
 
 
+SCAM_KIND = ["fraudulent sales", "phishing", "other", "not applicable",
+             "prefer not to answer", "decline to answer",
+             "i'd rather not say"]
+EXPLAIN = ["none of the above", "not applicable",
+           "it's not illegal, but i want it removed"]
+CONFIRM = ["yes, submit", "submit", "yes", "confirm", "send",
+           "done", "report"]
+
+
 def _wanted(reason: str, question: str,
             reason_picked: bool) -> list[str] | None:
     """Next option set. The menu order and even labels shuffle between
     renders, so navigation goes by the question text. Scam or spam asks a
-    second-level 'kind of scam' submenu before the free-text step."""
+    second-level 'kind of scam' submenu, then an EU-law explanation with
+    the comment box, before the report goes out."""
     if not reason_picked:
         return REASON_LABELS.get(reason) or REASON_LABELS["other"]
-    low = question
-    if any(w in low for w in ("kind of scam", "type of scam")):
-        return ["fraudulent sales", "phishing", "other",
-                "prefer not to answer", "i'd rather not say"]
-    if any(w in low for w in ("explain", "message box",
-                              "member state law")):
-        return ["none of the above", "not applicable"]
-    if any(w in low for w in ("confirm", "submit", "are you sure",
-                              "send the report", "do you want to send")):
-        return ["yes, submit", "submit", "yes", "confirm", "send",
-                "done", "report"]
+    if any(w in question for w in ("kind of scam", "type of scam")):
+        return SCAM_KIND
+    if any(w in question for w in ("explain", "message box",
+                                   "member state law")):
+        return EXPLAIN
+    if any(w in question for w in ("confirm", "submit", "are you sure",
+                                   "send the report",
+                                   "do you want to send")):
+        return CONFIRM
     return None
+
+
+def _text_first(question: str) -> bool:
+    """The legal-ground step wants the explanation typed before its
+    option is picked; other menus reject plain text ('use buttons')."""
+    return ("explain" in question or "message box" in question
+            or "member state law" in question)
 
 
 async def _dialog(s: aiohttp.ClientSession, opts: dict, target: str,
@@ -262,14 +277,18 @@ async def _dialog(s: aiohttp.ClientSession, opts: dict, target: str,
         if form:
             wanted = _wanted(reason, question, reason_picked)
             if wanted is None:
+                # after a rejected input the bot re-renders the menu
+                # without the question line — match by options only
+                for fallback in (SCAM_KIND, EXPLAIN, CONFIRM):
+                    if _pick(form, fallback):
+                        wanted = fallback
+                        break
+            if wanted is None:
                 return False, "неизв. шаг: " + question[:70]
             opt = _pick(form, wanted)
             if opt is None:
                 return False, f"нет опции ({wanted[0]})"
-            # the legal-ground step asks for the explanation text first;
-            # the menu stays on screen for the pick afterwards
-            if (dec.get("need_text_reply") and reason_picked
-                    and not sent_text):
+            if _text_first(question) and reason_picked and not sent_text:
                 dec = await _api(s, opts, "sendDialogMessage",
                                  {"text": comment[:190]})
                 sent_text = True
