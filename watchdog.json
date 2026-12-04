@@ -142,7 +142,14 @@
    "msg_id": null,
    "raw": "https://t.me/freecp333",
    "status": "alive",
-   "until": 1796665182.0975914
+   "until": 1796665182.0975914,
+   "meta": {
+    "type": "channel",
+    "id": 6005126714,
+    "username": "freecp333",
+    "title": "FREE CHILD PORN"
+   },
+   "last_ping": 1796405988.6543753
   }
  ],
  "dead": {
