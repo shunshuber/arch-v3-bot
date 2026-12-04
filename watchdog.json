@@ -30,7 +30,8 @@
     "title": "чат доксеров"
    },
    "last_ping": 1796395935.2353637,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 71,
@@ -50,7 +51,8 @@
     "title": "m"
    },
    "last_ping": 1796395930.3629339,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 74,
@@ -68,7 +70,8 @@
     "title": "чат для доксеров/осинтеров/тролей"
    },
    "last_ping": 1796395929.0187647,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 75,
