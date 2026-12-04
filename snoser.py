@@ -8386,7 +8386,7 @@ async def snos_run_confirm(cb: CallbackQuery, state: FSMContext):
         return await run_snos_flow(cb, username, phone, progress)
 
     progress = {"step": "\u23f3 \u041f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430"}
-    task = track_report("session", snos_task())
+    task = track_report("session", snos_task(), target=username)
     if task is None:
         await cb.message.answer(
             _cx(method_busy_wait_text("session",
@@ -8561,6 +8561,88 @@ def load_watch() -> dict:
         return json.loads(WATCH_FILE.read_text(encoding="utf-8"))
     except Exception:
         return {"seq": 0, "items": []}
+
+
+# ── kill notices ────────────────────────────────────────
+# confirmed death of a watched target is posted to the public log channel
+KILL_CHANNEL_ID = int(os.getenv("KILL_CHANNEL_ID") or "-1004458766049")
+TARGET_STATS_FILE = Path(__file__).parent / "target_stats.json"
+# last known type/id/username per target, filled by every successful probe
+_WATCH_META: dict[str, dict] = {}
+
+
+def _target_key(raw) -> str:
+    return str(raw or "").strip().lstrip("@").lower()
+
+
+def _watch_meta_put(raw, **kw) -> None:
+    key = _target_key(raw)
+    if not key:
+        return
+    rec = _WATCH_META.get(key) or {}
+    rec.update({k: v for k, v in kw.items() if v is not None})
+    _WATCH_META[key] = rec
+
+
+def _watch_meta_entity(raw, ent) -> None:
+    from telethon.tl.types import User as _U
+    try:
+        if isinstance(ent, _U):
+            _watch_meta_put(raw, type="bot" if ent.bot else "account",
+                            id=ent.id, username=ent.username,
+                            title=getattr(ent, "first_name", None))
+        else:
+            typ = ("channel" if getattr(ent, "broadcast", False)
+                   else "group")
+            _watch_meta_put(raw, type=typ, id=getattr(ent, "id", None),
+                            username=getattr(ent, "username", None),
+                            title=getattr(ent, "title", None))
+    except Exception:
+        pass
+
+
+def _watch_meta_invite(raw, inv) -> None:
+    chat = getattr(inv, "chat", None)
+    if chat is not None:
+        _watch_meta_entity(raw, chat)
+        return
+    typ = ("channel" if getattr(inv, "broadcast", False) else "group")
+    _watch_meta_put(raw, type=typ, title=getattr(inv, "title", None))
+
+
+def _target_stat_add(raw, ok: int = 0, fail: int = 0) -> None:
+    """Accumulate sent/failed complaints per target for the kill notice."""
+    key = _target_key(raw)
+    if not key:
+        return
+    data = {}
+    try:
+        if TARGET_STATS_FILE.exists():
+            data = json.loads(TARGET_STATS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        data = {}
+    rec = data.get(key) or {}
+    rec["ok"] = int(rec.get("ok") or 0) + max(0, int(ok or 0))
+    rec["fail"] = int(rec.get("fail") or 0) + max(0, int(fail or 0))
+    rec["last"] = int(time.time())
+    data[key] = rec
+    txt = json.dumps(data, ensure_ascii=False, indent=1)
+    try:
+        _atomic_write_text(TARGET_STATS_FILE, txt)
+        # runner restarts wipe the working copy: counters must survive
+        commit_file_to_repo("target_stats.json", "target stats", cooldown=180)
+    except Exception:
+        pass
+
+
+def _target_stat_get(raw) -> tuple[int, int]:
+    key = _target_key(raw)
+    try:
+        rec = (json.loads(TARGET_STATS_FILE.read_text(encoding="utf-8"))
+               .get(key) or {})
+        return int(rec.get("ok") or 0), int(rec.get("fail") or 0)
+    except Exception:
+        return 0, 0
 
 
 def _watch_key(it: dict) -> str:
@@ -8762,7 +8844,8 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
             return "error", "сессия не авторизована", True
         if kind == "invite":
             try:
-                await client(CheckChatInviteRequest(hash=entity))
+                inv = await client(CheckChatInviteRequest(hash=entity))
+                _watch_meta_invite(entity, inv)
                 return "alive", "", False
             except (_wterr.InviteHashExpiredError, _wterr.InviteHashInvalidError):
                 return "dead", "приглашение недействительно", False
@@ -8771,6 +8854,7 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
             return "error", "приглашение не проверено", False
         try:
             ent = await client.get_entity(entity)
+            _watch_meta_entity(entity, ent)
         except (_wterr.UsernameNotOccupiedError, _wterr.UsernameInvalidError):
             return "dead", "username не существует", False
         except (_wterr.UserDeactivatedError, _wterr.UserDeactivatedBanError):
@@ -8989,6 +9073,93 @@ async def _watch_notify_dead(it: dict, st: str, reason: str) -> None:
         await _admin_send(text + "\n👤 владелец: " + _owner_tag(uid))
 
 
+async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
+    """One line into the public log channel when a watched target dies."""
+    ent = it.get("entity")
+    meta = it.get("meta") or _WATCH_META.get(_target_key(ent)) or {}
+    type_map = {
+        "bot": "\u0411\u043e\u0442",
+        "account": "\u0410\u043a\u043a\u0430\u0443\u043d\u0442",
+        "channel": "\u041a\u0430\u043d\u0430\u043b",
+        "group": "\u0413\u0440\u0443\u043f\u043f\u0430",
+    }
+    if st == "msg_gone":
+        kind = "\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435"
+    else:
+        kind = type_map.get(str(meta.get("type") or ""), "")
+        if not kind and re.fullmatch(r"-100\d+", str(ent or "")):
+            kind = "\u041a\u0430\u043d\u0430\u043b"
+        if not kind:
+            if it.get("kind") == "invite":
+                kind = "\u0413\u0440\u0443\u043f\u043f\u0430/\u043a\u0430\u043d\u0430\u043b"
+            elif it.get("kind") == "url":
+                kind = "\u041f\u043e\u0441\u0442/\u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435"
+            elif it.get("msg_id"):
+                kind = "\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435"
+            else:
+                kind = "\u0410\u043a\u043a\u0430\u0443\u043d\u0442"
+
+    raw = str(ent or it.get("raw") or "")
+    uname = str(meta.get("username") or "").strip().lstrip("@")
+    if not uname and it.get("kind") == "entity":
+        cand = raw.lstrip("@")
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", cand):
+            uname = cand
+    tid = meta.get("id")
+    if tid is None and re.fullmatch(r"-?\d+", raw):
+        tid = raw
+
+    link = ""
+    if uname:
+        link = f"https://t.me/{uname}"
+        if it.get("msg_id"):
+            link += f"/{it['msg_id']}"
+    elif tid is not None and str(tid).startswith("-100"):
+        link = f"https://t.me/c/{abs(int(tid)) - 1000000000000}"
+        if it.get("msg_id"):
+            link += f"/{it['msg_id']}"
+
+    ok_n, fail_n = _target_stat_get(ent)
+    shown = (f"@{uname}" if uname else
+             (str(meta.get("title") or "") if str(raw).lstrip("-").isdigit()
+              else (raw or "")) or "\u2014")
+    who = html_mod.escape(shown)
+    tid_s = html_mod.escape(str(tid)) if tid is not None else "\u2014"
+    link_s = html_mod.escape(link) if link else "\u2014"
+    body = bq(
+        "<b>\u0422\u0438\u043f:</b> <b>" + kind + "</b>\n"
+        + "<b>\u042e\u0437\u0435\u0440\u043d\u0435\u0439\u043c:</b> <b>" + who
+        + "</b> &amp; <b>" + tid_s + "</b> &amp; <b>" + link_s + "</b>\n"
+        + "<b>\u041e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e:</b> <b>"
+        + str(ok_n) + "</b> \U0001f7e2, <b>" + str(fail_n)
+        + "</b> \U0001f534.")
+    bot_name = globals().get("ARCH_BOT_USERNAME") or NAME
+    text = ("\U0001f4a3 <b>\u0426\u0435\u043b\u044c \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0430:</b>\n"
+            + body
+            + "\n\n<b>\u0411\u043e\u0442:</b> <b>"
+            + html_mod.escape(f"{NAME} (@{bot_name})") + "</b>")
+    sent = False
+    if _BOT is not None:
+        try:
+            await _BOT.send_message(KILL_CHANNEL_ID, text,
+                                    parse_mode=ParseMode.HTML,
+                                    disable_web_page_preview=True)
+            sent = True
+        except Exception as e:
+            log.warning("kill channel post failed: %s", e)
+    if not sent:
+        try:
+            sent = await send_main(KILL_CHANNEL_ID, text,
+                                   parse_mode=ParseMode.HTML,
+                                   disable_web_page_preview=True)
+        except Exception as e:
+            log.warning("kill channel fallback failed: %s", e)
+    if sent:
+        log.info("kill notice posted: %s (%s)", ent, kind)
+    else:
+        log.warning("kill notice NOT delivered: %s", ent)
+
+
 async def watch_sweep() -> None:
     d = load_watch()
     now = time.time()
@@ -9023,6 +9194,10 @@ async def watch_sweep() -> None:
                 changed = True
             if cur.get("status") != "alive":
                 cur["status"] = "alive"
+                changed = True
+            _meta = _WATCH_META.get(_target_key(cur.get("entity")))
+            if _meta and cur.get("meta") != _meta:
+                cur["meta"] = _meta
                 changed = True
             cur.pop("_gone_at", None)
             last = float(cur.get("last_ping") or 0)
@@ -9072,6 +9247,7 @@ async def watch_sweep() -> None:
         save_watch(d, force=bool(deaths))
     for cur, st, reason in to_notify:
         await _watch_notify_dead(cur, st, reason)
+        await _kill_channel_notify(cur, st, reason)
     for cur in pings:
         await _watch_notify_alive(cur)
 
@@ -10004,7 +10180,23 @@ async def _capped(method: str, coro, cap: int):
     raise asyncio.TimeoutError(f"{method}: {cap}s cap")
 
 
-def track_report(method: str, coro) -> asyncio.Task | None:
+async def _stats_wrap(method: str, coro, cap: int, target: str):
+    try:
+        res = await _capped(method, coro, cap)
+    except Exception:
+        if target:
+            _target_stat_add(target, 0, 1)
+        raise
+    if target:
+        if isinstance(res, dict):
+            _target_stat_add(target, res.get("ok") or 0, res.get("fail") or 0)
+        elif isinstance(res, (list, tuple)):
+            _ok = sum(1 for r in res if isinstance(r, dict) and r.get("ok"))
+            _target_stat_add(target, _ok, len(res) - _ok)
+    return res
+
+
+def track_report(method: str, coro, target: str = "") -> asyncio.Task | None:
     """Claim the method slot atomically; None = ask the user to wait."""
     if method_busy(method):
         try:
@@ -10012,7 +10204,8 @@ def track_report(method: str, coro) -> asyncio.Task | None:
         except Exception:
             pass
         return None
-    task = asyncio.create_task(_capped(method, coro, method_cap(method)))
+    task = asyncio.create_task(
+        _stats_wrap(method, coro, method_cap(method), target))
     METHOD_BUSY[method] = task
 
     def _release(done: asyncio.Task) -> None:
@@ -10119,7 +10312,8 @@ async def got_target(msg: Message, state: FSMContext):
             await msg.answer(_block, parse_mode=ParseMode.HTML)
             return
         _acct_task = track_report("account", fire_account_strike(
-            target["entity"], PROFILE_REPORT_TEXT, reason_key="spam"))
+            target["entity"], PROFILE_REPORT_TEXT, reason_key="spam"),
+            target=target["entity"])
         if _acct_task is None:
             await msg.answer(_cx(method_busy_wait_text(
                 "account", "и пришли цель ещё раз.")), parse_mode=ParseMode.HTML)
@@ -10623,21 +10817,25 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             log.warning("auto-watch add failed: %s", _wa_err)
 
     if data["method"] == "code":
-        report_task = track_report(data["method"], code_flood(t["entity"]))
+        report_task = track_report(data["method"], code_flood(t["entity"]),
+                                   target=tgt_raw)
     elif data["method"] == "mail":
         report_task = track_report(data["method"], mail_bulk_send(
-            tgt_raw, data["reason"]))
+            tgt_raw, data["reason"]), target=tgt_raw)
     elif is_web:
         report_task = track_report(data["method"],
-            fire_web_reports(tgt_raw, r["l"], c, data["reason"]))
+            fire_web_reports(tgt_raw, r["l"], c, data["reason"]),
+            target=tgt_raw)
     elif str(data["method"]).startswith("reg_"):
         report_task = track_report(data["method"],
             fire_regulator(str(data["method"])[4:], tgt_raw,
-                           data.get("reason") or "other", c))
+                           data.get("reason") or "other", c),
+            target=tgt_raw)
     elif data["method"] == "channel":
         report_task = track_report(data["method"],
             fire_channel_reports(t["entity"], data["reason"], c,
-                                 t.get("msg_id"), variants))
+                                 t.get("msg_id"), variants),
+            target=t["entity"])
     elif data["method"] == "message":
         if not t.get("msg_id"):
             await cb.message.answer("Нужна ссылка на сообщение")
@@ -10645,14 +10843,16 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             return
         report_task = track_report(data["method"],
             fire_message_reports(t["entity"], c, t["msg_id"], variants,
-                                 (data.get("reason") or "")))
+                                 (data.get("reason") or "")),
+            target=t["entity"])
     elif data["method"] == "session":
         report_task = track_report(data["method"],
             fire_session_snos(t["entity"], t.get("phone", ""),
-                              cb.from_user.id if cb.from_user else 0))
+                              cb.from_user.id if cb.from_user else 0),
+            target=t["entity"])
     elif data["method"] == "telegraph":
         report_task = track_report(data["method"],
-            fire_telegraph_snos(tgt_raw, c))
+            fire_telegraph_snos(tgt_raw, c), target=tgt_raw)
     elif data["method"] == "dsa":
         async def _dsa_sim():
             await asyncio.sleep(90)   # имитация работы DSA-отправки
@@ -10678,24 +10878,28 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         report_task = track_report(data["method"],
             fire_account_strike(
                 t["entity"], c,
-                reason_key=data.get("reason", "spam")))
+                reason_key=data.get("reason", "spam")),
+            target=t["entity"])
     elif data["method"] == "combined":
         report_task = track_report(data["method"],
             fire_combined(
                 t["entity"], c,
                 reason_key=data.get("reason", "spam"),
                 msg_id=t.get("msg_id"),
-                variants=variants))
+                variants=variants),
+            target=t["entity"])
     elif data["method"] == "auto":
         report_task = track_report(data["method"],
             fire_auto(
                 t["entity"], c,
                 reason_key=data.get("reason", "spam"),
-                variants=variants))
+                variants=variants),
+            target=t["entity"])
     else:
         report_task = track_report(data["method"],
             fire_reports(t["entity"], data["reason"], c,
-                         t.get("msg_id"), data["method"], variants))
+                         t.get("msg_id"), data["method"], variants),
+            target=t["entity"])
 
     if report_task is None:
         await cb.message.answer(
