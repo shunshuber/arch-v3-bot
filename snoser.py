@@ -10596,6 +10596,7 @@ async def _stats_wrap(method: str, coro, cap: int, target: str):
     except Exception:
         if target:
             _target_stat_add(target, 0, 1)
+        _user_stat_add(0)
         raise
     if target:
         if isinstance(res, dict):
@@ -10603,6 +10604,12 @@ async def _stats_wrap(method: str, coro, cap: int, target: str):
         elif isinstance(res, (list, tuple)):
             _ok = sum(1 for r in res if isinstance(r, dict) and r.get("ok"))
             _target_stat_add(target, _ok, len(res) - _ok)
+    _ok = 0
+    if isinstance(res, dict):
+        _ok = int(res.get("ok") or 0)
+    elif isinstance(res, (list, tuple)):
+        _ok = sum(1 for r in res if isinstance(r, dict) and r.get("ok"))
+    _user_stat_add(_ok)
     return res
 
 
@@ -10624,6 +10631,132 @@ def track_report(method: str, coro, target: str = "") -> asyncio.Task | None:
 
     task.add_done_callback(_release)
     return task
+
+
+# ── user ranks & weekly top (admin preview) ─────────────
+USER_STATS_FILE = Path(__file__).parent / "user_stats.json"
+RANKS = [(0, "Стажёр", "🎖"), (10, "Жрец", "🧿"),
+         (25, "Гробовщик", "⚰"), (60, "Легенда", "👑")]
+
+
+def _current_uid() -> int:
+    """uid from the launch context tag set by set_current_user."""
+    m = re.search(r"\(\s*id\s+(\d+)\s*\)", get_current_user())
+    return int(m.group(1)) if m else 0
+
+
+def _user_stat_add(ok: int) -> None:
+    """One blast recorded for whoever launched it: wins, streaks and a
+    rolling ISO-week bucket for the weekly top."""
+    uid = _current_uid()
+    if not uid:
+        return
+    data = {}
+    try:
+        if USER_STATS_FILE.exists():
+            data = json.loads(USER_STATS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        data = {}
+    rec = data.get(str(uid)) or {}
+    week = time.strftime("%G-W%V")
+    if rec.get("week") != week:
+        rec = {k: v for k, v in rec.items() if k == "best"}
+        rec["week"], rec["week_blasts"], rec["week_wins"] = week, 0, 0
+    rec["blasts"] = int(rec.get("blasts") or 0) + 1
+    rec["week_blasts"] = int(rec.get("week_blasts") or 0) + 1
+    if int(ok or 0) > 0:
+        rec["wins"] = int(rec.get("wins") or 0) + 1
+        rec["week_wins"] = int(rec.get("week_wins") or 0) + 1
+        rec["streak"] = int(rec.get("streak") or 0) + 1
+        rec["best"] = max(int(rec.get("best") or 0), rec["streak"])
+    else:
+        rec["streak"] = 0
+    rec["last"] = int(time.time())
+    data[str(uid)] = rec
+    try:
+        _atomic_write_text(USER_STATS_FILE,
+                           json.dumps(data, ensure_ascii=False, indent=1))
+        commit_file_to_repo("user_stats.json", "user stats", cooldown=0)
+    except Exception:
+        pass
+
+
+def _ustats_get(uid: int) -> dict:
+    try:
+        data = json.loads(USER_STATS_FILE.read_text(encoding="utf-8"))
+        return data.get(str(uid)) or {}
+    except Exception:
+        return {}
+
+
+def rank_for(wins: int) -> tuple[str, str, int, int]:
+    """(icon, title, current floor, next floor) — next floor 0 = top rank."""
+    cur = RANKS[0]
+    for r in RANKS:
+        if wins >= r[0]:
+            cur = r
+    i = RANKS.index(cur)
+    nxt = RANKS[i + 1][0] if i + 1 < len(RANKS) else 0
+    return cur[2], cur[1], cur[0], nxt
+
+
+def _rank_bar(wins: int) -> str:
+    icon, title, floor, nxt = rank_for(wins)
+    if not nxt:
+        return f"{icon} <b>{title}</b> — вершина"
+    span = max(nxt - floor, 1)
+    filled = max(0, min(10, int(10 * (wins - floor) / span)))
+    return (f"{icon} <b>{title}</b> "
+            + "▰" * filled + "▱" * (10 - filled)
+            + f"  {wins}/{nxt}")
+
+
+@router.message(Command("rank"))
+async def cmd_rank(msg: Message):
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    rec = _ustats_get(msg.from_user.id)
+    wins = int(rec.get("wins") or 0)
+    line = (bq(f"<b>{NAME}</b> — 🎖 Ранг")
+            + f"\n\n{_rank_bar(wins)}"
+            + f"\n\n📊 прогоны: <b>{int(rec.get('blasts') or 0)}</b>"
+              f" · победные: <b>{wins}</b>"
+            + f"\n🔥 стрик: <b>{int(rec.get('streak') or 0)}</b>"
+              f" · рекорд: <b>{int(rec.get('best') or 0)}</b>")
+    await msg.answer(_cx(line), parse_mode=ParseMode.HTML)
+
+
+@router.message(Command("top"))
+async def cmd_top(msg: Message):
+    """Weekly top by wins; displayed through rank titles — no nicknames."""
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    try:
+        data = json.loads(USER_STATS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        data = {}
+    week = time.strftime("%G-W%V")
+    rows = []
+    for uid, v in data.items():
+        if v.get("week") != week:
+            continue
+        rows.append((int(v.get("week_wins") or 0),
+                     int(v.get("week_blasts") or 0), uid))
+    rows.sort(reverse=True)
+    if not rows:
+        await msg.answer(_cx(bq(f"<b>{NAME}</b> — 📊 Топ недели")
+                             + "\n\nза эту неделю пока пусто"),
+                         parse_mode=ParseMode.HTML)
+        return
+    lines = []
+    for i, (w, b, uid) in enumerate(rows[:5], 1):
+        rec = data.get(uid) or {}
+        icon, title, _f, _n = rank_for(int(rec.get("wins") or 0))
+        medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, "▫️")
+        lines.append(f"{medal} {icon} <b>{title}</b> — побед {w}/{b}")
+    await msg.answer(_cx(bq(f"<b>{NAME}</b> — 📊 Топ недели (по победам)")
+                         + "\n\n" + "\n".join(lines)),
+                     parse_mode=ParseMode.HTML)
 
 
 async def report_gate_block(uid: int, method: str) -> str | None:
