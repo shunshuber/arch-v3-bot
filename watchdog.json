@@ -53,25 +53,6 @@
    "silent": true
   },
   {
-   "id": 72,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 765938,
-   "raw": "https://t.me/Trip_skanq/765938",
-   "status": "alive",
-   "until": 1796652976.7283666,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796393842.1369076,
-   "silent": true,
-   "strikes": 1
-  },
-  {
    "id": 74,
    "uid": 9011768346,
    "kind": "entity",
@@ -103,24 +84,6 @@
    "_unres_until": 1796403275.1584866
   },
   {
-   "id": 80,
-   "uid": 8046739142,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 765938,
-   "raw": "https://t.me/Trip_skanq/765938",
-   "status": "alive",
-   "until": 1796657330.0759108,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796398335.7698796,
-   "strikes": 1
-  },
-  {
    "id": 81,
    "uid": 8046739142,
    "kind": "entity",
@@ -132,24 +95,6 @@
    "admin_only": true,
    "until": 1796657481.169819,
    "_unres_until": 1796401944.8436606
-  },
-  {
-   "id": 82,
-   "uid": 5973077171,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 765938,
-   "raw": "https://t.me/Trip_skanq/765938",
-   "status": "alive",
-   "until": 1796657675.6864388,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796398515.775938,
-   "strikes": 1
   },
   {
    "id": 83,
@@ -190,6 +135,7 @@
   "entity:zlowcohmjxowgcbot:": 1796394128.95105,
   "entity:twhrnbjzgpvhfybot:": 1796394675.7779164,
   "entity:okc4ruygbkiprlbot:": 1796397105.3494446,
-  "entity:giyjdda4qc4qzdbot:": 1796399357.6574981
+  "entity:giyjdda4qc4qzdbot:": 1796399357.6574981,
+  "entity:trip_skanq:765938": 1796400756.942663
  }
 }
