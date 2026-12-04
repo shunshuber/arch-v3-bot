@@ -1,5 +1,5 @@
 {
- "seq": 86,
+ "seq": 87,
  "items": [
   {
    "id": 68,
@@ -101,6 +101,16 @@
     "title": "Q"
    },
    "last_ping": 1796403281.5414832
+  },
+  {
+   "id": 87,
+   "uid": 6981088241,
+   "kind": "entity",
+   "entity": "ksdfljjkldfsbot",
+   "msg_id": null,
+   "raw": "@ksdfljjkldfsbot",
+   "status": "alive",
+   "until": 1796664203.0480917
   }
  ],
  "dead": {
