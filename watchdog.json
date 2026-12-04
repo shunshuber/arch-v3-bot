@@ -1,5 +1,5 @@
 {
- "seq": 72,
+ "seq": 73,
  "items": [
   {
    "id": 68,
@@ -68,6 +68,16 @@
    "last_ping": 1796393842.1369076,
    "silent": true,
    "strikes": 0
+  },
+  {
+   "id": 73,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "TwhRNbJZgPvhFybot",
+   "msg_id": null,
+   "raw": "@TwhRNbJZgPvhFybot",
+   "status": "alive",
+   "until": 1796653679.7395155
   }
  ],
  "dead": {
