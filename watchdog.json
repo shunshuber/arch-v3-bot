@@ -1,5 +1,5 @@
 {
- "seq": 116,
+ "seq": 117,
  "items": [
   {
    "id": 68,
@@ -244,6 +244,16 @@
    "admin_only": true,
    "until": 1796675480.5172296,
    "_unres_until": 1796420016.6733212
+  },
+  {
+   "id": 117,
+   "uid": 8394631079,
+   "kind": "entity",
+   "entity": "bogpavshykm",
+   "msg_id": null,
+   "raw": "@bogpavshykm",
+   "status": "alive",
+   "until": 1796676072.5372097
   }
  ],
  "dead": {
