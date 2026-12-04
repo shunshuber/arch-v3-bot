@@ -1,5 +1,5 @@
 {
- "seq": 104,
+ "seq": 105,
  "items": [
   {
    "id": 68,
@@ -206,6 +206,16 @@
    "admin_only": true,
    "until": 1796670538.5298982,
    "_unres_until": 1796414949.3899739
+  },
+  {
+   "id": 105,
+   "uid": 8305530683,
+   "kind": "entity",
+   "entity": "Ftrry_bot",
+   "msg_id": null,
+   "raw": "@Ftrry_bot",
+   "status": "alive",
+   "until": 1796671070.93424
   }
  ],
  "dead": {
