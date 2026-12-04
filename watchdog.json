@@ -11,7 +11,13 @@
    "status": "alive",
    "until": 1796396323.5792847,
    "last_ping": 1796137359.3421218,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "group",
+    "id": 3713943959,
+    "username": "dipxchat",
+    "title": "DIP-X - CHAT ☔️"
+   }
   },
   {
    "id": 18,
@@ -58,7 +64,8 @@
    "raw": "https://t.me/chatik_dnr_lnr/967252",
    "status": "alive",
    "until": 1796406075.1895294,
-   "last_ping": 1796146931.1500864
+   "last_ping": 1796146931.1500864,
+   "strikes": 1
   },
   {
    "id": 22,
@@ -82,7 +89,8 @@
    "raw": "https://t.me/znakomstva_vseyaNR/2132173",
    "status": "alive",
    "until": 1796414654.675003,
-   "last_ping": 1796155571.6725843
+   "last_ping": 1796155571.6725843,
+   "strikes": 1
   },
   {
    "id": 24,
@@ -284,7 +292,13 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796503364.4873276,
-   "last_ping": 1796386792.34216
+   "last_ping": 1796386792.34216,
+   "meta": {
+    "type": "account",
+    "id": 8776034648,
+    "username": "Russnipizba",
+    "title": "Армянин"
+   }
   },
   {
    "id": 39,
@@ -314,7 +328,8 @@
    "status": "alive",
    "until": 1796513191.6044312,
    "last_ping": 1796254026.718672,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 41,
@@ -404,7 +419,13 @@
    "status": "alive",
    "until": 1796567735.2303722,
    "last_ping": 1796313136.370501,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "bot",
+    "id": 9051830314,
+    "username": "MS13SUP13bot",
+    "title": "Matras13bot"
+   }
   },
   {
    "id": 51,
@@ -491,7 +512,13 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796587466.756284,
-   "last_ping": 1796386492.32072
+   "last_ping": 1796386492.32072,
+   "meta": {
+    "type": "channel",
+    "id": 4441913405,
+    "username": "spletnimur1",
+    "title": "сплетни МУРОМА"
+   }
   },
   {
    "id": 57,
@@ -582,25 +609,6 @@
     "username": "Sherlock_r5g6pkfis_bot",
     "title": "Sherlock"
    }
-  },
-  {
-   "id": 65,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "JOvo8Y7EAK0hoObot",
-   "msg_id": null,
-   "raw": "@JOvo8Y7EAK0hoObot",
-   "status": "alive",
-   "until": 1796638367.8457692,
-   "last_ping": 1796387070.1058612,
-   "silent": true,
-   "meta": {
-    "type": "bot",
-    "id": 9198961298,
-    "username": "JOvo8Y7EAK0hoObot",
-    "title": "qpi0uohbkcjzxblcknjhcvxgwh"
-   },
-   "strikes": 1
   }
  ],
  "dead": {
@@ -608,6 +616,7 @@
   "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358,
   "entity:wkptzldliif3tmbot:": 1796359842.7390862,
   "entity:sherlock_lshevojcv_bot:": 1796369037.4038985,
-  "entity:bishkekkyrgyzstanznakomstva:44449": 1796383233.9526677
+  "entity:bishkekkyrgyzstanznakomstva:44449": 1796383233.9526677,
+  "entity:jovo8y7eak0hoobot:": 1796388370.6197374
  }
 }
