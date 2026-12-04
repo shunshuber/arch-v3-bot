@@ -283,7 +283,14 @@
    "msg_id": null,
    "raw": "@vieaLEAcA8NkFibot",
    "status": "alive",
-   "until": 1796676559.8610356
+   "until": 1796676559.8610356,
+   "meta": {
+    "type": "bot",
+    "id": 8585529709,
+    "username": "vieaLEAcA8NkFibot",
+    "title": "gwiuohijqpicnkjxbcgwvnxcmv"
+   },
+   "last_ping": 1796417415.2897682
   }
  ],
  "dead": {
