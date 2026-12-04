@@ -1,5 +1,5 @@
 {
- "seq": 101,
+ "seq": 102,
  "items": [
   {
    "id": 68,
@@ -192,6 +192,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670403.2483819
+  },
+  {
+   "id": 102,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "chatik_dnr_lnr",
+   "msg_id": 989850,
+   "raw": "https://t.me/chatik_dnr_lnr/989850",
+   "status": "alive",
+   "until": 1796670439.1947536
   }
  ],
  "dead": {
