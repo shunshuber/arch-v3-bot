@@ -1,5 +1,5 @@
 {
- "seq": 135,
+ "seq": 136,
  "items": [
   {
    "id": 68,
@@ -456,6 +456,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796679039.557031
+  },
+  {
+   "id": 136,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "xosaluchat",
+   "msg_id": 25252,
+   "raw": "https://t.me/xosaluchat/25252",
+   "status": "alive",
+   "until": 1796679101.6492407
   }
  ],
  "dead": {
