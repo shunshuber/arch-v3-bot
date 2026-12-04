@@ -169,7 +169,8 @@
     "title": "OSINT bot [Open source search]"
    },
    "last_ping": 1796412032.0347576,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 106,
