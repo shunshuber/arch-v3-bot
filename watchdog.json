@@ -1,5 +1,5 @@
 {
- "seq": 128,
+ "seq": 129,
  "items": [
   {
    "id": 68,
@@ -400,6 +400,18 @@
     "title": "Тывалар бис🤙"
    },
    "last_ping": 1796417981.3499784
+  },
+  {
+   "id": 129,
+   "uid": 8869051971,
+   "kind": "entity",
+   "entity": "Ebalo_ofni_pensia1",
+   "msg_id": null,
+   "raw": "@Ebalo_ofni_pensia1",
+   "origin": "https://t.me/tyva_2/996578",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796677221.5640771
   }
  ],
  "dead": {
