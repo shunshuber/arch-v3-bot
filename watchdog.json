@@ -81,9 +81,8 @@
     "username": "Snooolz_bot",
     "title": "Q"
    },
-   "last_ping": 1796423495.691206,
-   "strikes": 0,
-   "silent": true
+   "last_ping": 1796421427.5256584,
+   "strikes": 0
   },
   {
    "id": 89,
@@ -380,25 +379,6 @@
    "last_ping": 1796421709.407543
   },
   {
-   "id": 131,
-   "uid": 8305530683,
-   "kind": "entity",
-   "entity": "znakomstva_vseyaNR",
-   "msg_id": 2146195,
-   "raw": "https://t.me/znakomstva_vseyaNR/2146195",
-   "status": "alive",
-   "until": 1796677942.9410145,
-   "meta": {
-    "type": "group",
-    "id": 2406937554,
-    "username": "znakomstva_vseyaNR",
-    "title": "❤️‍🔥 ЗНАКОМСТВА 18+ ДОНЕЦК | ШАХТЕРСК | ГОРЛОВКА❤️‍🔥"
-   },
-   "last_ping": 1796418954.6965098,
-   "silent": true,
-   "strikes": 1
-  },
-  {
    "id": 132,
    "uid": 8046739142,
    "kind": "entity",
@@ -450,7 +430,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796419892.5600407,
+   "last_ping": 1796423493.942666,
    "strikes": 0
   },
   {
@@ -548,7 +528,8 @@
    "msg_id": null,
    "raw": "@Botik_aKBwVR_gICb_bot",
    "status": "alive",
-   "until": 1796682599.1912775
+   "until": 1796682599.1912775,
+   "strikes": 1
   }
  ],
  "dead": {
@@ -584,6 +565,7 @@
   "entity:viealeaca8nkfibot:": 1796417561.3462903,
   "entity:chatik_dnr_lnr:990671": 1796419043.08719,
   "entity:trip_skanq:766465": 1796419172.8115134,
-  "entity:fastfreezing:": 1796420685.8313498
+  "entity:fastfreezing:": 1796420685.8313498,
+  "entity:znakomstva_vseyanr:2146195": 1796423493.942666
  }
 }
