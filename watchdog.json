@@ -429,16 +429,6 @@
    "last_ping": 1796419592.8343472
   },
   {
-   "id": 133,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "dend8os_bot",
-   "msg_id": null,
-   "raw": "@dend8os_bot",
-   "status": "alive",
-   "until": 1796678814.9438365
-  },
-  {
    "id": 134,
    "uid": 8394631079,
    "kind": "entity",
