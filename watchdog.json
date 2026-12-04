@@ -142,7 +142,14 @@
    "msg_id": null,
    "raw": "@report_baze_bot",
    "status": "alive",
-   "until": 1796666128.093504
+   "until": 1796666128.093504,
+   "meta": {
+    "type": "bot",
+    "id": 8902731025,
+    "username": "report_baze_bot",
+    "title": "Report Base"
+   },
+   "last_ping": 1796406953.3586257
   }
  ],
  "dead": {
