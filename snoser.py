@@ -11063,26 +11063,12 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         report_task = track_report(data["method"],
             fire_telegraph_snos(tgt_raw, c), target=tgt_raw)
     elif data["method"] == "dsa":
-        async def _dsa_sim():
-            await asyncio.sleep(90)   # имитация работы DSA-отправки
-            if ADMIN_ID:
-                try:
-                    who = (f"{cb.from_user.full_name} "
-                           f"(<code>{cb.from_user.id}</code>)")
-                    await send_main(
-                        int(ADMIN_ID),
-                        _cx(bq(f"<b>{NAME}</b>  —  DSA")
-                            + f"\n\n\U0001f464 <b>Кто:</b> {who}"
-                            + f"\n\U0001f3af <b>На:</b> {html_mod.escape(tgt_raw)}"
-                            + f"\n\u26a0\ufe0f <b>Причина:</b> {html_mod.escape(r['l'])}"
-                            + f"\n\u23f1 Обработка: 90 сек"),
-                        parse_mode=ParseMode.HTML)
-                except Exception as e:
-                    log.warning("dsa admin notify failed: %s", e)
-            return {"ok": 1, "total": 1,
-                    "details": [{"name": "dsa", "proxy": "sim",
-                                 "ok": True, "err": ""}]}
-        report_task = track_report(data["method"], _dsa_sim())
+        from dsa_http import dsa_report
+        report_task = track_report(
+            data["method"],
+            dsa_report(tgt_raw, data.get("reason") or "other", c,
+                       t.get("msg_id")),
+            target=tgt_raw)
     elif data["method"] == "account":
         report_task = track_report(data["method"],
             fire_account_strike(

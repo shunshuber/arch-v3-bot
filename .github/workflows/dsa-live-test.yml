@@ -1,0 +1,39 @@
+name: dsa-live-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q aiohttp aiohttp-socks
+      - name: Live DSA pass
+        run: |
+          python - <<'PY'
+          import asyncio, json, time
+          from dsa_http import dsa_report
+
+          async def main():
+              t0 = time.monotonic()
+              res = await dsa_report(
+                  "https://t.me/znakomstva_vseyaNR/2057794", "spam",
+                  "This message promotes scam activity and Telegram policy "
+                  "violation. Please review and remove it.")
+              print("RESULT:", json.dumps(res, ensure_ascii=False),
+                    flush=True)
+              print("ELAPSED:", round(time.monotonic() - t0, 1), "s",
+                    flush=True)
+
+          asyncio.run(main())
+          PY
