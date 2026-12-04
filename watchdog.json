@@ -1,5 +1,5 @@
 {
- "seq": 125,
+ "seq": 126,
  "items": [
   {
    "id": 68,
@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796421403.4257336
+   "_unres_until": 1796417746.6161795
   },
   {
    "id": 81,
@@ -81,7 +81,7 @@
     "username": "Snooolz_bot",
     "title": "Q"
    },
-   "last_ping": 1796417801.348914,
+   "last_ping": 1796414142.8109012,
    "strikes": 0
   },
   {
@@ -335,8 +335,7 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243,
-   "_unres_until": 1796421404.866795
+   "until": 1796676948.093243
   },
   {
    "id": 125,
@@ -346,14 +345,19 @@
    "msg_id": 766436,
    "raw": "https://t.me/Trip_skanq/766436",
    "status": "alive",
-   "until": 1796676952.6915305,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796417801.348914
+   "until": 1796676952.6915305
+  },
+  {
+   "id": 126,
+   "uid": 5973077171,
+   "kind": "entity",
+   "entity": "9233291373",
+   "msg_id": null,
+   "raw": "9233291373",
+   "origin": "https://t.me/Trip_skanq/766436",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796677025.9482105
   }
  ],
  "dead": {
