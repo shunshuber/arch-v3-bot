@@ -12,47 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796400834.5216875
-  },
-  {
-   "id": 70,
-   "uid": 9011768346,
-   "kind": "entity",
-   "entity": "doxchat2",
-   "msg_id": 19172,
-   "raw": "https://t.me/doxchat2/19172",
-   "status": "alive",
-   "until": 1796652826.218828,
-   "meta": {
-    "type": "group",
-    "id": 4422701378,
-    "username": "doxchat2",
-    "title": "чат доксеров"
-   },
-   "last_ping": 1796395935.2353637,
-   "silent": true,
-   "strikes": 1
-  },
-  {
-   "id": 71,
-   "uid": 9011768346,
-   "kind": "entity",
-   "entity": "xxketll",
-   "msg_id": null,
-   "raw": "@xxketll",
-   "origin": "https://t.me/doxchat2/19172",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796652889.1368995,
-   "meta": {
-    "type": "account",
-    "id": 5851121857,
-    "username": "xxketll",
-    "title": "m"
-   },
-   "last_ping": 1796395930.3629339,
-   "silent": true,
-   "strikes": 1
+   "_unres_until": 1796404483.7959085
   },
   {
    "id": 74,
@@ -71,7 +31,7 @@
    },
    "last_ping": 1796395929.0187647,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 75,
@@ -139,6 +99,8 @@
   "entity:twhrnbjzgpvhfybot:": 1796394675.7779164,
   "entity:okc4ruygbkiprlbot:": 1796397105.3494446,
   "entity:giyjdda4qc4qzdbot:": 1796399357.6574981,
-  "entity:trip_skanq:765938": 1796400756.942663
+  "entity:trip_skanq:765938": 1796400756.942663,
+  "entity:doxchat2:19172": 1796400876.9446378,
+  "entity:xxketll:": 1796400876.9446378
  }
 }
