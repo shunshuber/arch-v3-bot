@@ -8542,7 +8542,7 @@ WATCH_INTERVAL = 60         # чек раз в минуту
 WATCH_START_DELAY = 20
 WATCH_MAX_PER_USER = 200
 WATCH_DEFAULT_DAYS = 3
-WATCH_SESS_CAP = 5          # параллельные пробы
+WATCH_SESS_CAP = 12          # параллельные пробы
 WATCH_ALIVE_PING = 3600     # «цель жива» не чаще раза в час на цель
 WATCH_BAD_SESSION_TTL = 300 # сессия, давшая сбой, отдыхает 5 минут
 WATCH_DEAD_TTL = 30 * 86400 # один и тот же снос не переотправляем 30 дней
@@ -9029,10 +9029,22 @@ async def _watch_check_one(it: dict, sessions: list[Path]) -> tuple[int, str, st
             """Одна проба — возвращает (status, reason) или ("error", ...)."""
             pool = list(sessions)
             random.shuffle(pool)
-            for sess in pool[:3]:
-                async with _session_lock(sess):
-                    st, reason, fault = await _watch_probe(
-                        it["kind"], it["entity"], it.get("msg_id"), sess)
+            for sess in pool[:6]:
+                lock = _session_lock(sess)
+                if lock.locked():
+                    # a report blast holds its session for minutes; queueing
+                    # behind it stalled whole sweeps for half an hour
+                    continue
+                try:
+                    async with lock:
+                        st, reason, fault = await asyncio.wait_for(
+                            _watch_probe(it["kind"], it["entity"],
+                                         it.get("msg_id"), sess), 30)
+                except asyncio.TimeoutError:
+                    _watch_bad[sess.stem] = time.time() + WATCH_BAD_SESSION_TTL
+                    log.info("watchdog: %s timeout on %s — next session",
+                             it.get("entity"), sess.stem)
+                    continue
                 if not fault:
                     if reason.startswith("цель не резолвится"):
                         it["_unres_until"] = time.time() + 3600
@@ -9275,7 +9287,8 @@ async def watch_sweep() -> None:
             save_watch(d)
         return
     outs = await asyncio.gather(
-        *[_watch_check_one(it, sessions) for it in items],
+        *[asyncio.wait_for(_watch_check_one(it, sessions), 120)
+          for it in items],
         return_exceptions=True)
     deaths, pings = [], []
     for r in outs:
