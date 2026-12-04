@@ -1,5 +1,5 @@
 {
- "seq": 134,
+ "seq": 135,
  "items": [
   {
    "id": 68,
@@ -444,6 +444,18 @@
     "title": "ＤＥＮＤＩ ＭＡＲＫＥＴ"
    },
    "last_ping": 1796419660.5107129
+  },
+  {
+   "id": 135,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "Akana_47",
+   "msg_id": null,
+   "raw": "@Akana_47",
+   "origin": "https://t.me/xosaluchat/25252",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796679039.557031
   }
  ],
  "dead": {
