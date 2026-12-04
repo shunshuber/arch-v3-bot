@@ -11,8 +11,7 @@
    "status": "alive",
    "until": 1796396323.5792847,
    "last_ping": 1796137359.3421218,
-   "silent": true,
-   "_unres_until": 1796390100.0847306
+   "silent": true
   },
   {
    "id": 18,
@@ -23,8 +22,7 @@
    "raw": "https://t.me/chatik_dnr_lnr/966966",
    "status": "alive",
    "until": 1796403302.8715823,
-   "last_ping": 1796144134.1568968,
-   "_unres_until": 1796390637.928617
+   "last_ping": 1796144134.1568968
   },
   {
    "id": 19,
@@ -49,8 +47,7 @@
    "status": "alive",
    "until": 1796403913.57997,
    "last_ping": 1796144934.3836248,
-   "silent": true,
-   "_unres_until": 1796390394.4730518
+   "silent": true
   },
   {
    "id": 21,
@@ -61,8 +58,7 @@
    "raw": "https://t.me/chatik_dnr_lnr/967252",
    "status": "alive",
    "until": 1796406075.1895294,
-   "last_ping": 1796146931.1500864,
-   "_unres_until": 1796390109.3687391
+   "last_ping": 1796146931.1500864
   },
   {
    "id": 22,
@@ -86,8 +82,7 @@
    "raw": "https://t.me/znakomstva_vseyaNR/2132173",
    "status": "alive",
    "until": 1796414654.675003,
-   "last_ping": 1796155571.6725843,
-   "_unres_until": 1796390415.1207356
+   "last_ping": 1796155571.6725843
   },
   {
    "id": 24,
@@ -112,8 +107,13 @@
    "status": "alive",
    "until": 1796449739.9507935,
    "last_ping": 1796224945.0007534,
-   "_unres_until": 1796390395.822525,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "channel",
+    "id": 5603955436,
+    "username": "averosource",
+    "title": "AveroSnos – Переходник"
+   }
   },
   {
    "id": 27,
@@ -151,8 +151,13 @@
    "status": "alive",
    "until": 1796460958.7236915,
    "last_ping": 1796226570.508566,
-   "_unres_until": 1796390399.1044307,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   }
   },
   {
    "id": 30,
@@ -177,7 +182,6 @@
    "status": "alive",
    "until": 1796463848.7461977,
    "last_ping": 1796221805.755056,
-   "_unres_until": 1796387024.0210059,
    "silent": true,
    "meta": {
     "type": "channel",
@@ -196,8 +200,13 @@
    "status": "alive",
    "until": 1796476677.2609859,
    "last_ping": 1796230385.6291475,
-   "_unres_until": 1796390398.0052035,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "bot",
+    "id": 1360450473,
+    "username": "nagyungthebot",
+    "title": "ы"
+   }
   },
   {
    "id": 34,
@@ -209,8 +218,7 @@
    "status": "alive",
    "until": 1796480977.2871766,
    "last_ping": 1796224945.471016,
-   "silent": true,
-   "_unres_until": 1796389740.013709
+   "silent": true
   },
   {
    "id": 35,
@@ -222,7 +230,6 @@
    "status": "alive",
    "until": 1796490349.9621112,
    "last_ping": 1796386972.3498416,
-   "_unres_until": 1796383352.8140063,
    "meta": {
     "type": "group",
     "id": 4435385204,
@@ -241,7 +248,6 @@
    "until": 1796500635.220445,
    "last_ping": 1796241587.96861,
    "silent": true,
-   "_unres_until": 1796387032.206052,
    "meta": {
     "type": "bot",
     "id": 8813918620,
@@ -259,8 +265,13 @@
    "status": "alive",
    "until": 1796500799.6483884,
    "last_ping": 1796308099.760771,
-   "_unres_until": 1796390116.1010273,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "account",
+    "id": 6195112691,
+    "username": "Kapibara24Shop",
+    "title": "𝐊𝐀𝐏𝐈𝐁𝐀𝐑𝐀"
+   }
   },
   {
    "id": 38,
@@ -273,8 +284,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796503364.4873276,
-   "last_ping": 1796386792.34216,
-   "_unres_until": 1796390574.399676
+   "last_ping": 1796386792.34216
   },
   {
    "id": 39,
@@ -287,7 +297,12 @@
    "until": 1796512864.1332152,
    "last_ping": 1796253803.1722436,
    "silent": true,
-   "_unres_until": 1796390402.495688
+   "meta": {
+    "type": "bot",
+    "id": 8889833541,
+    "username": "fqfsayerbot",
+    "title": "DYX"
+   }
   },
   {
    "id": 40,
@@ -299,8 +314,7 @@
    "status": "alive",
    "until": 1796513191.6044312,
    "last_ping": 1796254026.718672,
-   "silent": true,
-   "_unres_until": 1796390635.7856228
+   "silent": true
   },
   {
    "id": 41,
@@ -314,8 +328,7 @@
    "admin_only": true,
    "until": 1796515949.0952065,
    "last_ping": 1796256917.0464985,
-   "silent": true,
-   "_unres_until": 1796390405.4971716
+   "silent": true
   },
   {
    "id": 42,
@@ -330,7 +343,12 @@
    "until": 1796531812.8588324,
    "last_ping": 1796272857.4847264,
    "silent": true,
-   "_unres_until": 1796390105.4589145
+   "meta": {
+    "type": "account",
+    "id": 9103647964,
+    "username": "DONATEEIk",
+    "title": "Silas"
+   }
   },
   {
    "id": 46,
@@ -345,7 +363,6 @@
    "until": 1796566732.537361,
    "last_ping": 1796307611.0279279,
    "silent": true,
-   "_unres_until": 1796386782.0602846,
    "meta": {
     "type": "account",
     "id": 6809774461,
@@ -362,8 +379,7 @@
    "raw": "https://t.me/znakomstvaNR/3964689",
    "status": "alive",
    "until": 1796567339.5926864,
-   "last_ping": 1796308178.9267852,
-   "_unres_until": 1796389742.4789352
+   "last_ping": 1796308178.9267852
   },
   {
    "id": 49,
@@ -388,8 +404,7 @@
    "status": "alive",
    "until": 1796567735.2303722,
    "last_ping": 1796313136.370501,
-   "silent": true,
-   "_unres_until": 1796390408.718151
+   "silent": true
   },
   {
    "id": 51,
@@ -402,7 +417,12 @@
    "until": 1796568819.7101455,
    "last_ping": 1796309663.0920742,
    "silent": true,
-   "_unres_until": 1796389744.4445257
+   "meta": {
+    "type": "group",
+    "id": 1745039904,
+    "username": "tyva_2",
+    "title": "Тывалар бис🤙"
+   }
   },
   {
    "id": 52,
@@ -413,8 +433,13 @@
    "raw": "https://t.me/tyva_2/897492",
    "status": "alive",
    "until": 1796569918.2364163,
-   "last_ping": 1796383353.9600692,
-   "_unres_until": 1796390412.275254
+   "last_ping": 1796388214.6273775,
+   "meta": {
+    "type": "group",
+    "id": 1745039904,
+    "username": "tyva_2",
+    "title": "Тывалар бис🤙"
+   }
   },
   {
    "id": 53,
@@ -425,8 +450,7 @@
    "raw": "https://t.me/znakomstva_vseyaNR/2139976",
    "status": "alive",
    "until": 1796575001.507165,
-   "last_ping": 1796323055.743672,
-   "_unres_until": 1796390424.148258
+   "last_ping": 1796323055.743672
   },
   {
    "id": 54,
@@ -437,8 +461,7 @@
    "raw": "https://t.me/znakomstva_vseyaNR/2139978",
    "status": "alive",
    "until": 1796575296.209611,
-   "last_ping": 1796316167.3160996,
-   "_unres_until": 1796390432.6915357
+   "last_ping": 1796316167.3160996
   },
   {
    "id": 55,
@@ -449,8 +472,13 @@
    "raw": "https://t.me/spletnimur1/171",
    "status": "alive",
    "until": 1796585399.2820284,
-   "last_ping": 1796383413.9658468,
-   "_unres_until": 1796390415.667531
+   "last_ping": 1796388214.6273775,
+   "meta": {
+    "type": "channel",
+    "id": 4441913405,
+    "username": "spletnimur1",
+    "title": "сплетни МУРОМА"
+   }
   },
   {
    "id": 56,
@@ -463,8 +491,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796587466.756284,
-   "last_ping": 1796386492.32072,
-   "_unres_until": 1796390416.200072
+   "last_ping": 1796386492.32072
   },
   {
    "id": 57,
@@ -476,7 +503,12 @@
    "status": "alive",
    "until": 1796588112.7167494,
    "last_ping": 1796386132.307872,
-   "_unres_until": 1796390122.6046495
+   "meta": {
+    "type": "channel",
+    "id": 5720535735,
+    "username": "fidheheieheheh",
+    "title": "пенис"
+   }
   },
   {
    "id": 59,
@@ -489,7 +521,12 @@
    "until": 1796612470.5023875,
    "last_ping": 1796353740.3338788,
    "silent": true,
-   "_unres_until": 1796390418.0410862
+   "meta": {
+    "type": "group",
+    "id": 3832550179,
+    "username": "werconchat",
+    "title": "версон"
+   }
   },
   {
    "id": 61,
@@ -502,8 +539,13 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796620707.415531,
-   "last_ping": 1796382693.9189346,
-   "_unres_until": 1796390420.8376324
+   "last_ping": 1796388214.6273775,
+   "meta": {
+    "type": "account",
+    "id": 8203245247,
+    "username": "cmeptnikov",
+    "title": "смертников"
+   }
   },
   {
    "id": 63,
@@ -516,7 +558,12 @@
    "until": 1796628359.7041688,
    "last_ping": 1796370068.797544,
    "silent": true,
-   "_unres_until": 1796390419.7261524
+   "meta": {
+    "type": "group",
+    "id": 1363464711,
+    "username": "vlada4",
+    "title": "ВКЗ"
+   }
   },
   {
    "id": 64,
@@ -529,7 +576,12 @@
    "until": 1796629484.6925433,
    "last_ping": 1796370528.8130312,
    "silent": true,
-   "_unres_until": 1796390767.7754564
+   "meta": {
+    "type": "bot",
+    "id": 9035328646,
+    "username": "Sherlock_r5g6pkfis_bot",
+    "title": "Sherlock"
+   }
   },
   {
    "id": 65,
@@ -541,14 +593,14 @@
    "status": "alive",
    "until": 1796638367.8457692,
    "last_ping": 1796387070.1058612,
-   "_unres_until": 1796390829.048794,
    "silent": true,
    "meta": {
     "type": "bot",
     "id": 9198961298,
     "username": "JOvo8Y7EAK0hoObot",
     "title": "qpi0uohbkcjzxblcknjhcvxgwh"
-   }
+   },
+   "strikes": 1
   }
  ],
  "dead": {
