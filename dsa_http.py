@@ -224,23 +224,46 @@ def _dbg(label: str, dec: dict) -> None:
     print(f"[dsa] text: {txt[:500]!r}", flush=True)
 
 
+def _wanted(reason: str, question: str,
+            reason_picked: bool) -> list[str] | None:
+    """Next option set. The menu order and even labels shuffle between
+    renders, so navigation goes by the question text. Scam or spam asks a
+    second-level 'kind of scam' submenu before the free-text step."""
+    if not reason_picked:
+        return REASON_LABELS.get(reason) or REASON_LABELS["other"]
+    low = question
+    if "kind of scam" in low or "type of scam" in low:
+        return ["fraudulent sales", "phishing", "other",
+                "prefer not to answer", "i'd rather not say"]
+    if any(w in low for w in ("confirm", "submit", "are you sure",
+                              "send the report", "do you want to send")):
+        return ["yes, submit", "submit", "yes", "confirm", "send",
+                "done", "report"]
+    return None
+
+
 async def _dialog(s: aiohttp.ClientSession, opts: dict, target: str,
                   reason: str, comment: str) -> tuple[bool, str]:
     dec = await _api(s, opts, "sendDialogMessage", {"text": target})
     sent_text = False
-    for step in range(7):
+    reason_picked = False
+    for step in range(8):
         _dbg("step %d" % step, dec)
         if dec.get("need_restart"):
             return True, "диалог завершён"
         if dec.get("error"):
             return False, f"dsa: {dec['error']}"
-        form = _dialog_form(dec.get("messages_html") or "")
+        frag = dec.get("messages_html") or ""
+        question = _plain(frag).lower()
+        form = _dialog_form(frag)
         if form:
-            wanted = (REASON_LABELS.get(reason) or REASON_LABELS["other"]) \
-                if step == 0 else CONFIRM_LABELS
+            wanted = _wanted(reason, question, reason_picked)
+            if wanted is None:
+                return False, "неизв. шаг: " + question[:70]
             opt = _pick(form, wanted)
             if opt is None:
-                return False, f"нет опции ({reason})"
+                return False, f"нет опции ({wanted[0]})"
+            reason_picked = True
             dec = await _api(s, opts, "selectDialogOption",
                              {"msg_id": form["msg_id"], "opt": opt})
             continue
