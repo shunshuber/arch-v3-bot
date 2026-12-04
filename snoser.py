@@ -8590,6 +8590,61 @@ def _target_key(raw) -> str:
     return str(raw or "").strip().lstrip("@").lower()
 
 
+def _watch_username(raw) -> str:
+    """Public username of a target; '' for numeric ids and private links."""
+    s = str(raw or "").strip()
+    m = re.search(r"(?:t\.me|telegram\.me)/([A-Za-z][A-Za-z0-9_]{3,31})/?$", s)
+    if m:
+        return m.group(1)
+    s = s.lstrip("@")
+    return s if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{3,31}", s) else ""
+
+
+async def _resolve_watch_entity(client, entity):
+    """Resolve a watch target through the API, never the session cache.
+
+    Telethon stores entities in the session file and hands them back without a
+    network call, so a deleted bot kept looking alive. Usernames are resolved
+    with contacts.ResolveUsernameRequest: USERNAME_NOT_OCCUPIED is the only
+    hard death signal a username can give.
+
+    Returns (entity, status, reason): status "" = resolved, "dead" = gone,
+    "error" = needs a member session (numeric t.me/c id without access hash).
+    """
+    uname = _watch_username(entity)
+    if not uname:
+        try:
+            return await client.get_entity(entity), "", ""
+        except ValueError:
+            return None, "error", ("\u0446\u0435\u043b\u044c "
+                                   "\u043d\u0435 "
+                                   "\u0440\u0435\u0437\u043e\u043b"
+                                   "\u0432\u0438\u0442\u0441\u044f "
+                                   "(\u043d\u0443\u0436\u0435\u043d "
+                                   "@username \u0438\u043b\u0438 "
+                                   "\u0441\u0435\u0441\u0441\u0438"
+                                   "\u044f-\u0443\u0447\u0430\u0441"
+                                   "\u0442\u043d\u0438\u043a)")
+    from telethon.tl.functions.contacts import ResolveUsernameRequest
+    from telethon.tl.types import PeerUser, PeerChannel, UserEmpty, ChatEmpty
+    try:
+        res = await client(ResolveUsernameRequest(uname))
+    except Exception as e:
+        if type(e).__name__ in ("UsernameNotOccupiedError",
+                                "UsernameInvalidError"):
+            return None, "dead", "username \u043d\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442"
+        raise
+    peer = getattr(res, "peer", None)
+    ent = None
+    if isinstance(peer, PeerUser):
+        ent = next((u for u in res.users if u.id == peer.user_id), None)
+    elif isinstance(peer, PeerChannel):
+        ent = next((c for c in res.chats if c.id == peer.channel_id), None)
+    if ent is None or isinstance(ent, (UserEmpty, ChatEmpty)):
+        return None, "dead", "username \u043d\u0435 \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u0435\u0442"
+    return ent, "", ""
+
+
 def _watch_meta_put(raw, **kw) -> None:
     key = _target_key(raw)
     if not key:
@@ -8868,7 +8923,9 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
                 return "dead", "канал стал приватным или удалён", False
             return "error", "приглашение не проверено", False
         try:
-            ent = await client.get_entity(entity)
+            ent, rst, rreason = await _resolve_watch_entity(client, entity)
+            if rst:
+                return rst, rreason, False
             _watch_meta_entity(entity, ent)
         except (_wterr.UsernameNotOccupiedError, _wterr.UsernameInvalidError):
             return "dead", "username не существует", False
@@ -8876,13 +8933,6 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
             return "dead", "аккаунт удалён или заблокирован", False
         except _wterr.ChannelPrivateError:
             return "dead", "канал/чат стал приватным или удалён", False
-        except ValueError:
-            # int entity (t.me/c/<id>) carries no access hash: no session in
-            # the pool is a member of that private channel. The session is
-            # healthy — quarantining it here emptied the pool for the report
-            # workers within a few watchdog cycles.
-            return "error", ("цель не резолвится (нужен @username "
-                             "или сессия-участник)"), False
         except _wterr.RPCError as e:
             err = str(e).lower()
             if any(w in err for w in ("deactivated", "deleted", "banned")):
@@ -9156,6 +9206,7 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
             + "\n\n<b>\u0411\u043e\u0442:</b> <b>"
             + html_mod.escape(bot_line) + "</b>")
     sent = False
+    err = ""
     if _BOT is not None:
         try:
             await _BOT.send_message(KILL_CHANNEL_ID, text,
@@ -9163,6 +9214,7 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
                                     disable_web_page_preview=True)
             sent = True
         except Exception as e:
+            err = f"{type(e).__name__}: {e}"
             log.warning("kill channel post failed: %s", e)
     if not sent:
         try:
@@ -9170,11 +9222,28 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
                                    parse_mode=ParseMode.HTML,
                                    disable_web_page_preview=True)
         except Exception as e:
+            err = f"{type(e).__name__}: {e}"
             log.warning("kill channel fallback failed: %s", e)
     if sent:
         log.info("kill notice posted: %s (%s)", ent, kind)
     else:
         log.warning("kill notice NOT delivered: %s", ent)
+        # the owner has to hear about a dead target even when the channel
+        # refuses the post (bot demoted, channel moved, token swapped)
+        try:
+            await _admin_send("\u26a0\ufe0f \u0426\u0435\u043b\u044c "
+                              "\u0443\u0441\u0442\u0440\u0430\u043d"
+                              "\u0435\u043d\u0430, \u043d\u043e "
+                              "\u043f\u043e\u0441\u0442 \u0432 "
+                              "\u043a\u0430\u043d\u0430\u043b "
+                              "\u043b\u043e\u0433\u043e\u0432 "
+                              "\u043d\u0435 \u0443\u0448\u0451\u043b: "
+                              + ent + " \u00b7 " + (err or "\u043d\u0435"
+                              "\u0438\u0437\u0432\u0435\u0441\u0442"
+                              "\u043d\u0430\u044f "
+                              "\u043e\u0448\u0438\u0431\u043a\u0430")[:220])
+        except Exception:
+            pass
 
 
 async def watch_sweep() -> None:
@@ -9184,8 +9253,13 @@ async def watch_sweep() -> None:
     d["items"] = [it for it in d["items"] if it.get("until", 0) > now]
     changed = len(d["items"]) != before
     sessions = _watch_pool()
+    # an id is parked for an hour; a username is retried on the next sweep
     items = [x for x in d["items"]
-             if float(x.get("_unres_until") or 0) <= now]
+             if float(x.get("_unres_until") or 0) <= now
+             or _watch_username(x.get("entity"))]
+    for x in items:
+        if x.pop("_unres_until", None) is not None:
+            changed = True
     if not items:
         if changed:
             save_watch(d)
