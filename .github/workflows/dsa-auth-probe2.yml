@@ -1,0 +1,172 @@
+name: dsa-auth-probe2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --upgrade pip -q
+          pip install -q aiohttp playwright
+          python -m playwright install chromium
+          python -m playwright install-deps chromium || true
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+
+          import aiohttp
+          from playwright.async_api import async_playwright
+
+          URL = "https://telegram.org/dsa-report"
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          PX = ["socks5://79.19.165.134:1080", "socks5://84.205.229.213:8080",
+                "socks5://31.207.89.159:1080", "socks5://5.255.97.22:1080"]
+
+          def cap_proxy(url):
+              u = re.sub(r"^\w+://", "", url)
+              cred, _, host = u.rpartition("@")
+              user, _, pwd = cred.partition(":")
+              h, _, port = host.partition(":")
+              t = {"proxyAddress": h, "proxyPort": int(port or 1080),
+                   "proxyType": "SOCKS5"}
+              if user:
+                  t["proxyLogin"] = user
+                  t["proxyPassword"] = pwd
+              return t
+
+          async def solve(action, cdata, px):
+              key = os.environ["CAPMONSTER_KEY"].strip()
+              task = {"type": "TurnstileTask", "websiteURL": URL,
+                      "websiteKey": SITEKEY, "userAgent": UA}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              task.update(cap_proxy(px))
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": key, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  if d.get("errorId"):
+                      print("cap err", d, flush=True)
+                      return None
+                  for _ in range(40):
+                      await asyncio.sleep(3)
+                      async with s.post("https://api.capmonster.cloud/getTaskResult",
+                                        json={"clientKey": key, "taskId": d["taskId"]},
+                                        timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          return res["solution"]["token"]
+              return None
+
+          AUTH_JS = """
+          async (payload) => {
+            const body = new URLSearchParams();
+            for (const [k, v] of Object.entries(payload)) body.append(k, v);
+            const r = await fetch('/dsa-report/auth', {
+              method: 'POST', body, credentials: 'include',
+              headers: {'X-Requested-With': 'XMLHttpRequest'}
+            });
+            return {status: r.status, text: (await r.text()).slice(0, 400)};
+          }
+          """
+
+          async def main():
+              async with async_playwright() as pw:
+                  b = await pw.chromium.launch(headless=True, args=["--no-sandbox",
+                      "--disable-popup-blocking"])
+                  page = ctx = used = None
+                  for px in PX:
+                      c = await b.new_context(locale="en-US", user_agent=UA,
+                                              viewport={"width": 1366, "height": 900},
+                                              proxy={"server": px})
+                      p = await c.new_page()
+                      try:
+                          await p.goto(URL, wait_until="domcontentloaded", timeout=25000)
+                          await p.wait_for_timeout(600)
+                          if await p.locator(".js-report-start-btn").count():
+                              page, ctx, used = p, c, px
+                              break
+                      except Exception as e:
+                          print("px", px, "ERR", type(e).__name__, flush=True)
+                      await c.close()
+                  if page is None:
+                      print("NO FORM", flush=True)
+                      await b.close()
+                      return
+                  print("FORM via", used, flush=True)
+                  w = await page.query_selector(".cf-challenge[data-sitekey]")
+                  tok = await solve(await w.get_attribute("data-action"),
+                                    await w.get_attribute("data-cdata"), used)
+                  await page.evaluate("t => window.onTurnstileSuccess(t)", tok)
+                  for _ in range(15):
+                      await page.wait_for_timeout(700)
+                      if await page.evaluate(
+                              "() => {const b=document.querySelector('.js-report-start-btn');"
+                              "return b ? !b.disabled : false}"):
+                          break
+                  print("enabled", flush=True)
+
+                  await page.evaluate("""
+                    () => {
+                      window.__opens = [];
+                      const orig = window.open;
+                      window.open = function(...a) {
+                        window.__opens.push(String(a[0]).slice(0, 200));
+                        return orig.apply(window, a);
+                      };
+                    }
+                  """)
+                  try:
+                      await page.locator(".js-report-start-btn").click()
+                  except Exception as e:
+                      print("click:", type(e).__name__, flush=True)
+                  await page.wait_for_timeout(2500)
+                  print("opens:", json.dumps(await page.evaluate(
+                      "() => window.__opens || []"))[:400], flush=True)
+                  print("popups:", json.dumps(await page.evaluate(
+                      "() => Object.keys((window.Telegram && Telegram.Login && "
+                      "Telegram.Login.popups) || {})"))[:200], flush=True)
+
+                  for payload in ({}, {"unauth": "1"}, {"logout_hash": ""}):
+                      res = await page.evaluate(AUTH_JS, payload)
+                      print("AUTH", json.dumps(payload), "->", res["status"],
+                            res["text"][:200].replace("\n", " "), flush=True)
+                  await page.reload(wait_until="domcontentloaded", timeout=25000)
+                  await page.wait_for_timeout(2500)
+                  print("after reload:", page.url, flush=True)
+                  print("TEXT:", (await page.locator("body").inner_text(timeout=5000))[:800]
+                        .replace("\n", " | "), flush=True)
+                  fields = await page.eval_on_selector_all(
+                      "input, textarea, [contenteditable], button, .radio-label",
+                      """els => els.slice(0,50).map(e => ({
+                          tag: e.tagName, cls: (e.className||'').toString().slice(0,45),
+                          type: e.type||'', ph: e.placeholder||'',
+                          txt: (e.textContent||'').trim().slice(0,40),
+                          vis: !!(e.offsetWidth||e.offsetHeight)}))""")
+                  print("FIELDS:", json.dumps(fields, ensure_ascii=False)[:2400], flush=True)
+                  await b.close()
+
+          asyncio.run(main())
+          PY
