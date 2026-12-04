@@ -1,0 +1,57 @@
+name: dsa-pool-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q aiohttp aiohttp-socks
+      - name: Pool probe
+        run: |
+          python - <<'PY'
+          import asyncio, aiohttp
+          from aiohttp_socks import ProxyConnector
+
+          async def check(url):
+              try:
+                  if url:
+                      conn = ProxyConnector.from_url(url, rdns=True)
+                  else:
+                      conn = None
+                  async with aiohttp.ClientSession(
+                          connector=conn,
+                          headers={"User-Agent":
+                                   "Mozilla/5.0 (Windows NT 10.0; Win64; "
+                                   "x64) AppleWebKit/537.36 (KHTML, like "
+                                   "Gecko) Chrome/131.0.0.0 Safari/537.36",
+                                   "Accept-Language": "en-US,en;q=0.9"},
+                          timeout=aiohttp.ClientTimeout(total=10,
+                                                        connect=5)) as s:
+                  async with s.get("https://telegram.org/dsa-report") as r:
+                      page = await r.text()
+                      return (r.status, len(page), "hash:" in page,
+                              "data-action" in page, "DSA" in page,
+                              str(r.url))
+              except Exception as e:
+                  return ("ERR", type(e).__name__, str(e)[:40], "", "", "")
+
+          async def main():
+              urls = [l.strip() for l in open("proxies.txt")
+                      if l.strip()][:10]
+              outs = await asyncio.gather(*[check(u) for u in urls],
+                                          check(None))
+              for u, o in list(zip(urls, outs)) + [("DIRECT", outs[-1])]:
+                  print(u or "DIRECT", "->", o, flush=True)
+
+          asyncio.run(main())
+          PY
