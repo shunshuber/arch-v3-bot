@@ -436,7 +436,14 @@
    "msg_id": 2146195,
    "raw": "https://t.me/znakomstva_vseyaNR/2146195",
    "status": "alive",
-   "until": 1796677942.9410145
+   "until": 1796677942.9410145,
+   "meta": {
+    "type": "group",
+    "id": 2406937554,
+    "username": "znakomstva_vseyaNR",
+    "title": "❤️‍🔥 ЗНАКОМСТВА 18+ ДОНЕЦК | ШАХТЕРСК | ГОРЛОВКА❤️‍🔥"
+   },
+   "last_ping": 1796418923.0804417
   }
  ],
  "dead": {
