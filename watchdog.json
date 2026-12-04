@@ -203,16 +203,6 @@
    "admin_only": true,
    "until": 1796672335.334809,
    "_unres_until": 1796417156.5992718
-  },
-  {
-   "id": 108,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 990304,
-   "raw": "https://t.me/chatik_dnr_lnr/990304",
-   "status": "alive",
-   "until": 1796673615.698708
   }
  ],
  "dead": {
