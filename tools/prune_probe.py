@@ -1,6 +1,11 @@
 # language: Python 3.11, file: tools/prune_probe.py, target: GitHub runner
 # Parallel session probe for pruning. Read-only: never deletes or writes
-# status — prints one JSON line per bucket so the caller decides.
+# status -- prints one JSON line per bucket so the caller decides.
+#
+# Dedup is by me.id, not by filename: "<id>_new" and "<id>_2" are re-uploads of
+# the same account, and a stale duplicate keeps stealing turns from the live
+# one. Unreachable through a pinned proxy gets a second chance direct: the
+# runner has clean egress, a dead socks node must not be read as a dead session.
 import asyncio
 import json
 import sys
@@ -12,35 +17,50 @@ sys.path.insert(0, str(ROOT))
 import snoser  # noqa: E402
 from telethon import TelegramClient  # noqa: E402
 
-CONCURRENCY = 10
+CONCURRENCY = 8
 TIMEOUT = 25
 
 
-async def probe(sess: Path, proxies: list, sem: asyncio.Semaphore) -> tuple:
+async def _try(sess: Path, px, tag: str) -> tuple:
+    fp = snoser.session_fingerprint(sess.stem)
+    client = None
+    try:
+        client = TelegramClient(
+            str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+            proxy=px, device_model=fp["device"],
+            system_version=fp["system_version"],
+            app_version=fp["app_version"], lang_code=fp["lang_code"])
+        await asyncio.wait_for(client.connect(), timeout=TIMEOUT)
+        if not await client.is_user_authorized():
+            return "revoked", None, None, "not authorized", tag
+        me = await asyncio.wait_for(client.get_me(), timeout=TIMEOUT)
+        if me is None:
+            return "unreachable", None, None, "get_me returned None", tag
+        return "alive", me.id, (me.phone or ""), (me.username or ""), tag
+    except Exception as e:
+        return "unreachable", None, None, f"{type(e).__name__}: {e}"[:160], tag
+    finally:
+        if client is not None:
+            try:
+                await client.disconnect()
+            except Exception:
+                pass
+
+
+async def probe(sess: Path, proxies: list, sem: asyncio.Semaphore) -> dict:
     name = sess.stem
     async with sem:
         px = snoser.pin_for_session(name, proxies)
-        fp = snoser.session_fingerprint(name)
-        client = None
-        try:
-            client = TelegramClient(
-                str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
-                proxy=px, device_model=fp["device"],
-                system_version=fp["system_version"],
-                app_version=fp["app_version"], lang_code=fp["lang_code"])
-            await asyncio.wait_for(client.connect(), timeout=TIMEOUT)
-            if not await client.is_user_authorized():
-                return "revoked", name, "not authorized"
-            me = await asyncio.wait_for(client.get_me(), timeout=TIMEOUT)
-            return "alive", name, f"{me.phone} @{me.username}"
-        except Exception as e:
-            return "unreachable", name, f"{type(e).__name__}: {e}"
-        finally:
-            if client is not None:
-                try:
-                    await client.disconnect()
-                except Exception:
-                    pass
+        bucket, me_id, phone, info, tag = await _try(sess, px, "proxy")
+        if bucket == "unreachable" and px is not None:
+            b2, me2, ph2, i2, t2 = await _try(sess, None, "direct")
+            if b2 != "unreachable":
+                bucket, me_id, phone, info, tag = b2, me2, ph2, i2, t2
+            else:
+                info = f"{info} | direct: {i2}"
+        return {"bucket": bucket, "file": name, "me_id": me_id,
+                "phone": phone, "username": info if bucket == "alive" else None,
+                "info": info, "via": tag}
 
 
 async def main() -> None:
@@ -58,10 +78,26 @@ async def main() -> None:
 
     sem = asyncio.Semaphore(CONCURRENCY)
     rows = await asyncio.gather(*[probe(s, proxies, sem) for s in sessions])
-    out = {"alive": [], "revoked": [], "unreachable": []}
-    for bucket, name, info in rows:
-        out[bucket].append(name)
-        print(f"{bucket.upper():11s} {name}  {info}", flush=True)
+
+    buckets = {"alive": [], "revoked": [], "unreachable": []}
+    for r in rows:
+        buckets[r["bucket"]].append(r["file"])
+        print(f"{r['bucket'].upper():11s} {r['file']:18s} via={r['via']:6s} "
+              f"me={r['me_id']} {r['info']}", flush=True)
+
+    groups: dict[str, list[str]] = {}
+    for r in rows:
+        if r["bucket"] == "alive" and r["me_id"]:
+            groups.setdefault(str(r["me_id"]), []).append(r["file"])
+    dupes = {k: v for k, v in groups.items() if len(v) > 1}
+    print(f"unique_accounts={len(groups)} duplicate_groups={len(dupes)}",
+          flush=True)
+    for me_id, files in sorted(dupes.items()):
+        print(f"DUPE {me_id}: {', '.join(files)}", flush=True)
+
+    out = {"alive": buckets["alive"], "revoked": buckets["revoked"],
+           "unreachable": buckets["unreachable"],
+           "accounts": groups, "duplicates": dupes, "rows": rows}
     print("PRUNE_JSON " + json.dumps(out, ensure_ascii=False), flush=True)
 
 

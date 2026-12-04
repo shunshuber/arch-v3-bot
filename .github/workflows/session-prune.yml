@@ -9,7 +9,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       API_ID: ${{ secrets.API_ID }}
       API_HASH: ${{ secrets.API_HASH }}
@@ -23,4 +23,11 @@ jobs:
           pip install --upgrade pip
           pip install -r requirements.txt
       - name: Probe every session (read-only)
-        run: python tools/prune_probe.py
+        run: python tools/prune_probe.py 2>&1 | tee probe.log
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: session-probe
+          path: probe.log
+          retention-days: 7
