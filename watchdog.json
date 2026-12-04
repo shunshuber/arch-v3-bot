@@ -110,7 +110,14 @@
    "msg_id": null,
    "raw": "@ksdfljjkldfsbot",
    "status": "alive",
-   "until": 1796664203.0480917
+   "until": 1796664203.0480917,
+   "meta": {
+    "type": "bot",
+    "id": 9201651132,
+    "username": "ksdfljjkldfsbot",
+    "title": "sdfkl"
+   },
+   "last_ping": 1796405040.9322684
   }
  ],
  "dead": {
