@@ -1,5 +1,5 @@
 {
- "seq": 136,
+ "seq": 135,
  "items": [
   {
    "id": 68,
@@ -230,7 +230,7 @@
     "username": "regefdrsdfbot",
     "title": "SHE"
    },
-   "last_ping": 1796416233.0967743
+   "last_ping": 1796419958.4616873
   },
   {
    "id": 115,
@@ -463,16 +463,6 @@
     "title": "Aƙαɳα 47 "
    },
    "last_ping": 1796419892.5600407
-  },
-  {
-   "id": 136,
-   "uid": 8394631079,
-   "kind": "invite",
-   "entity": "5ChZKcQ9h3A4ZWJi",
-   "msg_id": null,
-   "raw": "https://t.me/+5ChZKcQ9h3A4ZWJi",
-   "status": "alive",
-   "until": 1796679166.8492491
   }
  ],
  "dead": {
