@@ -8768,8 +8768,8 @@ def _watch_add(uid: int, raw: str) -> tuple[dict | None, str]:
             "msg_id": msg_id, "raw": tgt, "status": "alive",
             "until": time.time() + WATCH_DEFAULT_DAYS * 86400}
     d["items"].append(item)
-    # a re-added target must be able to notify again
-    d.setdefault("dead", {}).pop(_watch_key(item), None)
+    # a death already announced stays announced: re-adding the same target
+    # must never re-post the notice into the channel (30-day TTL lifts it)
     save_watch(d, force=True)
     return item, "ok"
 
