@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796418994.8871322
+   "_unres_until": 1796422646.3997371
   },
   {
    "id": 75,
@@ -276,24 +276,6 @@
    "_unres_until": 1796420783.261159
   },
   {
-   "id": 121,
-   "uid": 8256699454,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 990671,
-   "raw": "https://t.me/chatik_dnr_lnr/990671",
-   "status": "alive",
-   "until": 1796676727.8002057,
-   "meta": {
-    "type": "group",
-    "id": 4435385204,
-    "username": "chatik_dnr_lnr",
-    "title": "Знакомства Донецк Луганск Мариуполь"
-   },
-   "last_ping": 1796417561.3462903,
-   "strikes": 1
-  },
-  {
    "id": 122,
    "uid": 8408760725,
    "kind": "entity",
@@ -477,6 +459,7 @@
   "entity:merrrykmii:": 1796415933.0915086,
   "entity:chatik_dnr_lnr:990374": 1796416053.0952332,
   "entity:chatik_dnr_lnr:990473": 1796416233.0967743,
-  "entity:viealeaca8nkfibot:": 1796417561.3462903
+  "entity:viealeaca8nkfibot:": 1796417561.3462903,
+  "entity:chatik_dnr_lnr:990671": 1796419043.08719
  }
 }
