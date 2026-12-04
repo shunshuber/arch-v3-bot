@@ -2,17 +2,6 @@
  "seq": 60,
  "items": [
   {
-   "id": 13,
-   "uid": 8885570193,
-   "kind": "entity",
-   "entity": "lezginskiee",
-   "msg_id": 64133,
-   "raw": "https://t.me/lezginskiee/64133",
-   "status": "alive",
-   "until": 1796361135.338206,
-   "_unres_until": 1796319831.0823345
-  },
-  {
    "id": 16,
    "uid": 5110661960,
    "kind": "entity",
