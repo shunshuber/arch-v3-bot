@@ -1,5 +1,5 @@
 {
- "seq": 75,
+ "seq": 76,
  "items": [
   {
    "id": 68,
@@ -100,6 +100,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798
+  },
+  {
+   "id": 76,
+   "uid": 8643801050,
+   "kind": "entity",
+   "entity": "I’m reporting this channel because it promotes or coordinates the use of bots and mass reports to get other people’s accounts and channels removed. This may enable targeted harassment and abuse of the platform’s reporting system.\n\nPlease review the channel and take appropriate action if it violates your policies. I can provide links or screenshots as evidence.   \nhttps://t.me/Arch_Logs",
+   "msg_id": null,
+   "raw": "I’m reporting this channel because it promotes or coordinates the use of bots and mass reports to get other people’s accounts and channels removed. This may enable targeted harassment and abuse of the platform’s reporting system.\n\nPlease review the channel and take appropriate action if it violates your policies. I can provide links or screenshots as evidence.   \nhttps://t.me/Arch_Logs",
+   "status": "alive",
+   "until": 1796655195.5917861
   }
  ],
  "dead": {
