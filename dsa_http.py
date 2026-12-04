@@ -232,9 +232,12 @@ def _wanted(reason: str, question: str,
     if not reason_picked:
         return REASON_LABELS.get(reason) or REASON_LABELS["other"]
     low = question
-    if "kind of scam" in low or "type of scam" in low:
+    if any(w in low for w in ("kind of scam", "type of scam")):
         return ["fraudulent sales", "phishing", "other",
                 "prefer not to answer", "i'd rather not say"]
+    if any(w in low for w in ("explain", "message box",
+                              "member state law")):
+        return ["none of the above", "not applicable"]
     if any(w in low for w in ("confirm", "submit", "are you sure",
                               "send the report", "do you want to send")):
         return ["yes, submit", "submit", "yes", "confirm", "send",
@@ -263,6 +266,14 @@ async def _dialog(s: aiohttp.ClientSession, opts: dict, target: str,
             opt = _pick(form, wanted)
             if opt is None:
                 return False, f"нет опции ({wanted[0]})"
+            # the legal-ground step asks for the explanation text first;
+            # the menu stays on screen for the pick afterwards
+            if (dec.get("need_text_reply") and reason_picked
+                    and not sent_text):
+                dec = await _api(s, opts, "sendDialogMessage",
+                                 {"text": comment[:190]})
+                sent_text = True
+                continue
             reason_picked = True
             dec = await _api(s, opts, "selectDialogOption",
                              {"msg_id": form["msg_id"], "opt": opt})

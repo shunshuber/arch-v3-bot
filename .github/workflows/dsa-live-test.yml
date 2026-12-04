@@ -30,8 +30,8 @@ jobs:
               t0 = time.monotonic()
               res = await dsa_report(
                   "https://t.me/znakomstva_vseyaNR/2057794", "spam",
-                  "This message promotes scam activity and Telegram policy "
-                  "violation. Please review and remove it.")
+                  "This post advertises fraudulent sales, which is illegal "
+                  "under EU consumer protection law. Please remove it.")
               print("RESULT:", json.dumps(res, ensure_ascii=False),
                     flush=True)
               print("ELAPSED:", round(time.monotonic() - t0, 1), "s",
