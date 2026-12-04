@@ -110,7 +110,14 @@
    "msg_id": 765938,
    "raw": "https://t.me/Trip_skanq/765938",
    "status": "alive",
-   "until": 1796656170.6091278
+   "until": 1796656170.6091278,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796397045.3484435
   },
   {
    "id": 78,
@@ -127,7 +134,8 @@
     "username": "oKC4RUygbkiPRLbot",
     "title": "qpi0uohbkcjzxblcknjhcvxgwh"
    },
-   "last_ping": 1796396985.347435
+   "last_ping": 1796396985.347435,
+   "strikes": 1
   }
  ],
  "dead": {
