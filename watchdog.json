@@ -23,7 +23,7 @@
    "until": 1796380418.8566625,
    "last_ping": 1796121320.9945998,
    "silent": true,
-   "_unres_until": 1796316185.0828996
+   "_unres_until": 1796363354.870626
   },
   {
    "id": 17,
@@ -111,7 +111,7 @@
    "status": "alive",
    "until": 1796414654.675003,
    "last_ping": 1796155571.6725843,
-   "_unres_until": 1796319843.0453708
+   "_unres_until": 1796363375.8725898
   },
   {
    "id": 24,
@@ -228,7 +228,7 @@
    "until": 1796480977.2871766,
    "last_ping": 1796224945.471016,
    "silent": true,
-   "_unres_until": 1796319598.2550046
+   "_unres_until": 1796363381.4620602
   },
   {
    "id": 35,
@@ -507,7 +507,8 @@
    "msg_id": null,
    "raw": "@wkpTzLdLiiF3tMbot",
    "status": "alive",
-   "until": 1796618783.9800556
+   "until": 1796618783.9800556,
+   "strikes": 1
   }
  ],
  "dead": {
