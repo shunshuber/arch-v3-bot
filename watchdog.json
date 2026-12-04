@@ -1,5 +1,5 @@
 {
- "seq": 111,
+ "seq": 112,
  "items": [
   {
    "id": 68,
@@ -250,6 +250,16 @@
     "title": "МКТ (THE TRIGGER)"
    },
    "last_ping": 1796415330.16028
+  },
+  {
+   "id": 112,
+   "uid": 8256699454,
+   "kind": "entity",
+   "entity": "chatik_dnr_lnr",
+   "msg_id": 990473,
+   "raw": "https://t.me/chatik_dnr_lnr/990473",
+   "status": "alive",
+   "until": 1796674886.9369264
   }
  ],
  "dead": {
