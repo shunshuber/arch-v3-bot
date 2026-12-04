@@ -82,7 +82,7 @@
     "title": "Q"
    },
    "last_ping": 1796414142.8109012,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 89,
@@ -198,24 +198,6 @@
    "_unres_until": 1796418450.3608391
   },
   {
-   "id": 110,
-   "uid": 1933325536,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 990374,
-   "raw": "https://t.me/chatik_dnr_lnr/990374",
-   "status": "alive",
-   "until": 1796673955.4639745,
-   "meta": {
-    "type": "group",
-    "id": 4435385204,
-    "username": "chatik_dnr_lnr",
-    "title": "Знакомства Донецк Луганск Мариуполь"
-   },
-   "last_ping": 1796414845.032913,
-   "strikes": 1
-  },
-  {
    "id": 111,
    "uid": 8801712916,
    "kind": "entity",
@@ -277,6 +259,7 @@
   "entity:trip_skanq:766319": 1796411413.0838654,
   "entity:chatik_dnr_lnr:989850": 1796413782.7931852,
   "entity:chatik_dnr_lnr:990304": 1796415463.2437065,
-  "entity:merrrykmii:": 1796415933.0915086
+  "entity:merrrykmii:": 1796415933.0915086,
+  "entity:chatik_dnr_lnr:990374": 1796416053.0952332
  }
 }
