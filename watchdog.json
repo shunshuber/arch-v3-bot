@@ -375,7 +375,14 @@
    "msg_id": 4,
    "raw": "https://t.me/pricekamsky/4",
    "status": "alive",
-   "until": 1796677144.0001593
+   "until": 1796677144.0001593,
+   "meta": {
+    "type": "channel",
+    "id": 4038890348,
+    "username": "pricekamsky",
+    "title": "прайс"
+   },
+   "last_ping": 1796417981.3499784
   },
   {
    "id": 128,
@@ -385,7 +392,14 @@
    "msg_id": 996578,
    "raw": "https://t.me/tyva_2/996578",
    "status": "alive",
-   "until": 1796677149.8958411
+   "until": 1796677149.8958411,
+   "meta": {
+    "type": "group",
+    "id": 1745039904,
+    "username": "tyva_2",
+    "title": "Тывалар бис🤙"
+   },
+   "last_ping": 1796417981.3499784
   }
  ],
  "dead": {
