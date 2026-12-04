@@ -9185,16 +9185,20 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
             link += f"/{it['msg_id']}"
 
     ok_n, fail_n = _target_stat_get(ent)
-    shown = (f"@{uname}" if uname else
-             (str(meta.get("title") or "") if str(raw).lstrip("-").isdigit()
-              else (raw or "")) or "\u2014")
-    who = html_mod.escape(shown)
-    tid_s = html_mod.escape(str(tid)) if tid is not None else "\u2014"
-    link_s = html_mod.escape(link) if link else "\u2014"
+    # one identifier only: the username when the target has one, the numeric id
+    # otherwise. The id is noise next to an @name that already links to itself.
+    if uname:
+        ident = f"@{uname}"
+    elif tid is not None:
+        ident = str(tid)
+    else:
+        ident = (str(meta.get("title") or "").strip() or raw or "\u2014")
+    if it.get("msg_id") and link:
+        ident += " \u00b7 " + link   # a deleted post needs its deep link
     body = bq(
         "<b>\u0422\u0438\u043f:</b> <b>" + kind + "</b>\n"
-        + "<b>\u042e\u0437\u0435\u0440\u043d\u0435\u0439\u043c:</b> <b>" + who
-        + "</b> &amp; <b>" + tid_s + "</b> &amp; <b>" + link_s + "</b>\n"
+        + "<b>\u042e\u0437\u0435\u0440\u043d\u0435\u0439\u043c:</b> <b>"
+        + html_mod.escape(ident) + "</b>\n"
         + "<b>\u041e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e:</b> <b>"
         + str(ok_n) + "</b> \U0001f7e2, <b>" + str(fail_n)
         + "</b> \U0001f534.")
