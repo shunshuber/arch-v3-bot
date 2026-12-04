@@ -15,25 +15,6 @@
    "_unres_until": 1796411758.9974585
   },
   {
-   "id": 74,
-   "uid": 9011768346,
-   "kind": "entity",
-   "entity": "topkillchat",
-   "msg_id": 28112,
-   "raw": "https://t.me/topkillchat/28112",
-   "status": "alive",
-   "until": 1796654278.17775,
-   "meta": {
-    "type": "group",
-    "id": 2846721531,
-    "username": "topkillchat",
-    "title": "чат для доксеров/осинтеров/тролей"
-   },
-   "last_ping": 1796395929.0187647,
-   "silent": true,
-   "strikes": 1
-  },
-  {
    "id": 75,
    "uid": 9011768346,
    "kind": "entity",
@@ -101,7 +82,7 @@
     "title": "Q"
    },
    "last_ping": 1796406893.356709,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 89,
@@ -115,24 +96,6 @@
    "admin_only": true,
    "until": 1796664475.9126809,
    "_unres_until": 1796412542.8887157
-  },
-  {
-   "id": 92,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 989379,
-   "raw": "https://t.me/chatik_dnr_lnr/989379",
-   "status": "alive",
-   "until": 1796666347.408291,
-   "meta": {
-    "type": "group",
-    "id": 4435385204,
-    "username": "chatik_dnr_lnr",
-    "title": "Знакомства Донецк Луганск Мариуполь"
-   },
-   "last_ping": 1796407193.3652508,
-   "strikes": 1
   },
   {
    "id": 93,
@@ -153,24 +116,6 @@
    },
    "last_ping": 1796407462.3412602,
    "silent": true
-  },
-  {
-   "id": 94,
-   "uid": 8801712916,
-   "kind": "entity",
-   "entity": "freecp333",
-   "msg_id": 7,
-   "raw": "https://t.me/freecp333/7",
-   "status": "alive",
-   "until": 1796667118.6094062,
-   "meta": {
-    "type": "channel",
-    "id": 6005126714,
-    "username": "freecp333",
-    "title": "FREE CHILD PORN"
-   },
-   "last_ping": 1796407973.4022334,
-   "strikes": 1
   },
   {
    "id": 96,
@@ -240,6 +185,9 @@
   "entity:report_baze_bot:": 1796407073.3635907,
   "entity:trip_skanq:766271": 1796409258.6357248,
   "entity:crismas_vpn_bot:": 1796409988.5189917,
-  "entity:trip_skanq:766307": 1796410228.5309505
+  "entity:trip_skanq:766307": 1796410228.5309505,
+  "entity:topkillchat:28112": 1796410301.6373887,
+  "entity:chatik_dnr_lnr:989379": 1796410301.6373887,
+  "entity:freecp333:7": 1796410301.6373887
  }
 }
