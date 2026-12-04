@@ -9164,6 +9164,11 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
             else:
                 kind = "\u0410\u043a\u043a\u0430\u0443\u043d\u0442"
 
+    if it.get("msg_id"):
+        # a removed message is a message, not the chat it lived in: the chat's
+        # type would make the notice read like the whole group was taken down
+        kind = "\u0421\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u0435"
+
     raw = str(ent or it.get("raw") or "")
     uname = str(meta.get("username") or "").strip().lstrip("@")
     if not uname and it.get("kind") == "entity":
@@ -9186,15 +9191,16 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
 
     ok_n, fail_n = _target_stat_get(ent)
     # one identifier only: the username when the target has one, the numeric id
-    # otherwise. The id is noise next to an @name that already links to itself.
-    if uname:
+    # otherwise. A removed message names its own link - the chat's @username
+    # there would point at the wrong thing.
+    if it.get("msg_id"):
+        ident = link or (str(tid) if tid is not None else (raw or "\u2014"))
+    elif uname:
         ident = f"@{uname}"
     elif tid is not None:
         ident = str(tid)
     else:
         ident = (str(meta.get("title") or "").strip() or raw or "\u2014")
-    if it.get("msg_id") and link:
-        ident += " \u00b7 " + link   # a deleted post needs its deep link
     body = bq(
         "<b>\u0422\u0438\u043f:</b> <b>" + kind + "</b>\n"
         + "<b>\u042e\u0437\u0435\u0440\u043d\u0435\u0439\u043c:</b> <b>"
