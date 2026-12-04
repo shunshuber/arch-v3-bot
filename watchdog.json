@@ -1,5 +1,5 @@
 {
- "seq": 137,
+ "seq": 138,
  "items": [
   {
    "id": 68,
@@ -485,6 +485,16 @@
     "title": "ᴩᴇᴧиᴦионный || ᴨᴄихоз"
    },
    "last_ping": 1796421427.5256584
+  },
+  {
+   "id": 138,
+   "uid": 8813226008,
+   "kind": "entity",
+   "entity": "mtpulseproxybot",
+   "msg_id": null,
+   "raw": "@mtpulseproxybot",
+   "status": "alive",
+   "until": 1796681194.7216146
   }
  ],
  "dead": {
