@@ -1,5 +1,5 @@
 {
- "seq": 94,
+ "seq": 95,
  "items": [
   {
    "id": 68,
@@ -187,6 +187,16 @@
     "title": "FREE CHILD PORN"
    },
    "last_ping": 1796407973.4022334
+  },
+  {
+   "id": 95,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766307,
+   "raw": "https://t.me/Trip_skanq/766307",
+   "status": "alive",
+   "until": 1796667281.4658105
   }
  ],
  "dead": {
