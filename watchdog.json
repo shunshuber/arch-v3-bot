@@ -213,7 +213,14 @@
    "msg_id": null,
    "raw": "@kindeershop1bbot",
    "status": "alive",
-   "until": 1796667571.0598717
+   "until": 1796667571.0598717,
+   "meta": {
+    "type": "bot",
+    "id": 9222486012,
+    "username": "kindeershop1bbot",
+    "title": "kinder❤️"
+   },
+   "last_ping": 1796408453.4240026
   }
  ],
  "dead": {
