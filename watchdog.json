@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796422282.6308005
+   "_unres_until": 1796425909.9289587
   },
   {
    "id": 86,
@@ -137,8 +137,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819,
-   "_unres_until": 1796422284.613209
+   "until": 1796670403.2483819
   },
   {
    "id": 103,
@@ -150,8 +149,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670538.5298982,
-   "_unres_until": 1796422285.8906534
+   "until": 1796670538.5298982
   },
   {
    "id": 105,
