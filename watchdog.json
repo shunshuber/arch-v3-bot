@@ -1,5 +1,5 @@
 {
- "seq": 106,
+ "seq": 107,
  "items": [
   {
    "id": 68,
@@ -203,6 +203,16 @@
    "admin_only": true,
    "until": 1796672335.334809,
    "_unres_until": 1796417156.5992718
+  },
+  {
+   "id": 107,
+   "uid": 8336832157,
+   "kind": "entity",
+   "entity": "iponiklii",
+   "msg_id": 140,
+   "raw": "https://t.me/iponiklii/140?single",
+   "status": "alive",
+   "until": 1796673460.3977156
   }
  ],
  "dead": {
