@@ -215,7 +215,14 @@
    "msg_id": null,
    "raw": "@Ftrry_bot",
    "status": "alive",
-   "until": 1796671070.93424
+   "until": 1796671070.93424,
+   "meta": {
+    "type": "bot",
+    "id": 7805258093,
+    "username": "Ftrry_bot",
+    "title": "OSINT bot [Open source search]"
+   },
+   "last_ping": 1796412015.0975497
   }
  ],
  "dead": {
