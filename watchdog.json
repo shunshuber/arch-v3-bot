@@ -325,7 +325,7 @@
    "until": 1796531812.8588324,
    "last_ping": 1796272857.4847264,
    "silent": true,
-   "_unres_until": 1796368211.7103586
+   "_unres_until": 1796372603.2907665
   },
   {
    "id": 45,
@@ -515,7 +515,8 @@
    "status": "alive",
    "until": 1796628020.218199,
    "last_ping": 1796368926.3685422,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   }
  ],
  "dead": {
