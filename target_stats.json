@@ -133,5 +133,10 @@
   "ok": 30,
   "fail": 8,
   "last": 1796411616
+ },
+ "adapter_willsonsexy": {
+  "ok": 0,
+  "fail": 38,
+  "last": 1796411807
  }
 }
