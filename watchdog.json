@@ -1,5 +1,5 @@
 {
- "seq": 93,
+ "seq": 94,
  "items": [
   {
    "id": 68,
@@ -170,6 +170,16 @@
    },
    "last_ping": 1796407462.3412602,
    "silent": true
+  },
+  {
+   "id": 94,
+   "uid": 8801712916,
+   "kind": "entity",
+   "entity": "freecp333",
+   "msg_id": 7,
+   "raw": "https://t.me/freecp333/7",
+   "status": "alive",
+   "until": 1796667118.6094062
   }
  ],
  "dead": {
