@@ -1,5 +1,5 @@
 {
- "seq": 127,
+ "seq": 128,
  "items": [
   {
    "id": 68,
@@ -376,6 +376,16 @@
    "raw": "https://t.me/pricekamsky/4",
    "status": "alive",
    "until": 1796677144.0001593
+  },
+  {
+   "id": 128,
+   "uid": 8869051971,
+   "kind": "entity",
+   "entity": "tyva_2",
+   "msg_id": 996578,
+   "raw": "https://t.me/tyva_2/996578",
+   "status": "alive",
+   "until": 1796677149.8958411
   }
  ],
  "dead": {
