@@ -179,6 +179,17 @@
    "created": 1796386760.6293008,
    "active": true,
    "note": ""
+  },
+  "UPDATEEE": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796392869.8666286,
+   "active": true,
+   "note": ""
   }
  }
 }
