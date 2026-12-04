@@ -77,7 +77,8 @@
    "msg_id": null,
    "raw": "@TwhRNbJZgPvhFybot",
    "status": "alive",
-   "until": 1796653679.7395155
+   "until": 1796653679.7395155,
+   "strikes": 1
   }
  ],
  "dead": {
