@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796421403.4257336
+   "_unres_until": 1796425056.5867307
   },
   {
    "id": 81,
@@ -81,7 +81,7 @@
     "username": "Snooolz_bot",
     "title": "Q"
    },
-   "last_ping": 1796417801.348914,
+   "last_ping": 1796421427.5256584,
    "strikes": 0
   },
   {
@@ -285,8 +285,7 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243,
-   "_unres_until": 1796421404.866795
+   "until": 1796676948.093243
   },
   {
    "id": 125,
@@ -456,7 +455,14 @@
    "msg_id": 1963128,
    "raw": "https://t.me/parliament2033/1963128",
    "status": "alive",
-   "until": 1796680413.1849039
+   "until": 1796680413.1849039,
+   "meta": {
+    "type": "group",
+    "id": 3744191436,
+    "username": "parliament2033",
+    "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
+   },
+   "last_ping": 1796421427.5256584
   },
   {
    "id": 137,
@@ -468,7 +474,14 @@
    "origin": "https://t.me/parliament2033/1963128",
    "status": "alive",
    "admin_only": true,
-   "until": 1796680536.334667
+   "until": 1796680536.334667,
+   "meta": {
+    "type": "account",
+    "id": 823247982,
+    "username": "triperdix",
+    "title": "ᴩᴇᴧиᴦионный || ᴨᴄихоз"
+   },
+   "last_ping": 1796421427.5256584
   }
  ],
  "dead": {
