@@ -2982,7 +2982,7 @@ async def fire_telegraph_snos(article_url: str, custom_text: str = "") -> dict:
              "err": "404"}]}
     senders = random.sample(pool, max(1, len(pool) // 3))
     rows = []
-    sem = asyncio.Semaphore(8)
+    sem = asyncio.Semaphore(24)
     used: set = set()
 
     async def _one(sender: str, pwd: str, host: str, recv: str):
@@ -3709,7 +3709,8 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
                     _session_punish(name, str(e), "flood")
                 return name, px_name, False, f"{type(e).__name__}: {e}"
 
-    _wave_sem = asyncio.Semaphore(12)
+    # 37 sessions in one wave: 12 at a time turned one blast into four
+    _wave_sem = asyncio.Semaphore(max(12, len(sessions)))
 
     async def _staggered(s: Path, i: int):
         await asyncio.sleep(random.uniform(0.05, 0.2) * i)   # short organic ramp-up
