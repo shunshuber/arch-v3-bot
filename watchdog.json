@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796411758.9974585
+   "_unres_until": 1796415384.1567757
   },
   {
    "id": 75,
@@ -215,7 +215,14 @@
    "msg_id": null,
    "raw": "https://t.me/Adapter_WillsonSexy",
    "status": "alive",
-   "until": 1796670939.5174155
+   "until": 1796670939.5174155,
+   "meta": {
+    "type": "channel",
+    "id": 4354777488,
+    "username": "Adapter_WillsonSexy",
+    "title": "Adapter Willson"
+   },
+   "last_ping": 1796411775.0870497
   }
  ],
  "dead": {
