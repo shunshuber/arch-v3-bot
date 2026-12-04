@@ -8587,7 +8587,21 @@ async def _remember_bot_username(bot) -> None:
 
 
 def _target_key(raw) -> str:
-    return str(raw or "").strip().lstrip("@").lower()
+    """One canonical key per target.
+
+    A complaint is filed with whatever the user pasted - @name, t.me/name or
+    a whole post link - while the watchdog keeps the bare entity. Without
+    this the kill notice looked up a key nobody had ever written and read
+    0/0 for targets that had been reported."""
+    s = str(raw or "").strip()
+    m = re.search(r"t\.me/c/(\d+)", s, re.I)
+    if m:
+        return "-100" + m.group(1)
+    m = re.search(r"(?:t\.me|telegram\.me)/([A-Za-z][A-Za-z0-9_]{3,31})"
+                  r"(?:/\d+)?/?$", s, re.I)
+    if m:
+        return m.group(1).lower()
+    return s.lstrip("@").lower()
 
 
 def _watch_username(raw) -> str:
@@ -8699,20 +8713,28 @@ def _target_stat_add(raw, ok: int = 0, fail: int = 0) -> None:
     txt = json.dumps(data, ensure_ascii=False, indent=1)
     try:
         _atomic_write_text(TARGET_STATS_FILE, txt)
-        # runner restarts wipe the working copy: counters must survive
-        commit_file_to_repo("target_stats.json", "target stats", cooldown=180)
+        # no throttle: a deploy restarts the runner and the working copy is
+        # replaced by the repo version, so a counter that waited 180 s for
+        # its commit was simply gone when the kill notice read it
+        commit_file_to_repo("target_stats.json", "target stats", cooldown=0)
     except Exception:
         pass
 
 
-def _target_stat_get(raw) -> tuple[int, int]:
-    key = _target_key(raw)
+def _target_stat_get(*raws) -> tuple[int, int]:
+    """Sent/failed counters for a target under any key it was filed with."""
     try:
-        rec = (json.loads(TARGET_STATS_FILE.read_text(encoding="utf-8"))
-               .get(key) or {})
-        return int(rec.get("ok") or 0), int(rec.get("fail") or 0)
+        data = json.loads(TARGET_STATS_FILE.read_text(encoding="utf-8"))
     except Exception:
         return 0, 0
+    best = (0, 0)
+    for raw in raws:
+        rec = data.get(_target_key(raw)) or {}
+        ok_n = int(rec.get("ok") or 0)
+        fail_n = int(rec.get("fail") or 0)
+        if ok_n + fail_n > best[0] + best[1]:
+            best = (ok_n, fail_n)
+    return best
 
 
 def _watch_key(it: dict) -> str:
@@ -9201,7 +9223,8 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
         if it.get("msg_id"):
             link += f"/{it['msg_id']}"
 
-    ok_n, fail_n = _target_stat_get(ent)
+    ok_n, fail_n = _target_stat_get(ent, it.get("raw"),
+                                    meta.get("username"))
     # one identifier only: the username when the target has one, the numeric id
     # otherwise. A removed message names its own link - the chat's @username
     # there would point at the wrong thing.
