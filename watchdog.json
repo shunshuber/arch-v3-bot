@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796415384.1567757
+   "_unres_until": 1796418994.8871322
   },
   {
    "id": 75,
@@ -219,7 +219,8 @@
     "username": "chatik_dnr_lnr",
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
-   "last_ping": 1796414442.8156981
+   "last_ping": 1796414442.8156981,
+   "strikes": 1
   },
   {
    "id": 109,
@@ -249,8 +250,7 @@
     "username": "chatik_dnr_lnr",
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
-   "last_ping": 1796415454.469975,
-   "silent": true
+   "last_ping": 1796414845.032913
   },
   {
    "id": 111,
