@@ -218,6 +218,17 @@
    "created": 1796403596.0043998,
    "active": true,
    "note": ""
+  },
+  "ACTIVE": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796404798.6337066,
+   "active": true,
+   "note": ""
   }
  }
 }
