@@ -137,7 +137,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819
+   "until": 1796670403.2483819,
+   "_unres_until": 1796426105.7341285
   },
   {
    "id": 103,
@@ -149,7 +150,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670538.5298982
+   "until": 1796670538.5298982,
+   "_unres_until": 1796426106.1553276
   },
   {
    "id": 105,
@@ -193,7 +195,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990304",
    "status": "alive",
    "admin_only": true,
-   "until": 1796673722.9681482
+   "until": 1796673722.9681482,
+   "_unres_until": 1796426087.8211098
   },
   {
    "id": 111,
@@ -491,7 +494,14 @@
    "msg_id": null,
    "raw": "@mtpulseproxybot",
    "status": "alive",
-   "until": 1796681194.7216146
+   "until": 1796681194.7216146,
+   "meta": {
+    "type": "bot",
+    "id": 8413432405,
+    "username": "mtpulseproxybot",
+    "title": "Свинозатор"
+   },
+   "last_ping": 1796422484.4672246
   }
  ],
  "dead": {
