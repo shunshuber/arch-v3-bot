@@ -58,7 +58,14 @@
    "origin": "https://t.me/doxchat2/19172",
    "status": "alive",
    "admin_only": true,
-   "until": 1796652889.1368995
+   "until": 1796652889.1368995,
+   "meta": {
+    "type": "account",
+    "id": 5851121857,
+    "username": "xxketll",
+    "title": "m"
+   },
+   "last_ping": 1796393708.9377716
   }
  ],
  "dead": {
