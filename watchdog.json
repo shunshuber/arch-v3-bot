@@ -365,7 +365,14 @@
    "origin": "https://t.me/MKTTHETRIGGER/1230",
    "status": "alive",
    "admin_only": true,
-   "until": 1796677136.0774214
+   "until": 1796677136.0774214,
+   "meta": {
+    "type": "channel",
+    "id": 3942370098,
+    "username": "MKTTHETRIGGER",
+    "title": "МКТ (THE TRIGGER)"
+   },
+   "last_ping": 1796418041.3506973
   },
   {
    "id": 127,
@@ -411,7 +418,14 @@
    "origin": "https://t.me/tyva_2/996578",
    "status": "alive",
    "admin_only": true,
-   "until": 1796677221.5640771
+   "until": 1796677221.5640771,
+   "meta": {
+    "type": "account",
+    "id": 6809774461,
+    "username": "Ebalo_ofni_pensia1",
+    "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
+   },
+   "last_ping": 1796418041.3506973
   }
  ],
  "dead": {
