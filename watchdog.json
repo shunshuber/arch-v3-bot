@@ -1,5 +1,5 @@
 {
- "seq": 66,
+ "seq": 65,
  "items": [
   {
    "id": 17,
@@ -226,7 +226,13 @@
    "status": "alive",
    "until": 1796480977.2871766,
    "last_ping": 1796224945.471016,
-   "silent": true
+   "silent": true,
+   "meta": {
+    "type": "bot",
+    "id": 9196315602,
+    "username": "Sherlock_pozb1vygm_bot",
+    "title": "Sherlock"
+   }
   },
   {
    "id": 35,
@@ -621,16 +627,6 @@
     "username": "Sherlock_r5g6pkfis_bot",
     "title": "Sherlock"
    }
-  },
-  {
-   "id": 66,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "zlowCOHmJxoWGCbot",
-   "msg_id": null,
-   "raw": "@zlowCOHmJxoWGCbot",
-   "status": "alive",
-   "until": 1796647942.7876966
   }
  ],
  "dead": {
