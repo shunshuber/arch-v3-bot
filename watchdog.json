@@ -1,5 +1,5 @@
 {
- "seq": 145,
+ "seq": 146,
  "items": [
   {
    "id": 68,
@@ -546,6 +546,16 @@
    "admin_only": true,
    "until": 1796683603.3568606,
    "_unres_until": 1796428038.4805732
+  },
+  {
+   "id": 146,
+   "uid": 8813226008,
+   "kind": "entity",
+   "entity": "oko_m8593169911_35f4_bot",
+   "msg_id": null,
+   "raw": "@oko_m8593169911_35f4_bot",
+   "status": "alive",
+   "until": 1796685735.1929963
   }
  ],
  "dead": {
