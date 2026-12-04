@@ -1,5 +1,5 @@
 {
- "seq": 145,
+ "seq": 146,
  "items": [
   {
    "id": 68,
@@ -545,6 +545,16 @@
    "admin_only": true,
    "until": 1796683603.3568606,
    "_unres_until": 1796428038.4805732
+  },
+  {
+   "id": 146,
+   "uid": 8305530683,
+   "kind": "invite",
+   "entity": "jrJt0oslFPw1ZDI6",
+   "msg_id": null,
+   "raw": "https://t.me/+jrJt0oslFPw1ZDI6",
+   "status": "alive",
+   "until": 1796685346.2686992
   }
  ],
  "dead": {
