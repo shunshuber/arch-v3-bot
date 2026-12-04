@@ -1,5 +1,5 @@
 {
- "seq": 126,
+ "seq": 127,
  "items": [
   {
    "id": 68,
@@ -366,6 +366,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796677136.0774214
+  },
+  {
+   "id": 127,
+   "uid": 8394631079,
+   "kind": "entity",
+   "entity": "pricekamsky",
+   "msg_id": 4,
+   "raw": "https://t.me/pricekamsky/4",
+   "status": "alive",
+   "until": 1796677144.0001593
   }
  ],
  "dead": {
