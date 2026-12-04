@@ -39,7 +39,14 @@
    "msg_id": 19172,
    "raw": "https://t.me/doxchat2/19172",
    "status": "alive",
-   "until": 1796652826.218828
+   "until": 1796652826.218828,
+   "meta": {
+    "type": "group",
+    "id": 4422701378,
+    "username": "doxchat2",
+    "title": "чат доксеров"
+   },
+   "last_ping": 1796393648.935428
   }
  ],
  "dead": {
