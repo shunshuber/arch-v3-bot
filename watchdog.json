@@ -222,7 +222,8 @@
     "username": "Ftrry_bot",
     "title": "OSINT bot [Open source search]"
    },
-   "last_ping": 1796412015.0975497
+   "last_ping": 1796412032.0347576,
+   "silent": true
   }
  ],
  "dead": {
