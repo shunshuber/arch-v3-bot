@@ -1,5 +1,5 @@
 {
- "seq": 57,
+ "seq": 58,
  "items": [
   {
    "id": 13,
@@ -486,6 +486,16 @@
    "status": "alive",
    "until": 1796588112.7167494,
    "last_ping": 1796351409.7589755
+  },
+  {
+   "id": 58,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "L1IYw8G1oEYGWVbot",
+   "msg_id": null,
+   "raw": "@L1IYw8G1oEYGWVbot",
+   "status": "alive",
+   "until": 1796610811.5748043
   }
  ],
  "dead": {
