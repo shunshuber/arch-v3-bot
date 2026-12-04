@@ -12226,7 +12226,9 @@ async def _resolve_invite(invite_url: str, inv_hash: str, cache: dict,
     if not inv_hash:
         return cache
     from telethon.tl.functions.messages import CheckChatInviteRequest
-    for sess in load_sessions()[:6]:
+    for sess in load_sessions():
+        if _session_lock(sess).locked():
+            continue   # busy with a blast; the next one may be free
         client = None
         try:
             fp = session_fingerprint(sess.stem)
@@ -12360,11 +12362,25 @@ async def on_bot_chat_member(cm):
     chat = cm.chat
     if getattr(cm, "new_status", "") not in ("member", "administrator", "creator"):
         return
-    if getattr(chat, "type", "") == "channel":
+    if getattr(chat, "type", "") != "channel":
+        return
+    uname = (getattr(chat, "username", "") or "").lower()
+    if uname == SUB_CHANNEL_USERNAME.lower() or get_channel_id() == chat.id:
         if get_channel_id() != chat.id:
             set_channel_id(chat.id)
             log.info("sub channel saved: %s (%s)", chat.id, chat.title)
         return
+    # any other channel the bot was added to is the main one. A private
+    # invite gives no id, so membership could not be checked without this.
+    subs = load_subs()
+    if int(subs.get("__channel3_id") or 0):
+        return                      # already known, keep the first one
+    subs["__channel3_id"] = chat.id
+    subs["__channel3_title"] = chat.title or ""
+    save_subs(subs)
+    _MAIN_INVITE_CACHE.update(id=chat.id, title=chat.title or "",
+                              ts=time.time())
+    log.info("main channel saved: %s (%s)", chat.id, chat.title)
 
 
 async def channel_gate(cb: CallbackQuery, state: FSMContext) -> bool:
