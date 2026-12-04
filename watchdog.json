@@ -15,24 +15,6 @@
    "_unres_until": 1796397192.9872189
   },
   {
-   "id": 69,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "zlowCOHmJxoWGCbot",
-   "msg_id": null,
-   "raw": "@zlowCOHmJxoWGCbot",
-   "status": "alive",
-   "until": 1796651342.7421486,
-   "meta": {
-    "type": "bot",
-    "id": 9278037058,
-    "username": "zlowCOHmJxoWGCbot",
-    "title": "qpi0uohbkcjzxblcknjhcvxgwh"
-   },
-   "last_ping": 1796392151.011325,
-   "strikes": 1
-  },
-  {
    "id": 70,
    "uid": 9011768346,
    "kind": "entity",
@@ -96,6 +78,7 @@
   "entity:bishkekkyrgyzstanznakomstva:44449": 1796383233.9526677,
   "entity:jovo8y7eak0hoobot:": 1796388370.6197374,
   "entity:znakomstva_vseyanr:2132173": 1796389085.1204238,
-  "entity:znakomstva_vseyanr:2144149": 1796391919.4390817
+  "entity:znakomstva_vseyanr:2144149": 1796391919.4390817,
+  "entity:zlowcohmjxowgcbot:": 1796394128.95105
  }
 }
