@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796417456.3015954
+   "_unres_until": 1796421079.6104903
   },
   {
    "id": 85,
@@ -290,7 +290,8 @@
     "username": "vieaLEAcA8NkFibot",
     "title": "gwiuohijqpicnkjxbcgwvnxcmv"
    },
-   "last_ping": 1796417415.2897682
+   "last_ping": 1796417415.2897682,
+   "strikes": 1
   }
  ],
  "dead": {
