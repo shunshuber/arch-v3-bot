@@ -1,5 +1,5 @@
 {
- "seq": 69,
+ "seq": 70,
  "items": [
   {
    "id": 68,
@@ -30,6 +30,16 @@
     "title": "qpi0uohbkcjzxblcknjhcvxgwh"
    },
    "last_ping": 1796392151.011325
+  },
+  {
+   "id": 70,
+   "uid": 9011768346,
+   "kind": "entity",
+   "entity": "doxchat2",
+   "msg_id": 19172,
+   "raw": "https://t.me/doxchat2/19172",
+   "status": "alive",
+   "until": 1796652826.218828
   }
  ],
  "dead": {
