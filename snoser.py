@@ -3162,16 +3162,15 @@ async def bot_probe_target(bot_username: str) -> dict:
             pass
 
 
-# \u2500\u2500 anti-sweep rationing \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-# Telegram now triggers on mass-report waves and logs out the session
-# that fired. Counter: ration every session (rolling-day quota), drop
-# dead/banned sessions from the pool automatically, rest flooded ones,
-# and stagger the wave so it never reads as one controller.
+# ── anti-sweep rationing ─────────────────────────────────────────────────────
+# Telegram triggers on mass-report waves and logs out the session that
+# fired. Counter: drop dead/banned sessions from the pool automatically,
+# rest flooded ones, and stagger the wave so it never reads as one
+# controller. A per-session daily quota used to ration launches too —
+# removed entirely: the only thing it ever did was send half the pool
+# home at midday. A session is out only when it is dead or in flood.
 REPORT_LEDGER_FILE = Path(__file__).parent / "report_ledger.json"
 SESSION_STATUS_FILE = Path(__file__).parent / "session_status.json"
-# 3/day emptied the whole pool after two launches (20 live sessions
-# x 3 = 60 reports), then every run reported "all sessions refused".
-REPORTS_PER_SESSION_DAY = int(os.getenv("REPORTS_PER_SESSION_DAY") or "12")
 
 
 def _status_load() -> dict:
@@ -3218,30 +3217,20 @@ def _ledger_save(led: dict) -> None:
 
 
 def pool_status_line() -> str:
-    """Why the pool is empty, in one line.
-
-    A launch with zero usable sessions returns an empty details list, and the
-    fail screen then said "все сессии отказали, причина не указана" — it looked
-    like Telegram rejected us while the real reason was the daily quota."""
+    """Why the pool is thin, in one line. Sessions leave the pool only
+    for real reasons now: dead auth or an active flood rest."""
     led = _ledger_load()
     dead = {str(x) for x in (_status_load().get("dead") or [])}
     files = load_sessions()
     now = time.time()
-    today = time.strftime("%Y-%m-%d")
-    quota = rest = 0
+    rest = 0
     for s in files:
         if s.stem in dead:
             continue
         e = led.get(s.stem) or {}
         if float(e.get("rest_until") or 0) > now:
             rest += 1
-        elif (e.get("day") == today
-              and (e.get("day_count") or 0) >= REPORTS_PER_SESSION_DAY):
-            quota += 1
     parts = [f"живых {len(files) - len(dead)}"]
-    if quota:
-        parts.append(f"дневной лимит {quota}"
-                     f" ({REPORTS_PER_SESSION_DAY}/сессия)")
     if rest:
         parts.append(f"во флуде {rest}")
     if dead:
@@ -3251,7 +3240,7 @@ def pool_status_line() -> str:
 
 def session_usable(name: str, ledger: dict | None = None) -> tuple[bool, str]:
     """(ok, reason): dead auths are out for good, flooded sessions rest
-    on a timer, over-quota sessions sit this round out."""
+    on a timer. No daily quota — every live session fires every run."""
     st = _status_load()
     if name in (st.get("dead") or []):
         return False, "dead (revoked)"
@@ -3259,10 +3248,6 @@ def session_usable(name: str, ledger: dict | None = None) -> tuple[bool, str]:
     rest_until = led.get("rest_until") or 0
     if time.time() < rest_until:
         return False, "flood " + str(int(rest_until - time.time())) + "s"
-    if led.get("day") != time.strftime("%Y-%m-%d"):
-        return True, ""
-    if (led.get("day_count") or 0) >= REPORTS_PER_SESSION_DAY:
-        return False, "quota " + str(led.get("day_count")) + "/" + str(REPORTS_PER_SESSION_DAY)
     return True, ""
 
 
