@@ -497,22 +497,13 @@
    "status": "alive",
    "until": 1796612470.5023875,
    "last_ping": 1796353740.3338788,
-   "silent": true
-  },
-  {
-   "id": 60,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "wkpTzLdLiiF3tMbot",
-   "msg_id": null,
-   "raw": "@wkpTzLdLiiF3tMbot",
-   "status": "alive",
-   "until": 1796618783.9800556,
-   "strikes": 1
+   "silent": true,
+   "_unres_until": 1796363487.3085191
   }
  ],
  "dead": {
   "entity:atomanenoo:": 1796218899.9350364,
-  "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358
+  "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358,
+  "entity:wkptzldliif3tmbot:": 1796359842.7390862
  }
 }
