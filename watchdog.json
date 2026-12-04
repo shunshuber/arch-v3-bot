@@ -1,5 +1,5 @@
 {
- "seq": 122,
+ "seq": 123,
  "items": [
   {
    "id": 68,
@@ -307,6 +307,16 @@
     "title": "@retinize"
    },
    "last_ping": 1796417621.3469598
+  },
+  {
+   "id": 123,
+   "uid": 8046739142,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766465,
+   "raw": "https://t.me/Trip_skanq/766465",
+   "status": "alive",
+   "until": 1796676864.208762
   }
  ],
  "dead": {
