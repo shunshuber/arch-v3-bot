@@ -212,7 +212,14 @@
    "msg_id": 140,
    "raw": "https://t.me/iponiklii/140?single",
    "status": "alive",
-   "until": 1796673460.3977156
+   "until": 1796673460.3977156,
+   "meta": {
+    "type": "channel",
+    "id": 3550945200,
+    "username": "iponiklii",
+    "title": "ł"
+   },
+   "last_ping": 1796414262.8133814
   }
  ],
  "dead": {
