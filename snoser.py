@@ -2439,11 +2439,32 @@ def _snos_rand_email() -> str:
             + "@" + random.choice(domains))
 
 
+async def _victim_entity(client, username: str):
+    """Resolve the victim to an authoritative (non-min) entity.
+
+    resolveUsername answers with min entities for privacy-restricted or
+    cache-cold targets; their deleted/photo flags are garbage and the
+    monitors used to fire "удалён" on every live account. GetFullUser
+    returns the real profile; None means it stays unreadable."""
+    from telethon.tl.functions.users import GetFullUserRequest
+    from telethon.tl.types import InputUser
+    entity = await asyncio.wait_for(client.get_entity(username), 30)
+    if not getattr(entity, "min", False):
+        return entity
+    inp = InputUser(user_id=entity.id, access_hash=entity.access_hash or 0)
+    full = await asyncio.wait_for(client(GetFullUserRequest(id=inp)), 30)
+    for u in getattr(full, "users", None) or []:
+        if u.id == entity.id and not getattr(u, "min", False):
+            return u
+    return None
+
+
 async def _snos_victim_info(username: str, sessions: list,
                             proxies: list) -> dict:
     """id / has_photo / about / deleted of the victim via any pool session."""
     from telethon.errors import RPCError
-    for sess in random.sample(sessions, min(3, len(sessions))):
+    pool = [s for s in sessions if session_usable(s.stem)[0]] or list(sessions)
+    for sess in random.sample(pool, min(3, len(pool))):
         name = sess.stem
         proxy = pin_for_session(name, proxies)
         try:
@@ -2459,7 +2480,9 @@ async def _snos_victim_info(username: str, sessions: list,
                     await _connect_safe(client)
                     if not await client.is_user_authorized():
                         continue
-                    entity = await client.get_entity(username)
+                    entity = await _victim_entity(client, username)
+                    if entity is None:
+                        continue
                     info = {
                         "ok": True,
                         "id": entity.id,
@@ -2858,9 +2881,11 @@ async def _snos_web_support(phone: str, username: str, victim_id: int,
 
 async def _snos_monitor_loop(username: str, victim_id: int,
                              baseline: dict, uid: int) -> None:
-    """Every 10 min: victim avatar/about/deleted vs baseline -> log on change."""
+    """Every 10 min: victim avatar/about/deleted vs baseline -> log on change.
+    A change must survive two probes in a row — one bad read is noise."""
     sessions = load_sessions()
     proxies = load_pin_proxies()
+    prev: list[str] = []
     for _check in range(SESSION_SNOS_MONITOR_MAX):
         await asyncio.sleep(SESSION_SNOS_MONITOR_STEP)
         st = await _snos_victim_info(username, sessions, proxies)
@@ -2873,6 +2898,14 @@ async def _snos_monitor_loop(username: str, victim_id: int,
             changes.append("🖼 Аватарка исчезла")
         if baseline.get("about") and not st["about"]:
             changes.append("📝 Описание пропало")
+        # one probe is not evidence: the same change must repeat on the
+        # next tick before the user is woken up
+        if changes and changes != prev:
+            prev = changes
+            continue
+        if not changes:
+            prev = []
+            continue
         if changes:
             await push_send_log("Снос сессий — монитор", [
                 f"🎯 <code>@{html_mod.escape(username)}</code> ({victim_id})",
@@ -5054,10 +5087,13 @@ async def snos_parse_victim(username: str) -> dict:
 
             uname = username.lstrip("@")
             try:
-                entity = await client.get_entity(uname)
+                entity = await _victim_entity(client, uname)
             except Exception as e:
                 await client.disconnect()
                 return {"ok": False, "error": f"не найден: {type(e).__name__}"}
+            if entity is None:
+                await client.disconnect()
+                return {"ok": False, "error": "профиль неполный (min-сущность)"}
 
             info = {
                 "ok": True,
@@ -5410,14 +5446,17 @@ def snos_handle_change(change_lines: list[str], username: str, user_id: int) -> 
 async def snos_monitor_loop(username: str, victim_id: int,
                             baseline_photo: bool, baseline_about: str,
                             bot, user_id: int) -> None:
-    """Every 10 min re-check photo/about; on change notify the user."""
+    """Every 10 min re-check photo/about; on change notify the user.
+    A change must survive two probes in a row — one bad read is noise."""
     sessions = load_sessions()
     if not sessions:
         return
     proxies = load_pin_proxies()
+    prev: list[str] = []
     while True:
         await asyncio.sleep(MONITOR_INTERVAL)
-        session_path = random.choice(sessions)
+        session_path = random.choice(
+            [s for s in sessions if session_usable(s.stem)[0]] or sessions)
         api_id, api_hash, fp = _assign_fingerprint(session_path)
         px = pin_for_session(session_path.stem, proxies)
         try:
@@ -5432,7 +5471,10 @@ async def snos_monitor_loop(username: str, victim_id: int,
                 if not authorized:
                     await client.disconnect()
                     continue
-                entity = await client.get_entity(username)
+                entity = await _victim_entity(client, username)
+                if entity is None:
+                    await client.disconnect()
+                    continue
                 state_photo = entity.photo is not None
                 state_about = getattr(entity, "about", "") or ""
                 deleted = bool(getattr(entity, "deleted", False))
@@ -5445,6 +5487,13 @@ async def snos_monitor_loop(username: str, victim_id: int,
                 changes.append("🖼 Аватарка исчезла")
             if baseline_about and not state_about:
                 changes.append("📝 Описание пропало")
+
+            # one probe is not evidence: the same change must repeat on
+            # the next tick before the user is woken up
+            if changes and changes != prev:
+                prev = changes
+                continue
+            prev = []
 
             if changes:
                 ts = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
