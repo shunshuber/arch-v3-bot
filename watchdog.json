@@ -1,5 +1,5 @@
 {
- "seq": 96,
+ "seq": 97,
  "items": [
   {
    "id": 68,
@@ -222,6 +222,16 @@
     "title": "kinder❤️"
    },
    "last_ping": 1796408453.4240026
+  },
+  {
+   "id": 97,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "crismas_vpn_bot",
+   "msg_id": null,
+   "raw": "@crismas_vpn_bot",
+   "status": "alive",
+   "until": 1796668397.1798885
   }
  ],
  "dead": {
