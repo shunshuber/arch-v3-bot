@@ -116,7 +116,7 @@
    },
    "last_ping": 1796407462.3412602,
    "silent": true,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 96,
@@ -286,7 +286,8 @@
     "username": "merrrykmii",
     "title": "Ainsley"
    },
-   "last_ping": 1796415813.0869849
+   "last_ping": 1796415813.0869849,
+   "strikes": 1
   }
  ],
  "dead": {
