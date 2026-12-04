@@ -31,7 +31,7 @@
    },
    "last_ping": 1796395929.0187647,
    "silent": true,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 75,
@@ -69,8 +69,7 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657722.9404957,
-   "_unres_until": 1796410137.538013
+   "until": 1796657722.9404957
   },
   {
    "id": 85,
