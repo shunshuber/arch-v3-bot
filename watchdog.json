@@ -1,5 +1,5 @@
 {
- "seq": 133,
+ "seq": 134,
  "items": [
   {
    "id": 68,
@@ -437,6 +437,16 @@
    "raw": "@dend8os_bot",
    "status": "alive",
    "until": 1796678814.9438365
+  },
+  {
+   "id": 134,
+   "uid": 8394631079,
+   "kind": "entity",
+   "entity": -1006077421874,
+   "msg_id": 24,
+   "raw": "https://t.me/c/6077421874/24",
+   "status": "alive",
+   "until": 1796678860.9595485
   }
  ],
  "dead": {
