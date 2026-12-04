@@ -1,5 +1,5 @@
 {
- "seq": 146,
+ "seq": 147,
  "items": [
   {
    "id": 68,
@@ -561,6 +561,16 @@
     "title": "OkoSearch Mirror"
    },
    "last_ping": 1796426677.3347607
+  },
+  {
+   "id": 147,
+   "uid": 8305530683,
+   "kind": "entity",
+   "entity": "znakomstvaNR",
+   "msg_id": 3975594,
+   "raw": "https://t.me/znakomstvaNR/3975594",
+   "status": "alive",
+   "until": 1796687331.0126734
   }
  ],
  "dead": {
