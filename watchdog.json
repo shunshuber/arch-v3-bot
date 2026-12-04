@@ -196,7 +196,14 @@
    "msg_id": 766307,
    "raw": "https://t.me/Trip_skanq/766307",
    "status": "alive",
-   "until": 1796667281.4658105
+   "until": 1796667281.4658105,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796408093.4059634
   }
  ],
  "dead": {
