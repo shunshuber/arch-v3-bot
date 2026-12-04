@@ -164,7 +164,7 @@
    "status": "alive",
    "until": 1796460958.7236915,
    "last_ping": 1796226570.508566,
-   "_unres_until": 1796319593.6302931,
+   "_unres_until": 1796372640.4990904,
    "silent": true
   },
   {
@@ -295,7 +295,7 @@
    "until": 1796513191.6044312,
    "last_ping": 1796254026.718672,
    "silent": true,
-   "_unres_until": 1796316209.7224631
+   "_unres_until": 1796372668.2079751
   },
   {
    "id": 41,
@@ -310,7 +310,7 @@
    "until": 1796515949.0952065,
    "last_ping": 1796256917.0464985,
    "silent": true,
-   "_unres_until": 1796319612.741485
+   "_unres_until": 1796372644.1571174
   },
   {
    "id": 42,
@@ -390,7 +390,8 @@
    "status": "alive",
    "until": 1796567735.2303722,
    "last_ping": 1796313136.370501,
-   "silent": true
+   "silent": true,
+   "_unres_until": 1796372651.4013975
   },
   {
    "id": 51,
@@ -504,24 +505,12 @@
    "until": 1796620707.415531,
    "last_ping": 1796365207.052932,
    "_unres_until": 1796371875.9150918
-  },
-  {
-   "id": 62,
-   "uid": 6783917438,
-   "kind": "entity",
-   "entity": "Sherlock_lshevojcv_bot",
-   "msg_id": null,
-   "raw": "@Sherlock_lshevojcv_bot",
-   "status": "alive",
-   "until": 1796628020.218199,
-   "last_ping": 1796368926.3685422,
-   "silent": true,
-   "strikes": 1
   }
  ],
  "dead": {
   "entity:atomanenoo:": 1796218899.9350364,
   "entity:l1iyw8g1oeygwvbot:": 1796353449.8450358,
-  "entity:wkptzldliif3tmbot:": 1796359842.7390862
+  "entity:wkptzldliif3tmbot:": 1796359842.7390862,
+  "entity:sherlock_lshevojcv_bot:": 1796369037.4038985
  }
 }
