@@ -68,17 +68,6 @@
    "last_ping": 1796393842.1369076,
    "silent": true,
    "strikes": 0
-  },
-  {
-   "id": 73,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "TwhRNbJZgPvhFybot",
-   "msg_id": null,
-   "raw": "@TwhRNbJZgPvhFybot",
-   "status": "alive",
-   "until": 1796653679.7395155,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -90,6 +79,7 @@
   "entity:jovo8y7eak0hoobot:": 1796388370.6197374,
   "entity:znakomstva_vseyanr:2132173": 1796389085.1204238,
   "entity:znakomstva_vseyanr:2144149": 1796391919.4390817,
-  "entity:zlowcohmjxowgcbot:": 1796394128.95105
+  "entity:zlowcohmjxowgcbot:": 1796394128.95105,
+  "entity:twhrnbjzgpvhfybot:": 1796394675.7779164
  }
 }
