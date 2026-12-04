@@ -1,0 +1,197 @@
+name: dsa-http-probe2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q aiohttp aiohttp-socks
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+
+          import aiohttp
+          from aiohttp_socks import ProxyConnector
+
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          BASE = "https://telegram.org"
+          KEY = os.environ["CAPMONSTER_KEY"].strip()
+          PROXIES = [("84.205.229.213", 8080), ("79.19.165.134", 1080),
+                     ("31.207.89.159", 1080), ("5.255.97.22", 1080)]
+          TARGET = "https://t.me/znakomstva_vseyaNR/2057794"
+
+          async def solve(host, port, action, cdata):
+              task = {"type": "TurnstileTask",
+                      "websiteURL": BASE + "/dsa-report",
+                      "websiteKey": SITEKEY, "userAgent": UA,
+                      "proxyAddress": host, "proxyPort": port,
+                      "proxyType": "SOCKS5"}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": KEY, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  print("  cap create:", json.dumps(d)[:160], flush=True)
+                  if d.get("errorId"):
+                      return None
+                  for _ in range(50):
+                      await asyncio.sleep(3)
+                      async with s.post(
+                              "https://api.capmonster.cloud/getTaskResult",
+                              json={"clientKey": KEY,
+                                    "taskId": d["taskId"]},
+                              timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          return res["solution"]["token"]
+                      if res.get("errorId"):
+                          print("  cap err:", json.dumps(res)[:200], flush=True)
+                          return None
+              return None
+
+          async def bootstrap(host, port):
+              conn = ProxyConnector.from_url(f"socks5://{host}:{port}",
+                                             rdns=True)
+              s = aiohttp.ClientSession(
+                  connector=conn,
+                  headers={"User-Agent": UA,
+                           "Accept-Language": "en-US,en;q=0.9"},
+                  timeout=aiohttp.ClientTimeout(total=45))
+              try:
+                  async with s.get(BASE + "/dsa-report") as r:
+                      html = await r.text()
+                      print("page:", r.status, len(html), flush=True)
+                  if "data-sitekey" not in html:
+                      print("no form on page", flush=True)
+                      await s.close()
+                      return None
+                  m = re.search(r"hash:\s*'([0-9a-f]+)'", html)
+                  w = re.search(
+                      r'data-action="([^"]+)"[^>]*data-cdata="([^"]+)"', html)
+                  if not m or not w:
+                      print("hash/action not found", flush=True)
+                      await s.close()
+                      return None
+                  h, action, cdata = m.group(1), w.group(1), w.group(2)
+                  tok = None
+                  for attempt in range(2):
+                      tok = await solve(host, port, action, cdata)
+                      print("  token len:", len(tok or ""), flush=True)
+                      if tok:
+                          break
+                  if not tok:
+                      await s.close()
+                      return None
+                  async with s.post(
+                          BASE + "/dsa-report/captcha",
+                          data={"token": tok, "hash": h},
+                          headers={"X-Requested-With": "XMLHttpRequest",
+                                   "Referer": BASE + "/dsa-report"}) as r:
+                      body = await r.text()
+                      print("captcha:", r.status, body[:200], flush=True)
+                  if '"error"' in body:
+                      await s.close()
+                      return None
+                  async with s.post(
+                          BASE + "/dsa-report/auth",
+                          data={"unauth": "true"},
+                          headers={"X-Requested-With": "XMLHttpRequest",
+                                   "Referer": BASE + "/dsa-report"}) as r:
+                      body = await r.text()
+                      print("auth:", r.status, body[:200], flush=True)
+                  async with s.get(BASE + "/dsa-report") as r:
+                      page2 = await r.text()
+                      print("page2:", r.status, len(page2),
+                            "DSA Bot" in page2, flush=True)
+                  if "DSA Bot" not in page2:
+                      await s.close()
+                      return None
+                  m2 = re.search(r"DSA\.init\((\{.*?\})\);", page2, re.S)
+                  if not m2:
+                      print("DSA.init not found", flush=True)
+                      await s.close()
+                      return None
+                  opts = json.loads(m2.group(1))
+                  print("OPTIONS:", json.dumps(opts)[:1200], flush=True)
+                  return s, opts
+              except Exception as e:
+                  print("bootstrap ERR", type(e).__name__, e, flush=True)
+                  try:
+                      await s.close()
+                  except Exception:
+                      pass
+                  return None
+
+          async def api(s, opts, payload):
+              data = dict(payload)
+              data[opts.get("wire", {}).get("method", "method")] = \
+                  opts.get("methods", {}).get(payload["method"], payload["method"])
+              data[opts.get("wire", {}).get("gtag", "gtag")] = opts.get("gtag", "")
+              async with s.post(opts["apiUrl"], data=data,
+                                headers={"X-Requested-With": "XMLHttpRequest",
+                                         "Referer": BASE + "/dsa-report"}) as r:
+                  txt = await r.text()
+                  print("api", payload["method"], r.status, txt[:2000],
+                        flush=True)
+                  try:
+                      return json.loads(txt)
+                  except Exception:
+                      return {"_raw": txt}
+
+          async def main():
+              boot = None
+              for host, port in PROXIES:
+                  print("== proxy", host, port, flush=True)
+                  boot = await bootstrap(host, port)
+                  if boot:
+                      print("AUTHED via", host, port, flush=True)
+                      break
+              if not boot:
+                  print("NO PROXY WORKED", flush=True)
+                  return
+              s, opts = boot
+              try:
+                  res = await api(s, opts, {"method": "sendDialogMessage",
+                                            "text": TARGET, "files": ""})
+                  print("keys:", list(res.keys()), flush=True)
+                  html = res.get("messages_html", "")
+                  print("messages_html len:", len(html), flush=True)
+                  print("need_text_reply:", res.get("need_text_reply"),
+                        "need_restart:", res.get("need_restart"),
+                        "need_captcha_reply:", res.get("need_captcha_reply"),
+                        flush=True)
+                  plain = re.sub(r"<[^>]+>", " ", html)
+                  print("TEXT:", " ".join(plain.split())[:1200], flush=True)
+                  for m in re.finditer(
+                          r'<input[^>]*type="radio"[^>]*value="([^"]*)"',
+                          html, re.I):
+                      print("radio value:", m.group(1), flush=True)
+                  open("/tmp/dsa_dialog.html", "w",
+                       encoding="utf-8").write(html)
+              finally:
+                  await s.close()
+
+          asyncio.run(main())
+          PY
