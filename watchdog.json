@@ -1,5 +1,5 @@
 {
- "seq": 59,
+ "seq": 58,
  "items": [
   {
    "id": 13,
@@ -279,7 +279,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796503364.4873276,
-   "last_ping": 1796348117.907624,
+   "last_ping": 1796353095.2930233,
    "_unres_until": 1796316206.0430272
   },
   {
@@ -474,7 +474,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796587466.756284,
-   "last_ping": 1796348117.907624
+   "last_ping": 1796353095.2930233
   },
   {
    "id": 57,
@@ -495,17 +495,8 @@
    "msg_id": null,
    "raw": "@L1IYw8G1oEYGWVbot",
    "status": "alive",
-   "until": 1796610811.5748043
-  },
-  {
-   "id": 59,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "cDAnCtKHnuMmc5bot",
-   "msg_id": null,
-   "raw": "@cDAnCtKHnuMmc5bot",
-   "status": "alive",
-   "until": 1796612301.5583248
+   "until": 1796610811.5748043,
+   "strikes": 1
   }
  ],
  "dead": {
