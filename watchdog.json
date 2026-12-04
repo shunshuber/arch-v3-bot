@@ -1,5 +1,5 @@
 {
- "seq": 74,
+ "seq": 75,
  "items": [
   {
    "id": 68,
@@ -85,6 +85,18 @@
     "title": "чат для доксеров/осинтеров/тролей"
    },
    "last_ping": 1796395095.7930279
+  },
+  {
+   "id": 75,
+   "uid": 9011768346,
+   "kind": "entity",
+   "entity": "9287918198",
+   "msg_id": null,
+   "raw": "9287918198",
+   "origin": "https://t.me/topkillchat/28112",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796654348.1629798
   }
  ],
  "dead": {
