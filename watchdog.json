@@ -1,5 +1,5 @@
 {
- "seq": 89,
+ "seq": 90,
  "items": [
   {
    "id": 68,
@@ -133,6 +133,16 @@
    "admin_only": true,
    "until": 1796664475.9126809,
    "_unres_until": 1796408883.2711284
+  },
+  {
+   "id": 90,
+   "uid": 8801712916,
+   "kind": "entity",
+   "entity": "freecp333",
+   "msg_id": null,
+   "raw": "https://t.me/freecp333",
+   "status": "alive",
+   "until": 1796665182.0975914
   }
  ],
  "dead": {
