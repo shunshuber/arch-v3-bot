@@ -2,19 +2,6 @@
  "seq": 65,
  "items": [
   {
-   "id": 16,
-   "uid": 5110661960,
-   "kind": "entity",
-   "entity": "tupie_dauni_blitz",
-   "msg_id": null,
-   "raw": "https://t.me/tupie_dauni_blitz",
-   "status": "alive",
-   "until": 1796380418.8566625,
-   "last_ping": 1796121320.9945998,
-   "silent": true,
-   "_unres_until": 1796378848.0511465
-  },
-  {
    "id": 17,
    "uid": 8905108383,
    "kind": "entity",
@@ -100,7 +87,7 @@
    "status": "alive",
    "until": 1796414654.675003,
    "last_ping": 1796155571.6725843,
-   "_unres_until": 1796379819.4745538
+   "_unres_until": 1796384075.9888327
   },
   {
    "id": 24,
@@ -113,7 +100,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796414701.2307827,
-   "_unres_until": 1796379808.2363648
+   "_unres_until": 1796384078.3565297
   },
   {
    "id": 26,
@@ -139,7 +126,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796451262.8772898,
-   "_unres_until": 1796379804.5051174
+   "_unres_until": 1796384077.2121942
   },
   {
    "id": 28,
@@ -178,7 +165,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796460972.8225613,
-   "_unres_until": 1796379808.7115288
+   "_unres_until": 1796384081.8786418
   },
   {
    "id": 31,
@@ -365,7 +352,7 @@
    "status": "alive",
    "until": 1796567339.5926864,
    "last_ping": 1796308178.9267852,
-   "_unres_until": 1796379812.219994
+   "_unres_until": 1796384099.120215
   },
   {
    "id": 49,
@@ -378,7 +365,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796567603.3523643,
-   "_unres_until": 1796379813.5089736
+   "_unres_until": 1796384089.739713
   },
   {
    "id": 50,
