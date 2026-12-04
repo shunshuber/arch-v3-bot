@@ -231,7 +231,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990304",
    "status": "alive",
    "admin_only": true,
-   "until": 1796673722.9681482
+   "until": 1796673722.9681482,
+   "_unres_until": 1796418450.3608391
   },
   {
    "id": 110,
@@ -241,7 +242,14 @@
    "msg_id": 990374,
    "raw": "https://t.me/chatik_dnr_lnr/990374",
    "status": "alive",
-   "until": 1796673955.4639745
+   "until": 1796673955.4639745,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   },
+   "last_ping": 1796414845.032913
   }
  ],
  "dead": {
