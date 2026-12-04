@@ -112,7 +112,7 @@
     "username": "kindeershop1bbot",
     "title": "kinder❤️"
    },
-   "last_ping": 1796419352.8278646
+   "last_ping": 1796422977.339842
   },
   {
    "id": 99,
@@ -502,6 +502,16 @@
     "title": "Свинозатор"
    },
    "last_ping": 1796422484.4672246
+  },
+  {
+   "id": 139,
+   "uid": 8046739142,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766481,
+   "raw": "https://t.me/Trip_skanq/766481",
+   "status": "alive",
+   "until": 1796682087.3495154
   }
  ],
  "dead": {
