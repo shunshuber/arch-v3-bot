@@ -1,5 +1,5 @@
 {
- "seq": 62,
+ "seq": 61,
  "items": [
   {
    "id": 16,
@@ -37,7 +37,7 @@
    "status": "alive",
    "until": 1796403302.8715823,
    "last_ping": 1796144134.1568968,
-   "_unres_until": 1796319837.873767
+   "_unres_until": 1796365186.5058045
   },
   {
    "id": 19,
@@ -63,7 +63,7 @@
    "until": 1796403913.57997,
    "last_ping": 1796144934.3836248,
    "silent": true,
-   "_unres_until": 1796319832.46539
+   "_unres_until": 1796365166.5250523
   },
   {
    "id": 21,
@@ -75,7 +75,7 @@
    "status": "alive",
    "until": 1796406075.1895294,
    "last_ping": 1796146931.1500864,
-   "_unres_until": 1796319840.4796636
+   "_unres_until": 1796365170.9325905
   },
   {
    "id": 22,
@@ -229,7 +229,7 @@
    "status": "alive",
    "until": 1796490349.9621112,
    "last_ping": 1796360996.7844956,
-   "_unres_until": 1796316202.0879
+   "_unres_until": 1796365177.7342086
   },
   {
    "id": 36,
@@ -365,7 +365,7 @@
    "status": "alive",
    "until": 1796567339.5926864,
    "last_ping": 1796308178.9267852,
-   "_unres_until": 1796316235.5423336
+   "_unres_until": 1796365246.729195
   },
   {
    "id": 49,
@@ -415,7 +415,7 @@
    "status": "alive",
    "until": 1796569918.2364163,
    "last_ping": 1796360996.7844956,
-   "_unres_until": 1796318248.2112072
+   "_unres_until": 1796365213.1692028
   },
   {
    "id": 53,
@@ -427,7 +427,7 @@
    "status": "alive",
    "until": 1796575001.507165,
    "last_ping": 1796323055.743672,
-   "_unres_until": 1796319860.83976
+   "_unres_until": 1796365219.5440514
   },
   {
    "id": 54,
@@ -499,17 +499,8 @@
    "origin": "https://t.me/werconchat/22395",
    "status": "alive",
    "admin_only": true,
-   "until": 1796620707.415531
-  },
-  {
-   "id": 62,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "wxV3QvPQWDHsPQbot",
-   "msg_id": null,
-   "raw": "@wxV3QvPQWDHsPQbot",
-   "status": "alive",
-   "until": 1796620785.9900808
+   "until": 1796620707.415531,
+   "last_ping": 1796361562.1961472
   }
  ],
  "dead": {
