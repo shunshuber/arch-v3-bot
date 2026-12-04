@@ -1,5 +1,5 @@
 {
- "seq": 100,
+ "seq": 99,
  "items": [
   {
    "id": 68,
@@ -206,24 +206,6 @@
    "last_ping": 1796408453.4240026
   },
   {
-   "id": 97,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "crismas_vpn_bot",
-   "msg_id": null,
-   "raw": "@crismas_vpn_bot",
-   "status": "alive",
-   "until": 1796668397.1798885,
-   "meta": {
-    "type": "bot",
-    "id": 9023908111,
-    "username": "crismas_vpn_bot",
-    "title": "Crismas VPN"
-   },
-   "last_ping": 1796409198.6351209,
-   "strikes": 1
-  },
-  {
    "id": 98,
    "uid": 6044164916,
    "kind": "entity",
@@ -252,16 +234,6 @@
    "admin_only": true,
    "until": 1796669021.9409451,
    "_unres_until": 1796413516.3720214
-  },
-  {
-   "id": 100,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "yiffchatowo",
-   "msg_id": 82233,
-   "raw": "https://t.me/yiffchatowo/82233/267932",
-   "status": "alive",
-   "until": 1796669227.052885
   }
  ],
  "dead": {
@@ -282,6 +254,7 @@
   "entity:xxketll:": 1796400876.9446378,
   "entity:ksdfljjkldfsbot:": 1796405160.9395607,
   "entity:report_baze_bot:": 1796407073.3635907,
-  "entity:trip_skanq:766271": 1796409258.6357248
+  "entity:trip_skanq:766271": 1796409258.6357248,
+  "entity:crismas_vpn_bot:": 1796409988.5189917
  }
 }
