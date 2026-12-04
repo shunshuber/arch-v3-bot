@@ -1,0 +1,186 @@
+name: dsa-anon-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --upgrade pip -q
+          pip install -q aiohttp playwright
+          python -m playwright install chromium
+          python -m playwright install-deps chromium || true
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+
+          import aiohttp
+          from playwright.async_api import async_playwright
+
+          URL = "https://telegram.org/dsa-report"
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          PX = ["socks5://79.19.165.134:1080", "socks5://84.205.229.213:8080",
+                "socks5://31.207.89.159:1080", "socks5://5.255.97.22:1080"]
+
+          def cap_proxy(url):
+              u = re.sub(r"^\w+://", "", url)
+              cred, _, host = u.rpartition("@")
+              user, _, pwd = cred.partition(":")
+              h, _, port = host.partition(":")
+              t = {"proxyAddress": h, "proxyPort": int(port or 1080),
+                   "proxyType": "SOCKS5"}
+              if user:
+                  t["proxyLogin"] = user
+                  t["proxyPassword"] = pwd
+              return t
+
+          async def solve(action, cdata, px):
+              key = os.environ["CAPMONSTER_KEY"].strip()
+              task = {"type": "TurnstileTask", "websiteURL": URL,
+                      "websiteKey": SITEKEY, "userAgent": UA}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              task.update(cap_proxy(px))
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": key, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  print("cap create:", json.dumps(d)[:200], flush=True)
+                  if d.get("errorId"):
+                      return None
+                  for _ in range(40):
+                      await asyncio.sleep(3)
+                      async with s.post("https://api.capmonster.cloud/getTaskResult",
+                                        json={"clientKey": key,
+                                              "taskId": d["taskId"]},
+                                        timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          return res["solution"]["token"]
+                      if res.get("errorId"):
+                          print("cap err:", json.dumps(res)[:220], flush=True)
+                          return None
+              print("cap timeout", flush=True)
+              return None
+
+          async def body_text(page, n=1500):
+              try:
+                  return (await page.locator("body").inner_text(timeout=5000))[:n]
+              except Exception:
+                  return "?"
+
+          async def main():
+              async with async_playwright() as pw:
+                  b = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
+                  page = ctx = used = None
+                  for px in PX:
+                      c = await b.new_context(locale="en-US", user_agent=UA,
+                                              viewport={"width": 1366, "height": 900},
+                                              proxy={"server": px})
+                      p = await c.new_page()
+                      try:
+                          await p.goto(URL, wait_until="domcontentloaded", timeout=25000)
+                          await p.wait_for_timeout(600)
+                          if await p.locator(".js-report-start-btn").count():
+                              page, ctx, used = p, c, px
+                              break
+                          print("px", px, "->", p.url, flush=True)
+                      except Exception as e:
+                          print("px", px, "ERR", type(e).__name__, flush=True)
+                      await c.close()
+                  if page is None:
+                      print("NO FORM", flush=True)
+                      await b.close()
+                      return
+                  print("FORM via", used, flush=True)
+                  w = await page.query_selector(".cf-challenge[data-sitekey]")
+                  action = await w.get_attribute("data-action") if w else None
+                  cdata = await w.get_attribute("data-cdata") if w else None
+                  tok = await solve(action, cdata, used)
+                  print("token len:", len(tok or ""), flush=True)
+                  if not tok:
+                      print("NO TOKEN", flush=True)
+                      await b.close()
+                      return
+                  await page.evaluate("t => window.onTurnstileSuccess(t)", tok)
+                  for _ in range(16):
+                      await page.wait_for_timeout(700)
+                      if await page.evaluate(
+                              "() => {const b=document.querySelector('.js-report-start-btn');"
+                              "return b ? !b.disabled : false}"):
+                          break
+                  print("button enabled:", await page.evaluate(
+                      "() => {const b=document.querySelector('.js-report-start-btn');"
+                      "return b ? !b.disabled : null}"), flush=True)
+
+                  AUTH_JS = """
+                  async (payload) => {
+                    const body = new URLSearchParams();
+                    for (const [k, v] of Object.entries(payload)) body.append(k, v);
+                    const r = await fetch('/dsa-report/auth', {
+                      method: 'POST', body, credentials: 'include',
+                      headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    });
+                    return {status: r.status, text: (await r.text()).slice(0, 400)};
+                  }
+                  """
+                  for payload in ({"unauth": "true"}, {"unauth": "1"}):
+                      for attempt in range(8):
+                          res = await page.evaluate(AUTH_JS, payload)
+                          print("AUTH", json.dumps(payload), "try", attempt,
+                                "->", res["status"],
+                                res["text"].replace("\n", " ")[:200], flush=True)
+                          if '"pending"' not in res["text"]:
+                              break
+                          await page.wait_for_timeout(1200)
+                      if '"pending"' not in res["text"]:
+                          break
+                  await page.wait_for_timeout(1200)
+                  try:
+                      await page.reload(wait_until="domcontentloaded", timeout=25000)
+                      await page.wait_for_timeout(2500)
+                  except Exception as e:
+                      print("reload ERR", type(e).__name__, flush=True)
+                  print("after reload:", page.url, flush=True)
+                  print("TEXT:", (await body_text(page, 2200)).replace("\n", " | "), flush=True)
+                  print("--- html content ---", flush=True)
+                  try:
+                      html = await page.eval_on_selector(
+                          "#dev_page_content", "e => e.innerHTML")
+                      print(html[:4500], flush=True)
+                  except Exception as e:
+                      print("html ERR", type(e).__name__, flush=True)
+                  fields = await page.eval_on_selector_all(
+                      "input, textarea, [contenteditable], button, label, .radio",
+                      """els => els.slice(0,80).map(e => ({
+                          tag: e.tagName, cls: (e.className||'').toString().slice(0,60),
+                          type: e.type||'', name: e.name||'', ph: e.placeholder||'',
+                          txt: (e.textContent||'').trim().slice(0,60),
+                          vis: !!(e.offsetWidth||e.offsetHeight)}))""")
+                  print("FIELDS:", json.dumps(fields, ensure_ascii=False)[:4000], flush=True)
+                  await b.close()
+
+          asyncio.run(main())
+          PY
