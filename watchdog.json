@@ -1,5 +1,5 @@
 {
- "seq": 90,
+ "seq": 91,
  "items": [
   {
    "id": 68,
@@ -133,6 +133,16 @@
    "admin_only": true,
    "until": 1796664475.9126809,
    "_unres_until": 1796408883.2711284
+  },
+  {
+   "id": 91,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "report_baze_bot",
+   "msg_id": null,
+   "raw": "@report_baze_bot",
+   "status": "alive",
+   "until": 1796666128.093504
   }
  ],
  "dead": {
