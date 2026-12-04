@@ -244,23 +244,6 @@
    "admin_only": true,
    "until": 1796675480.5172296,
    "_unres_until": 1796420016.6733212
-  },
-  {
-   "id": 116,
-   "uid": 8394631079,
-   "kind": "entity",
-   "entity": "trawmagey",
-   "msg_id": null,
-   "raw": "https://t.me/trawmagey",
-   "status": "alive",
-   "until": 1796675516.0979142,
-   "meta": {
-    "type": "channel",
-    "id": 5834683411,
-    "username": "trawmagey",
-    "title": "Залив травмы"
-   },
-   "last_ping": 1796416413.09903
   }
  ],
  "dead": {
