@@ -98,27 +98,6 @@
    "_unres_until": 1796416190.20631
   },
   {
-   "id": 93,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "merrrykmii",
-   "msg_id": null,
-   "raw": "@merrrykmii",
-   "origin": "https://t.me/chatik_dnr_lnr/989379",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796666439.4675531,
-   "meta": {
-    "type": "account",
-    "id": 9233596946,
-    "username": "merrrykmii",
-    "title": "Ainsley"
-   },
-   "last_ping": 1796407462.3412602,
-   "silent": true,
-   "strikes": 1
-  },
-  {
    "id": 96,
    "uid": 9166744145,
    "kind": "entity",
@@ -268,26 +247,6 @@
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
    "last_ping": 1796415693.082477
-  },
-  {
-   "id": 113,
-   "uid": 8256699454,
-   "kind": "entity",
-   "entity": "merrrykmii",
-   "msg_id": null,
-   "raw": "@merrrykmii",
-   "origin": "https://t.me/chatik_dnr_lnr/990473",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796674988.145906,
-   "meta": {
-    "type": "account",
-    "id": 9233596946,
-    "username": "merrrykmii",
-    "title": "Ainsley"
-   },
-   "last_ping": 1796415813.0869849,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -316,6 +275,7 @@
   "entity:freecp333:7": 1796410301.6373887,
   "entity:trip_skanq:766319": 1796411413.0838654,
   "entity:chatik_dnr_lnr:989850": 1796413782.7931852,
-  "entity:chatik_dnr_lnr:990304": 1796415463.2437065
+  "entity:chatik_dnr_lnr:990304": 1796415463.2437065,
+  "entity:merrrykmii:": 1796415933.0915086
  }
 }
