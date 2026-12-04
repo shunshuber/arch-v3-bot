@@ -1,0 +1,229 @@
+name: dsa-auto-probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CAPMONSTER_KEY: ${{ secrets.CAPMONSTER_KEY }}
+      DSA_PROXY_URL: ${{ secrets.DSA_PROXY_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install --upgrade pip -q
+          pip install -q aiohttp playwright
+          python -m playwright install chromium
+          python -m playwright install-deps chromium || true
+      - name: Probe
+        run: |
+          python - <<'PY'
+          import asyncio
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          import aiohttp
+          from playwright.async_api import async_playwright
+
+          URL = "https://telegram.org/dsa-report"
+          SITEKEY = "0x4AAAAAABCHiDxTcTJ4azUp"
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+          def pool():
+              rows = []
+              env = os.getenv("DSA_PROXY_URL", "").strip()
+              if env:
+                  rows.append(("env", env))
+              p = Path("proxies.txt")
+              if p.exists():
+                  for ln in p.read_text(encoding="utf-8").splitlines():
+                      ln = ln.strip()
+                      if ln.startswith(("socks5://", "http://", "https://")):
+                          rows.append(("pool", ln))
+              return rows
+
+          def cap_proxy(url):
+              u = re.sub(r"^\w+://", "", url)
+              cred, _, host = u.rpartition("@")
+              user, _, pwd = cred.partition(":")
+              h, _, port = host.partition(":")
+              task = {"proxyAddress": h, "proxyPort": int(port or 1080),
+                      "proxyType": "SOCKS5" if url.startswith("socks") else "HTTP"}
+              if user:
+                  task["proxyLogin"] = user
+                  task["proxyPassword"] = pwd
+              return task
+
+          async def solve(cdata, action, px_url):
+              key = os.getenv("CAPMONSTER_KEY", "").strip()
+              task = {"websiteURL": URL, "websiteKey": SITEKEY,
+                      "userAgent": UA}
+              if action:
+                  task["pageAction"] = action
+              if cdata:
+                  task["data"] = cdata
+              if px_url:
+                  task["type"] = "TurnstileTask"
+                  task.update(cap_proxy(px_url))
+              else:
+                  task["type"] = "TurnstileTaskProxyless"
+              async with aiohttp.ClientSession() as s:
+                  async with s.post("https://api.capmonster.cloud/createTask",
+                                    json={"clientKey": key, "task": task},
+                                    timeout=aiohttp.ClientTimeout(total=30)) as r:
+                      d = await r.json(content_type=None)
+                  print("captcha create:", json.dumps(d)[:200], flush=True)
+                  if d.get("errorId"):
+                      return None
+                  tid = d["taskId"]
+                  for _ in range(40):
+                      await asyncio.sleep(3)
+                      async with s.post(
+                              "https://api.capmonster.cloud/getTaskResult",
+                              json={"clientKey": key, "taskId": tid},
+                              timeout=aiohttp.ClientTimeout(total=15)) as r:
+                          res = await r.json(content_type=None)
+                      if res.get("status") == "ready":
+                          tok = res.get("solution", {}).get("token")
+                          print("captcha ready, token len:", len(tok or ""), flush=True)
+                          return tok
+                      if res.get("errorId"):
+                          print("captcha err:", json.dumps(res)[:200], flush=True)
+                          return None
+              print("captcha timeout", flush=True)
+              return None
+
+          async def dump(page, tag):
+              try:
+                  txt = (await page.locator("body").inner_text(timeout=4000))[:700]
+              except Exception:
+                  txt = "?"
+              print(f"--- {tag} url={page.url} ---", flush=True)
+              print("TEXT:", txt.replace("\n", " | ")[:700], flush=True)
+
+          async def main():
+              rows = pool()
+              print("proxies:", len(rows), flush=True)
+              async with async_playwright() as pw:
+                  b = await pw.chromium.launch(headless=True, args=["--no-sandbox"])
+                  good = None
+                  # direct first, then each proxy
+                  for tag, px in [("direct", None)] + rows[:10]:
+                      ctx_args = {"locale": "en-US", "user_agent": UA,
+                                  "viewport": {"width": 1280, "height": 900}}
+                      if px:
+                          ctx_args["proxy"] = {"server": px}
+                      ctx = await b.new_context(**ctx_args)
+                      page = await ctx.new_page()
+                      try:
+                          await page.goto(URL, wait_until="domcontentloaded",
+                                          timeout=25000)
+                          await page.wait_for_timeout(800)
+                          btn = await page.locator(".js-report-start-btn").count()
+                          sk = await page.locator(".cf-challenge[data-sitekey]").count()
+                          print(f"PX {tag} {px or 'direct'} -> {page.url} "
+                                f"start={btn} sitekey={sk}", flush=True)
+                          if btn and not good:
+                              good = (tag, px, page, ctx)
+                              break
+                      except Exception as e:
+                          print(f"PX {tag} {px or 'direct'} ERR "
+                                f"{type(e).__name__}", flush=True)
+                      if not good:
+                          await ctx.close()
+                  if not good:
+                      print("NO FORM ANYWHERE", flush=True)
+                      await b.close()
+                      return
+                  tag, px, page, ctx = good
+                  widget = await page.query_selector(".cf-challenge[data-sitekey]")
+                  action = await widget.get_attribute("data-action") if widget else None
+                  cdata = await widget.get_attribute("data-cdata") if widget else None
+                  print("widget action/cdata:", action, cdata, flush=True)
+                  tok = await solve(cdata, action, px)
+                  if not tok:
+                      print("NO TOKEN", flush=True)
+                      await b.close()
+                      return
+                  await page.evaluate("t => window.onTurnstileSuccess(t)", tok)
+                  ok = False
+                  for _ in range(15):
+                      await page.wait_for_timeout(700)
+                      disabled = await page.evaluate(
+                          "() => { const b = document.querySelector('.js-report-start-btn');"
+                          " return b ? b.disabled : null; }")
+                      print("button disabled:", disabled, flush=True)
+                      if disabled is False:
+                          ok = True
+                          break
+                  if not ok:
+                      print("CAPTCHA REJECTED", flush=True)
+                      await b.close()
+                      return
+                  print("CAPTCHA ACCEPTED", flush=True)
+                  pages_before = len(ctx.pages)
+                  try:
+                      async with page.expect_popup(timeout=9000) as pi:
+                          await page.evaluate(
+                              "() => document.querySelector('.js-report-start-btn').click()")
+                      pop = await pi.value
+                      await pop.wait_for_load_state("domcontentloaded", timeout=15000)
+                      await dump(pop, "popup first")
+                      for sel in ("a[href*='unauth=1']", ".login_footer_text a",
+                                  "a:has-text('without logging in')",
+                                  "a:has-text('Continue without')"):
+                          try:
+                              el = await pop.wait_for_selector(sel, timeout=2500,
+                                                               state="visible")
+                              if el:
+                                  print("clicking", sel, flush=True)
+                                  await el.evaluate("e => e.click()")
+                                  await pop.wait_for_timeout(2500)
+                                  await dump(pop, "popup after click")
+                                  break
+                          except Exception:
+                              continue
+                  except Exception as e:
+                      print("popup:", type(e).__name__, flush=True)
+                  await page.wait_for_timeout(3000)
+                  print("pages:", [p.url for p in ctx.pages], flush=True)
+                  for p in ctx.pages:
+                      if p is page:
+                          continue
+                      try:
+                          await p.wait_for_load_state("domcontentloaded", timeout=8000)
+                      except Exception:
+                          pass
+                      await dump(p, "page")
+                  await page.bring_to_front()
+                  await page.wait_for_timeout(1500)
+                  try:
+                      await page.reload(wait_until="domcontentloaded", timeout=25000)
+                      await page.wait_for_timeout(2500)
+                  except Exception as e:
+                      print("reload:", type(e).__name__, flush=True)
+                  await dump(page, "main after")
+                  fields = await page.eval_on_selector_all(
+                      "input, textarea, [contenteditable], button, .radio-label",
+                      """els => els.slice(0,60).map(e => ({
+                          tag: e.tagName, cls: (e.className||'').toString().slice(0,50),
+                          type: e.type||'', ph: e.placeholder||'',
+                          txt: (e.textContent||'').trim().slice(0,40),
+                          vis: !!(e.offsetWidth||e.offsetHeight)}))""")
+                  print("FIELDS:", json.dumps(fields, ensure_ascii=False)[:3000], flush=True)
+                  await b.close()
+
+          asyncio.run(main())
+          PY
