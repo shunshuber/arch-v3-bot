@@ -22,7 +22,14 @@
    "msg_id": null,
    "raw": "@zlowCOHmJxoWGCbot",
    "status": "alive",
-   "until": 1796651342.7421486
+   "until": 1796651342.7421486,
+   "meta": {
+    "type": "bot",
+    "id": 9278037058,
+    "username": "zlowCOHmJxoWGCbot",
+    "title": "qpi0uohbkcjzxblcknjhcvxgwh"
+   },
+   "last_ping": 1796392151.011325
   }
  ],
  "dead": {
