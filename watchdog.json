@@ -83,7 +83,8 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796393842.1369076,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   }
  ],
  "dead": {
