@@ -8571,6 +8571,21 @@ TARGET_STATS_FILE = Path(__file__).parent / "target_stats.json"
 _WATCH_META: dict[str, dict] = {}
 
 
+_RUNTIME_BOT_USERNAME = ""
+
+
+async def _remember_bot_username(bot) -> None:
+    """The bot that actually runs the pool (token-dependent), not the default."""
+    global _RUNTIME_BOT_USERNAME
+    try:
+        me = await bot.me()
+        name = (getattr(me, "username", "") or "").strip()
+        if name:
+            _RUNTIME_BOT_USERNAME = name
+    except Exception:
+        pass
+
+
 def _target_key(raw) -> str:
     return str(raw or "").strip().lstrip("@").lower()
 
@@ -9133,11 +9148,13 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
         + "<b>\u041e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e:</b> <b>"
         + str(ok_n) + "</b> \U0001f7e2, <b>" + str(fail_n)
         + "</b> \U0001f534.")
-    bot_name = globals().get("ARCH_BOT_USERNAME") or NAME
+    bot_name = (_RUNTIME_BOT_USERNAME
+                or (os.getenv("ARCH_BOT_USERNAME") or "").strip())
+    bot_line = f"@{bot_name}" if bot_name else NAME
     text = ("\U0001f4a3 <b>\u0426\u0435\u043b\u044c \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0430:</b>\n"
             + body
             + "\n\n<b>\u0411\u043e\u0442:</b> <b>"
-            + html_mod.escape(f"{NAME} (@{bot_name})") + "</b>")
+            + html_mod.escape(bot_line) + "</b>")
     sent = False
     if _BOT is not None:
         try:
@@ -14946,6 +14963,7 @@ async def _mirror_child_loop(dp) -> None:
     while True:
         bot = Bot(token=BOT_TOKEN)
         _BOT = bot
+        asyncio.create_task(_remember_bot_username(bot))
         try:
             store.init(bot, BOT_TOKEN)
             await dp.start_polling(bot)
@@ -15018,6 +15036,7 @@ async def main():
     while True:
         bot = Bot(token=BOT_TOKEN)
         _BOT = bot
+        asyncio.create_task(_remember_bot_username(bot))
         try:
             # canonical data store: users/subs restored from Telegram
             store.init(bot, BOT_TOKEN)
