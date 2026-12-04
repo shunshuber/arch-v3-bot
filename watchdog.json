@@ -149,7 +149,8 @@
     "username": "report_baze_bot",
     "title": "Report Base"
    },
-   "last_ping": 1796406953.3586257
+   "last_ping": 1796406953.3586257,
+   "strikes": 1
   }
  ],
  "dead": {
