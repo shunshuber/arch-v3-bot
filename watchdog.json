@@ -2,24 +2,6 @@
  "seq": 68,
  "items": [
   {
-   "id": 67,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "znakomstva_vseyaNR",
-   "msg_id": 2144149,
-   "raw": "https://t.me/znakomstva_vseyaNR/2144149",
-   "status": "alive",
-   "until": 1796649050.5324059,
-   "meta": {
-    "type": "group",
-    "id": 2406937554,
-    "username": "znakomstva_vseyaNR",
-    "title": "❤️‍🔥 ЗНАКОМСТВА 18+ ДОНЕЦК | ШАХТЕРСК | ГОРЛОВКА❤️‍🔥"
-   },
-   "last_ping": 1796389969.031919,
-   "strikes": 1
-  },
-  {
    "id": 68,
    "uid": 8661362112,
    "kind": "entity",
@@ -40,6 +22,7 @@
   "entity:sherlock_lshevojcv_bot:": 1796369037.4038985,
   "entity:bishkekkyrgyzstanznakomstva:44449": 1796383233.9526677,
   "entity:jovo8y7eak0hoobot:": 1796388370.6197374,
-  "entity:znakomstva_vseyanr:2132173": 1796389085.1204238
+  "entity:znakomstva_vseyanr:2132173": 1796389085.1204238,
+  "entity:znakomstva_vseyanr:2144149": 1796391919.4390817
  }
 }
