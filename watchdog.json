@@ -1,5 +1,5 @@
 {
- "seq": 135,
+ "seq": 136,
  "items": [
   {
    "id": 68,
@@ -447,6 +447,16 @@
     "title": "Aƙαɳα 47 "
    },
    "last_ping": 1796419892.5600407
+  },
+  {
+   "id": 136,
+   "uid": 8869051971,
+   "kind": "entity",
+   "entity": "parliament2033",
+   "msg_id": 1963128,
+   "raw": "https://t.me/parliament2033/1963128",
+   "status": "alive",
+   "until": 1796680413.1849039
   }
  ],
  "dead": {
