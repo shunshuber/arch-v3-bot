@@ -113,6 +113,13 @@ SESSIONS_DIR = Path(__file__).parent / "sessions"
 PROXIES_FILE = Path(__file__).parent / "proxies.txt"
 LOGS_DIR = Path(__file__).parent / "logs"
 
+# A single slow session used to hold its whole batch: 3 batches x 60s of
+# telethon retries = the 200s "sending" the user sees. Every network leg of
+# a report worker is bounded, and a timed-out leg is not retried.
+REPORT_ENTITY_SEC = 7
+REPORT_WALK_SEC = 15
+REPORT_BLOCK_SEC = 5
+
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("arch-v3")
 
@@ -1882,6 +1889,20 @@ async def _walk_report(
     return False, f"max_steps={max_steps}"
 
 
+async def _walk_bounded(client, peer, msg_ids: list[int],
+                        reason_key: str, body: str,
+                        timeout: float = REPORT_WALK_SEC) -> tuple[bool, str]:
+    """One report walk with a hard deadline. A dead proxy could burn six
+    12s request timeouts inside a single session and hold its batch open
+    for a minute; the method only needs the first two or three fast steps."""
+    try:
+        return await asyncio.wait_for(
+            _walk_report(client, peer, msg_ids, reason_key, body),
+            timeout=timeout)
+    except asyncio.TimeoutError:
+        return False, f"walk timeout {int(timeout)}s"
+
+
 # backward-compat alias used by callers that haven't been updated yet
 async def _report_three_step(client, entity, reason_key: str, text: str) -> tuple[bool, str]:
     return await _walk_report(client, entity, [], reason_key, text)
@@ -3497,8 +3518,8 @@ async def target_preflight(target_entity, sessions: list,
         return ""
     uname = m.group(1)
     probe = sessions[:2]
-    miss = 0
-    for sess in probe:
+
+    async def _probe(sess: Path) -> str:
         client = None
         try:
             async with _session_lock(sess):
@@ -3511,21 +3532,31 @@ async def target_preflight(target_entity, sessions: list,
                     app_version=fp["app_version"], lang_code=fp["lang_code"])
                 await _connect_safe(client)
                 if not await client.is_user_authorized():
-                    continue
-                await client.get_entity(uname)
-                return ""
+                    return "skip"
+                await asyncio.wait_for(client.get_entity(uname),
+                                       timeout=REPORT_ENTITY_SEC)
+                return "ok"
         except ValueError as e:
-            miss += 1
             log.info("preflight @%s via %s: %s", uname, sess.stem, e)
+            return "miss"
         except Exception as e:
             log.info("preflight %s: %s", sess.stem, e)
+            return "skip"
         finally:
             if client is not None:
                 try:
                     await client.disconnect()
                 except Exception:
                     pass
-    if probe and miss >= len(probe):
+
+    # Two probes in parallel, each with a hard deadline: a busy session
+    # used to hold the whole blast behind its lock for minutes.
+    verdicts = await asyncio.gather(
+        *[asyncio.wait_for(_probe(s), timeout=REPORT_ENTITY_SEC + 9)
+          for s in probe],
+        return_exceptions=True)
+    misses = sum(1 for v in verdicts if v == "miss")
+    if probe and misses >= len(probe):
         return (f"цель @{uname} не найдена: username не существует, удалён "
                 f"или переименован — проверь написание")
     return ""
@@ -3576,19 +3607,28 @@ async def fire_bot_reports(target_entity: str, reason_key: str,
                                         lang_code=fp["lang_code"])
                 await _connect_safe(client)
                 if not await client.is_user_authorized():
-                    await client.disconnect()
                     return name, px_name, False, "not authorized"
-                entity = await client.get_entity(target_entity)
                 try:
-                    await client(ReportPeerRequest(
-                        peer=entity,
-                        reason=reason_cls(),
-                        message=payload,
-                    ))
+                    entity = await asyncio.wait_for(
+                        client.get_entity(target_entity),
+                        timeout=REPORT_ENTITY_SEC)
+                except asyncio.TimeoutError:
+                    return (name, px_name, False,
+                            f"entity timeout {REPORT_ENTITY_SEC}s")
+                try:
+                    await asyncio.wait_for(
+                        client(ReportPeerRequest(
+                            peer=entity,
+                            reason=reason_cls(),
+                            message=payload,
+                        )),
+                        timeout=REPORT_WALK_SEC)
                     ok, err = True, ""
+                except asyncio.TimeoutError:
+                    ok, err = False, f"report timeout {REPORT_WALK_SEC}s"
                 except Exception as e:
-                    ok, err = await _report_three_step(
-                        client, entity, rk, payload)
+                    ok, err = await _walk_bounded(
+                        client, entity, [], rk, payload)
                     if not ok:
                         err = f"{type(e).__name__}: {e}"
                         if _classify_report_error(e) == "flood":
@@ -3596,21 +3636,22 @@ async def fire_bot_reports(target_entity: str, reason_key: str,
                 # account strike: official client pairs the complaint with a
                 # block — the signal is weaker without it
                 try:
-                    await client(BlockRequest(id=entity))
+                    await asyncio.wait_for(client(BlockRequest(id=entity)),
+                                           timeout=REPORT_BLOCK_SEC)
                 except Exception as be:
                     log.warning("bot strike block via %s failed: %s",
                                 name, be)
-                await client.disconnect()
                 return name, px_name, ok, err
             except Exception as e:
-                try:
-                    if client:
-                        await client.disconnect()
-                except Exception:
-                    pass
                 if _classify_report_error(e) == "flood":
                     _session_punish(name, str(e), "flood")
                 return name, px_name, False, f"{type(e).__name__}: {e}"
+            finally:
+                if client is not None:
+                    try:
+                        await client.disconnect()
+                    except Exception:
+                        pass
 
     outs: list[tuple[str, str, bool, str]] = []
     batch_size = 16
@@ -3686,8 +3727,14 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
                     await client.disconnect()
                     _session_punish(name, "not authorized", "dead")
                     return name, px_name, False, "not authorized"
-                entity = await client.get_entity(target_entity)
-                ok, err = await _walk_report(
+                try:
+                    entity = await asyncio.wait_for(
+                        client.get_entity(target_entity),
+                        timeout=REPORT_ENTITY_SEC)
+                except asyncio.TimeoutError:
+                    return (name, px_name, False,
+                            f"entity timeout {REPORT_ENTITY_SEC}s")
+                ok, err = await _walk_bounded(
                     client, entity, [], reason_key, text)
                 if ok:
                     log.info("reported via %s (proxy: %s)", name, px_name)
@@ -3840,12 +3887,17 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
                     await client.disconnect()
                     return name, px_name, 0, "not authorized"
                 try:
-                    peer = await client.get_entity(target_entity)
+                    peer = await asyncio.wait_for(
+                        client.get_entity(target_entity),
+                        timeout=REPORT_ENTITY_SEC)
                 except ValueError as ve:
                     raise RuntimeError(entity_resolve_hint(target_entity)
                                        or str(ve))
+                except asyncio.TimeoutError:
+                    return (name, px_name, 0,
+                            f"entity timeout {REPORT_ENTITY_SEC}s")
                 for _attempt in range(CHANNEL_ATTEMPTS):
-                    ok, err = await _walk_report(
+                    ok, err = await _walk_bounded(
                         client, peer, msg_ids, rk, body)
                     if ok:
                         sent += 1
@@ -4016,18 +4068,23 @@ async def fire_message_reports(target_entity: str, comment: str,
                                         lang_code=fp["lang_code"])
                 await _connect_safe(client)
                 if not await client.is_user_authorized():
-                    await client.disconnect()
                     return name, px_name, False, "not authorized"
                 try:
-                    peer = await client.get_entity(target_entity)
+                    peer = await asyncio.wait_for(
+                        client.get_entity(target_entity),
+                        timeout=REPORT_ENTITY_SEC)
                 except ValueError as ve:
                     raise RuntimeError(entity_resolve_hint(target_entity)
                                        or str(ve))
-                ok, err = await _walk_report(
+                except asyncio.TimeoutError:
+                    return (name, px_name, False,
+                            f"entity timeout {REPORT_ENTITY_SEC}s")
+                ok, err = await _walk_bounded(
                     client, peer, [msg_id], rk, body)
-                if not ok and "FLOOD" not in err:
+                if (not ok and "FLOOD" not in err
+                        and "timeout" not in err.lower()):
                     await asyncio.sleep(random.uniform(0.5, 1.2))
-                    ok, err = await _walk_report(
+                    ok, err = await _walk_bounded(
                         client, peer, [msg_id], rk, body)
                 if ok:
                     _ledger_bump(name)
@@ -4035,14 +4092,8 @@ async def fire_message_reports(target_entity: str, comment: str,
                 elif "FLOOD" in err:
                     _session_punish(name, err, "flood")
                 await asyncio.sleep(random.uniform(0.05, 0.2))
-                await client.disconnect()
                 return name, px_name, ok, ("" if ok else err)
             except Exception as e:
-                try:
-                    if client:
-                        await client.disconnect()
-                except Exception:
-                    pass
                 err_s = f"{type(e).__name__}: {e}"
                 verdict = _classify_report_error(e)
                 if verdict == "dead":
@@ -4050,6 +4101,12 @@ async def fire_message_reports(target_entity: str, comment: str,
                 elif verdict == "flood":
                     _session_punish(name, err_s, "flood")
                 return name, px_name, False, err_s
+            finally:
+                if client is not None:
+                    try:
+                        await client.disconnect()
+                    except Exception:
+                        pass
 
     outs: list[tuple[str, str, bool, str]] = []
     for i in range(0, len(sessions), CHANNEL_BATCH_SIZE):
@@ -4695,10 +4752,16 @@ async def fire_combined(
                     await client.disconnect()
                     return name, px_name, 0, "not authorized"
 
-                peer = await client.get_entity(target_entity)
+                try:
+                    peer = await asyncio.wait_for(
+                        client.get_entity(target_entity),
+                        timeout=REPORT_ENTITY_SEC)
+                except asyncio.TimeoutError:
+                    return (name, px_name, 0,
+                            f"entity timeout {REPORT_ENTITY_SEC}s")
 
                 # сигнал 1: messages.report (контент)
-                ok1, err1 = await _walk_report(
+                ok1, err1 = await _walk_bounded(
                     client, peer, msg_ids, rk, body)
                 if ok1:
                     signals += 1
@@ -4711,15 +4774,18 @@ async def fire_combined(
 
                 # сигнал 2: account.reportPeer (аккаунт)
                 try:
-                    await client(ReportPeerRequest(
-                        peer=peer, reason=acct_cls(), message=body))
+                    await asyncio.wait_for(
+                        client(ReportPeerRequest(
+                            peer=peer, reason=acct_cls(), message=body)),
+                        timeout=REPORT_WALK_SEC)
                     signals += 1
                 except Exception as e2:
                     last = last or f"acct: {type(e2).__name__}"
 
                 # сигнал 3: contacts.block
                 try:
-                    await client(BlockRequest(id=peer))
+                    await asyncio.wait_for(client(BlockRequest(id=peer)),
+                                           timeout=REPORT_BLOCK_SEC)
                     signals += 1
                 except Exception:
                     pass
@@ -10290,7 +10356,9 @@ METHOD_CAP_SEC = int(os.getenv("METHOD_CAP_SEC") or "900")
 SNOS_CAP_SEC = int(os.getenv("SNOS_CAP_SEC") or "900")
 # mail walks every inbox in chunks (190 letters, 8 sockets), it legitimately
 # needs longer than a session blast
-METHOD_CAPS = {"mail": 1800, "web": 1500, "telegraph": 1200}
+METHOD_CAPS = {"mail": 1800, "web": 1500, "telegraph": 1200, "dsa": 110,
+               "message": 120, "bot": 120, "account": 130,
+               "channel": 150, "combined": 180, "auto": 180}
 
 
 def method_cap(method: str) -> int:
@@ -10922,7 +10990,11 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
                 parse_mode=ParseMode.HTML)
         except Exception:
             pass
-        pr = await bot_probe_target(tgt_raw)
+        try:
+            pr = await asyncio.wait_for(bot_probe_target(tgt_raw), timeout=25)
+        except asyncio.TimeoutError:
+            pr = {"found": True, "ok": False,
+                  "error": "проба не ответила за 25 с — запускаю без неё"}
         if not pr.get("found") and pr.get("error"):
             await cb.message.answer(
                 "⚠️ Цель не отвечает: " + pr["error"][:120])
