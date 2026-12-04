@@ -253,7 +253,14 @@
    "msg_id": null,
    "raw": "@bogpavshykm",
    "status": "alive",
-   "until": 1796676072.5372097
+   "until": 1796676072.5372097,
+   "meta": {
+    "type": "account",
+    "id": 940890532,
+    "username": "bogpavshykm",
+    "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
+   },
+   "last_ping": 1796416875.2758102
   }
  ],
  "dead": {
