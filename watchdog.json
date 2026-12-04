@@ -1,5 +1,5 @@
 {
- "seq": 70,
+ "seq": 71,
  "items": [
   {
    "id": 68,
@@ -47,6 +47,18 @@
     "title": "чат доксеров"
    },
    "last_ping": 1796393648.935428
+  },
+  {
+   "id": 71,
+   "uid": 9011768346,
+   "kind": "entity",
+   "entity": "xxketll",
+   "msg_id": null,
+   "raw": "@xxketll",
+   "origin": "https://t.me/doxchat2/19172",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796652889.1368995
   }
  ],
  "dead": {
