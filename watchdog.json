@@ -259,7 +259,14 @@
    "msg_id": 1230,
    "raw": "https://t.me/MKTTHETRIGGER/1230",
    "status": "alive",
-   "until": 1796674480.3821611
+   "until": 1796674480.3821611,
+   "meta": {
+    "type": "channel",
+    "id": 3942370098,
+    "username": "MKTTHETRIGGER",
+    "title": "МКТ (THE TRIGGER)"
+   },
+   "last_ping": 1796415330.16028
   }
  ],
  "dead": {
