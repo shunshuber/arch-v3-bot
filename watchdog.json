@@ -1,5 +1,5 @@
 {
- "seq": 113,
+ "seq": 114,
  "items": [
   {
    "id": 68,
@@ -232,6 +232,16 @@
    },
    "last_ping": 1796415693.082477,
    "strikes": 1
+  },
+  {
+   "id": 114,
+   "uid": 8256699454,
+   "kind": "entity",
+   "entity": "regefdrsdfbot",
+   "msg_id": null,
+   "raw": "@regefdrsdfbot",
+   "status": "alive",
+   "until": 1796675429.4693127
   }
  ],
  "dead": {
