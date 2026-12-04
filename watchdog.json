@@ -142,7 +142,14 @@
    "msg_id": 989379,
    "raw": "https://t.me/chatik_dnr_lnr/989379",
    "status": "alive",
-   "until": 1796666347.408291
+   "until": 1796666347.408291,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   },
+   "last_ping": 1796407193.3652508
   }
  ],
  "dead": {
