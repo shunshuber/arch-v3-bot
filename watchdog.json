@@ -1,5 +1,5 @@
 {
- "seq": 92,
+ "seq": 91,
  "items": [
   {
    "id": 68,
@@ -133,34 +133,6 @@
    "admin_only": true,
    "until": 1796664475.9126809,
    "_unres_until": 1796408883.2711284
-  },
-  {
-   "id": 91,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "report_baze_bot",
-   "msg_id": null,
-   "raw": "@report_baze_bot",
-   "status": "alive",
-   "until": 1796666128.093504,
-   "meta": {
-    "type": "bot",
-    "id": 8902731025,
-    "username": "report_baze_bot",
-    "title": "Report Base"
-   },
-   "last_ping": 1796406953.3586257,
-   "strikes": 1
-  },
-  {
-   "id": 92,
-   "uid": 8336832157,
-   "kind": "entity",
-   "entity": "spletnimur1",
-   "msg_id": 183,
-   "raw": "https://t.me/spletnimur1/183",
-   "status": "alive",
-   "until": 1796666274.1649067
   }
  ],
  "dead": {
@@ -179,6 +151,7 @@
   "entity:trip_skanq:765938": 1796400756.942663,
   "entity:doxchat2:19172": 1796400876.9446378,
   "entity:xxketll:": 1796400876.9446378,
-  "entity:ksdfljjkldfsbot:": 1796405160.9395607
+  "entity:ksdfljjkldfsbot:": 1796405160.9395607,
+  "entity:report_baze_bot:": 1796407073.3635907
  }
 }
