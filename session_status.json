@@ -1,14 +1,13 @@
 {
  "dead": [],
- "suspect": [
-  "9099317346"
- ],
+ "suspect": [],
  "updated": [
   "2026-12-02T08:37:09",
   "2026-12-02T09:10:44",
   "2026-12-03T10:42:22",
   "2026-12-03T11:42:07",
-  "2026-12-03T16:28:43"
+  "2026-12-03T16:28:43",
+  "2026-12-04T07:45:00"
  ],
- "_note": "prune 47115625884: 27 revoked removed, 9 alive, 3 unreachable kept"
+ "_note": "prune 2026-12-04: 37 live accounts, 4 revoked + 16 dupes removed"
 }
