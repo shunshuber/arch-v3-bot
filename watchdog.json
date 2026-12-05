@@ -519,7 +519,7 @@
     "username": "Ododododoodlfxkzjsjkdkd_bot",
     "title": "L"
    },
-   "last_ping": 1796506742.9847152,
+   "last_ping": 1796510382.653753,
    "strikes": 0
   },
   {
@@ -723,7 +723,8 @@
     "username": "ppprooobbiiivvv877_bot",
     "title": "probivvv"
    },
-   "last_ping": 1796508365.051059
+   "last_ping": 1796508365.051059,
+   "strikes": 1
   },
   {
    "id": 181,
@@ -970,7 +971,8 @@
     "title": "Your VPN Is Crying"
    },
    "last_ping": 1796508092.001547,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 217,
