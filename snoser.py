@@ -10372,7 +10372,7 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
         "<b>\u0422\u0438\u043f:</b> <b>" + kind + "</b>\n"
         + "<b>\u042e\u0437\u0435\u0440\u043d\u0435\u0439\u043c:</b> <b>"
         + html_mod.escape(ident) + "</b>\n"
-        + "<b>\u041e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e:</b> <b>"
+        + "<b>\u041e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e \u0437\u0430 \u0432\u0441\u0451 \u0432\u0440\u0435\u043c\u044f:</b> <b>"
         + str(ok_n) + "</b> \U0001f7e2, <b>" + str(fail_n)
         + "</b> \U0001f534.")
     bot_name = (_RUNTIME_BOT_USERNAME
