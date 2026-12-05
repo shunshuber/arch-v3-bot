@@ -784,7 +784,14 @@
    "msg_id": null,
    "raw": "@ppprooobbiiivvv877_bot",
    "status": "alive",
-   "until": 1796745598.9306288
+   "until": 1796745598.9306288,
+   "meta": {
+    "type": "bot",
+    "id": 8078055951,
+    "username": "ppprooobbiiivvv877_bot",
+    "title": "probivvv"
+   },
+   "last_ping": 1796486474.7946315
   }
  ],
  "dead": {
