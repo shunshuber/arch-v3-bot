@@ -1,5 +1,5 @@
 {
- "seq": 162,
+ "seq": 163,
  "items": [
   {
    "id": 68,
@@ -649,6 +649,16 @@
    },
    "last_ping": 1796468364.8506014,
    "strikes": 0
+  },
+  {
+   "id": 163,
+   "uid": 8661362112,
+   "kind": "invite",
+   "entity": "y5-fCwAHHpxlYmM5",
+   "msg_id": null,
+   "raw": "https://t.me/+y5-fCwAHHpxlYmM5",
+   "status": "alive",
+   "until": 1796727667.4460692
   }
  ],
  "dead": {
