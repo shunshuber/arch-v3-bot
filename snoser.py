@@ -1378,10 +1378,22 @@ def _px_alive(px) -> bool:
         return True
 
 
+def _next_live_proxy(current) -> tuple | None:
+    """Another live proxy for a session whose pinned IP just refused."""
+    try:
+        pool = [px for px in load_pin_proxies()
+                if px != current and _px_alive(px)]
+    except Exception:
+        return None
+    return random.choice(pool) if pool else None
+
+
 async def _connect_safe(client, timeout: float = 8) -> None:
     """Telethon sessions can be briefly locked by another process/runner.
-    Two capped attempts, then the pinned proxy is benched so the next session
-    does not inherit the same dead IP."""
+    Two capped attempts; on the first failure the dead proxy is benched and
+    the SAME client is switched to another live proxy, so one dark IP never
+    kills the shot. The pin is re-made on the next run by pin_for_session,
+    which skips benched proxies."""
     last = None
     for attempt in range(2):
         try:
@@ -1389,9 +1401,17 @@ async def _connect_safe(client, timeout: float = 8) -> None:
             return
         except Exception as e:
             last = e
+            _px_punish(getattr(client, "_proxy", None))
             if attempt == 0:
+                try:
+                    alt = _next_live_proxy(getattr(client, "_proxy", None))
+                    if alt is not None:
+                        client.set_proxy(alt)
+                        log.info("connect retry on another proxy (%s)",
+                                 proxy_to_url(alt).rsplit("@", 1)[-1])
+                except Exception as sw_err:
+                    log.debug("proxy switch failed: %s", sw_err)
                 await asyncio.sleep(0.8)
-    _px_punish(getattr(client, "_proxy", None))
     raise last
 
 
@@ -3848,7 +3868,10 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
 
 
 # ── channel-method: Brown V2 engine (2 reports/session) ──
-CHANNEL_BATCH_SIZE = 16
+CHANNEL_BATCH_SIZE = 10_000   # one wave: every session fires at once.
+                             # Batching with pauses between waves made
+                             # every method feel slow; the per-session lock
+                             # still serializes files of the same account.
 CHANNEL_ATTEMPTS = 2
 
 
