@@ -684,7 +684,7 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796489469.5761607,
+   "last_ping": 1796493103.2205384,
    "strikes": 0
   },
   {
@@ -848,7 +848,14 @@
    "msg_id": 1117,
    "raw": "https://t.me/JULIXDDD/1117?single",
    "status": "alive",
-   "until": 1796752259.234396
+   "until": 1796752259.234396,
+   "meta": {
+    "type": "channel",
+    "id": 2357899427,
+    "username": "JULIXDDD",
+    "title": "JULI XD"
+   },
+   "last_ping": 1796493103.2205384
   }
  ],
  "dead": {
