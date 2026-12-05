@@ -983,7 +983,8 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796507727.9851341
+   "last_ping": 1796507771.0894089,
+   "silent": true
   }
  ],
  "dead": {
