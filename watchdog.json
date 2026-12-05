@@ -1005,24 +1005,6 @@
     "title": "QUENG.ORG | I.C"
    },
    "last_ping": 1796508365.051059
-  },
-  {
-   "id": 218,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "znakomstva_doneck_1ugansk",
-   "msg_id": 1160987,
-   "raw": "https://t.me/znakomstva_doneck_1ugansk/1160987",
-   "status": "alive",
-   "until": 1796768871.1417763,
-   "meta": {
-    "type": "group",
-    "id": 2179825556,
-    "username": "znakomstva_doneck_1ugansk",
-    "title": "Знакомства Мариуполь | Луганск | Донецк"
-   },
-   "last_ping": 1796509784.9908226,
-   "silent": true
   }
  ],
  "dead": {
