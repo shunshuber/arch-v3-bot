@@ -1,5 +1,5 @@
 {
- "seq": 218,
+ "seq": 219,
  "items": [
   {
    "id": 68,
@@ -1005,6 +1005,16 @@
     "title": "QUENG.ORG | I.C"
    },
    "last_ping": 1796508365.051059
+  },
+  {
+   "id": 219,
+   "uid": 8905108383,
+   "kind": "entity",
+   "entity": "chatik_dnr_lnr",
+   "msg_id": 982731,
+   "raw": "https://t.me/chatik_dnr_lnr/982731",
+   "status": "alive",
+   "until": 1796769193.4464092
   }
  ],
  "dead": {
