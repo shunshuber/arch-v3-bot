@@ -733,7 +733,8 @@
     "username": "nft_session",
     "title": "Liquidation"
    },
-   "last_ping": 1796481149.2207978
+   "last_ping": 1796481187.7509828,
+   "silent": true
   }
  ],
  "dead": {
