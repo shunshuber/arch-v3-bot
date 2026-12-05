@@ -792,6 +792,21 @@
     "title": "ГРЯЗНУЛИ"
    },
    "last_ping": 1796486774.8063323
+  },
+  {
+   "id": 181,
+   "uid": 8426346701,
+   "kind": "invite",
+   "entity": "ebF1-uT8JNc5YzNi",
+   "msg_id": null,
+   "raw": "https://t.me/+ebF1-uT8JNc5YzNi",
+   "status": "alive",
+   "until": 1796746455.2070901,
+   "meta": {
+    "type": "group",
+    "title": "чат онлифанс"
+   },
+   "last_ping": 1796487322.778363
   }
  ],
  "dead": {
