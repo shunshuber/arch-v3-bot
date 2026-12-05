@@ -1,5 +1,5 @@
 {
- "seq": 183,
+ "seq": 184,
  "items": [
   {
    "id": 68,
@@ -808,6 +808,18 @@
     "title": "Sherlokik"
    },
    "last_ping": 1796487622.800272
+  },
+  {
+   "id": 184,
+   "uid": 9166744145,
+   "kind": "entity",
+   "entity": "9288921386",
+   "msg_id": null,
+   "raw": "9288921386",
+   "origin": "https://t.me/Trip_skanq/766638",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796749621.9264512
   }
  ],
  "dead": {
