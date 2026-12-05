@@ -1,5 +1,5 @@
 {
- "seq": 172,
+ "seq": 173,
  "items": [
   {
    "id": 68,
@@ -726,6 +726,18 @@
     "title": "хаус роблоксеров"
    },
    "last_ping": 1796480136.7142994
+  },
+  {
+   "id": 173,
+   "uid": 8211945957,
+   "kind": "entity",
+   "entity": "vaginagitlera",
+   "msg_id": null,
+   "raw": "@vaginagitlera",
+   "origin": "https://t.me/ADOPT_ME_LOVET/67424",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796739539.74893
   }
  ],
  "dead": {
