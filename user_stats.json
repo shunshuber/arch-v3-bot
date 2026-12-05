@@ -21,13 +21,13 @@
  },
  "9166744145": {
   "week": "2026-W49",
-  "week_blasts": 9,
+  "week_blasts": 8,
   "week_wins": 3,
-  "blasts": 9,
+  "blasts": 8,
   "wins": 3,
   "streak": 0,
   "best": 2,
-  "last": 1796486880
+  "last": 1796486697
  },
  "8394631079": {
   "week": "2026-W49",
@@ -164,5 +164,13 @@
   "blasts": 1,
   "streak": 0,
   "last": 1796486093
+ },
+ "8426346701": {
+  "week": "2026-W49",
+  "week_blasts": 1,
+  "week_wins": 0,
+  "blasts": 1,
+  "streak": 0,
+  "last": 1796487329
  }
 }
