@@ -1,5 +1,5 @@
 {
- "seq": 168,
+ "seq": 167,
  "items": [
   {
    "id": 68,
@@ -633,7 +633,7 @@
    },
    "last_ping": 1796458126.6642964,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 156,
@@ -681,16 +681,6 @@
    "admin_only": true,
    "until": 1796731737.1733944,
    "_unres_until": 1796476471.618348
-  },
-  {
-   "id": 168,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 994436,
-   "raw": "https://t.me/chatik_dnr_lnr/994436",
-   "status": "alive",
-   "until": 1796733734.1426888
   }
  ],
  "dead": {
