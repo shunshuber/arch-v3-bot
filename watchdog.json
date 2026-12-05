@@ -1,5 +1,5 @@
 {
- "seq": 199,
+ "seq": 200,
  "items": [
   {
    "id": 68,
@@ -891,6 +891,16 @@
     "title": "glazsherlocka"
    },
    "last_ping": 1796497446.4648488
+  },
+  {
+   "id": 200,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "starcoinchat_official",
+   "msg_id": 193151,
+   "raw": "https://t.me/starcoinchat_official/193151",
+   "status": "alive",
+   "until": 1796757687.2782822
   }
  ],
  "dead": {
