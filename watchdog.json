@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796480178.5262444
+   "_unres_until": 1796483802.0966299
   },
   {
    "id": 75,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796480177.6973264
+   "_unres_until": 1796483803.5607703
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796480175.8548958
+   "_unres_until": 1796483799.0521739
   },
   {
    "id": 86,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796480179.0627475
+   "_unres_until": 1796483799.7548704
   },
   {
    "id": 101,
@@ -273,7 +273,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796480177.1973002
+   "_unres_until": 1796483803.4739683
   },
   {
    "id": 127,
@@ -367,7 +367,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796476573.7555714,
+   "last_ping": 1796480196.7148314,
    "strikes": 0
   },
   {
@@ -603,7 +603,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796480184.9040318
+   "_unres_until": 1796483872.9434328
   },
   {
    "id": 153,
@@ -615,8 +615,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008,
-   "_unres_until": 1796480185.4942708
+   "until": 1796717116.78008
   },
   {
    "id": 154,
@@ -681,8 +680,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/994436",
    "status": "alive",
    "admin_only": true,
-   "until": 1796731737.1733944,
-   "_unres_until": 1796480139.0875814
+   "until": 1796731737.1733944
   },
   {
    "id": 168,
@@ -727,8 +725,7 @@
     "username": "ADOPT_ME_LOVET",
     "title": "хаус роблоксеров"
    },
-   "last_ping": 1796480201.573344,
-   "silent": true
+   "last_ping": 1796480136.7142994
   }
  ],
  "dead": {
