@@ -823,23 +823,6 @@
    "last_ping": 1796497446.4648488
   },
   {
-   "id": 192,
-   "uid": 8612893320,
-   "kind": "entity",
-   "entity": "chatzzvv",
-   "msg_id": 8081,
-   "raw": "https://t.me/chatzzvv/8081",
-   "status": "alive",
-   "until": 1796753919.0239618,
-   "meta": {
-    "type": "group",
-    "id": 5769839861,
-    "username": "chatzzvv",
-    "title": "Чат Жеcть дня"
-   },
-   "last_ping": 1796498449.923884
-  },
-  {
    "id": 193,
    "uid": 8612893320,
    "kind": "entity",
