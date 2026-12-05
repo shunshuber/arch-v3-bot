@@ -688,8 +688,9 @@
     "username": "EmperorOfTelegram",
     "title": "Manulov"
    },
-   "last_ping": 1796508759.1029217,
-   "strikes": 0
+   "last_ping": 1796508813.1839368,
+   "strikes": 0,
+   "silent": true
   },
   {
    "id": 176,
