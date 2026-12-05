@@ -276,8 +276,8 @@
  },
  "sistervq": {
   "ok": 0,
-  "fail": 79,
-  "last": 1796486880
+  "fail": 78,
+  "last": 1796486697
  },
  "ssar8os_bot": {
   "ok": 33,
@@ -453,5 +453,10 @@
   "ok": 33,
   "fail": 5,
   "last": 1796486770
+ },
+ "groznensky_luxury": {
+  "ok": 29,
+  "fail": 9,
+  "last": 1796487282
  }
 }
