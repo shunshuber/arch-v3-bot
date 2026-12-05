@@ -941,24 +941,6 @@
    "last_ping": 1796506802.9852324
   },
   {
-   "id": 212,
-   "uid": 8864452428,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766700,
-   "raw": "https://t.me/Trip_skanq/766700",
-   "status": "alive",
-   "until": 1796766652.5637436,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796507667.9834802,
-   "strikes": 1
-  },
-  {
    "id": 213,
    "uid": 8864452428,
    "kind": "entity",
