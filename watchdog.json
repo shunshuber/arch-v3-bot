@@ -1,5 +1,5 @@
 {
- "seq": 174,
+ "seq": 175,
  "items": [
   {
    "id": 68,
@@ -755,6 +755,16 @@
     "title": "Liquidation"
    },
    "last_ping": 1796481323.141216
+  },
+  {
+   "id": 175,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "EmperorOfTelegram",
+   "msg_id": null,
+   "raw": "@EmperorOfTelegram",
+   "status": "alive",
+   "until": 1796741817.3833854
   }
  ],
  "dead": {
