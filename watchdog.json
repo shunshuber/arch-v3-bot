@@ -1,5 +1,5 @@
 {
- "seq": 157,
+ "seq": 158,
  "items": [
   {
    "id": 68,
@@ -660,6 +660,16 @@
     "title": "Вася"
    },
    "last_ping": 1796461145.2050736
+  },
+  {
+   "id": 158,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "admiral_vpn_robot",
+   "msg_id": null,
+   "raw": "@admiral_vpn_robot",
+   "status": "alive",
+   "until": 1796720933.2946262
   }
  ],
  "dead": {
