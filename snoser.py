@@ -36,6 +36,7 @@ from aiogram.types import (
     InputMediaPhoto,
     LabeledPrice,
     PreCheckoutQuery,
+    BusinessConnection,
 )
 from aiogram.filters import Command, CommandStart
 from aiogram.enums import ParseMode
@@ -8916,6 +8917,214 @@ async def got_multi_list(msg: Message, state: FSMContext):
             _cx(method_busy_wait_text(
                 "session", "и запусти /multi снова.")),
             parse_mode=ParseMode.HTML)
+# ── business mode (secretary) ────────────────────────────
+# BotFather → Bot Settings → Business Mode, then the owner connects the bot
+# in Telegram Settings → Business → Chatbots. Every private chat of that
+# account arrives here as a business_message, and replies go out AS the
+# business account (business_connection_id), never as the bot.
+BUSINESS_FILE = Path(__file__).parent / "business_state.json"
+BIZ_HUMAN_PAUSE = 30 * 60      # /human silences auto-replies for half an hour
+BIZ_AUTO_GAP = 6 * 3600        # one away auto-reply per chat per 6 hours
+BIZ_AWAY_DEFAULT = ("Сейчас не у экрана и отвечу позже. "
+                    "Если вопрос срочный — напиши /human, и я подниму владельца.")
+BIZ_CMD_RE = re.compile(
+    r"^/([A-Za-z0-9_]{1,32})(?:@[A-Za-z0-9_]+)?(?:\s+(.*))?$", re.S)
+
+
+def _biz_load() -> dict:
+    try:
+        d = json.loads(BUSINESS_FILE.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _biz_save(d: dict) -> None:
+    try:
+        BUSINESS_FILE.write_text(
+            json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        commit_file_to_repo("business_state.json", "business update",
+                            cooldown=10)
+    except Exception as e:
+        log.warning("business save failed: %s", e)
+
+
+def _biz_conn(conn_id: str) -> dict:
+    return ((_biz_load().get("connections") or {}).get(conn_id) or {})
+
+
+def _biz_chat(conn_id: str, chat_id: int) -> dict:
+    return ((_biz_load().get("chats") or {}).get(f"{conn_id}:{chat_id}") or {})
+
+
+def _biz_chat_set(conn_id: str, chat_id: int, **kw) -> None:
+    d = _biz_load()
+    chats = d.setdefault("chats", {})
+    chats.setdefault(f"{conn_id}:{chat_id}", {}).update(kw)
+    _biz_save(d)
+
+
+def _biz_parse(text: str) -> tuple[str, str] | None:
+    m = BIZ_CMD_RE.match((text or "").strip())
+    if not m:
+        return None
+    return m.group(1).lower(), (m.group(2) or "").strip()
+
+
+async def biz_send(bot, conn_id: str, chat_id: int, text: str) -> bool:
+    """Reply in a business chat as the business account, not as the bot."""
+    if not _biz_conn(conn_id).get("can_reply"):
+        log.info("business %s: can_reply=false, reply skipped", conn_id)
+        return False
+    try:
+        await bot.send_message(chat_id=chat_id, text=text,
+                               business_connection_id=conn_id)
+        return True
+    except Exception as e:
+        log.warning("business reply failed: %s", e)
+        return False
+
+
+async def _biz_owner_ping(bot, rec: dict, text: str) -> None:
+    chat = rec.get("user_chat")
+    if not chat:
+        return
+    try:
+        await bot.send_message(int(chat), text)
+    except Exception as e:
+        log.warning("business owner ping failed: %s", e)
+
+
+def _biz_help(owner: bool) -> str:
+    if owner:
+        return ("Команды владельца:\n"
+                "/away [текст] — включить автоответчик\n"
+                "/back — выключить автоответчик\n"
+                "/setinfo <текст> — что отвечать на /info\n"
+                "/status — состояние этого подключения\n"
+                "/help — эта справка")
+    return ("Доступные команды:\n"
+            "/info — краткая информация\n"
+            "/id — твой ID\n"
+            "/human — позвать живого человека")
+
+
+@router.business_connection()
+async def biz_connection(conn: BusinessConnection, bot: Bot):
+    d = _biz_load()
+    conns = d.setdefault("connections", {})
+    rec = conns.setdefault(conn.id, {})
+    rec.update({"owner": conn.user.id,
+                "username": conn.user.username or "",
+                "user_chat": conn.user_chat_id,
+                "can_reply": bool(conn.can_reply),
+                "enabled": bool(conn.is_enabled),
+                "ts": int(time.time())})
+    _biz_save(d)
+    log.info("business connection %s owner=%s enabled=%s can_reply=%s",
+             conn.id, conn.user.id, conn.is_enabled, conn.can_reply)
+    where = "подключён" if conn.is_enabled else "отключён"
+    await _biz_owner_ping(
+        bot, rec,
+        f"Бизнес-аккаунт {where}: @{conn.user.username or conn.user.id}.\n"
+        + ("Команды: /away, /back, /setinfo, /status." if conn.is_enabled
+           else ""))
+
+
+async def _biz_owner_command(msg: Message, bot: Bot, conn_id: str,
+                             rec: dict) -> None:
+    cmd = _biz_parse(msg.text or "")
+    chat_id = msg.chat.id
+    if not cmd:
+        # a plain owner reply means "I am here": drop the /human pause
+        if float(_biz_chat(conn_id, chat_id).get("human_until") or 0) > time.time():
+            _biz_chat_set(conn_id, chat_id, human_until=0)
+        return
+    name, arg = cmd
+    d = _biz_load()
+    crec = (d.setdefault("connections", {}).setdefault(conn_id, {}))
+    if name == "away":
+        crec["away"] = 1
+        crec["away_text"] = arg[:500]
+        _biz_save(d)
+        await biz_send(bot, conn_id, chat_id, "Автоответчик включён.")
+    elif name == "back":
+        crec["away"] = 0
+        _biz_save(d)
+        await biz_send(bot, conn_id, chat_id, "Автоответчик выключен.")
+    elif name == "setinfo":
+        if not arg:
+            await biz_send(bot, conn_id, chat_id, "Формат: /setinfo текст")
+            return
+        crec["info"] = arg[:1000]
+        _biz_save(d)
+        await biz_send(bot, conn_id, chat_id, "Инфо обновлено.")
+    elif name == "status":
+        st = _biz_chat(conn_id, chat_id)
+        left = max(0, int(float(st.get("human_until") or 0) - time.time()))
+        await biz_send(
+            bot, conn_id, chat_id,
+            f"Автоответчик: {'вкл' if crec.get('away') else 'выкл'}\n"
+            f"Инфо: {'задано' if crec.get('info') else 'нет'}\n"
+            f"Режим человека: {'ещё ' + str(left // 60) + ' мин' if left else 'нет'}")
+    elif name == "help":
+        await biz_send(bot, conn_id, chat_id, _biz_help(True))
+
+
+async def _biz_client_message(msg: Message, bot: Bot, conn_id: str,
+                              rec: dict) -> None:
+    chat_id = msg.chat.id
+    cmd = _biz_parse(msg.text or "")
+    if cmd:
+        name, _arg = cmd
+        if name == "help":
+            await biz_send(bot, conn_id, chat_id, _biz_help(False))
+        elif name == "id":
+            await biz_send(bot, conn_id, chat_id,
+                           f"Твой ID: {msg.from_user.id}")
+        elif name == "info":
+            await biz_send(bot, conn_id, chat_id,
+                           rec.get("info") or "Информация пока не заполнена.")
+        elif name == "human":
+            _biz_chat_set(conn_id, chat_id,
+                          human_until=int(time.time()) + BIZ_HUMAN_PAUSE)
+            await biz_send(bot, conn_id, chat_id,
+                           "Передал владельцу, ответит как сможет.")
+            who = msg.from_user.full_name
+            uname = (f" @{msg.from_user.username}"
+                     if msg.from_user.username else "")
+            await _biz_owner_ping(
+                bot, rec,
+                f"Клиент просит человека: {who}{uname} "
+                f"(id {msg.from_user.id})\n"
+                f"Последнее сообщение: {(msg.text or '')[:300]}")
+        return
+    # ordinary client message: away auto-reply, once per gap, paused by /human
+    st = _biz_chat(conn_id, chat_id)
+    now = time.time()
+    if not rec.get("away"):
+        return
+    if float(st.get("human_until") or 0) > now:
+        return
+    if now - float(st.get("last_auto") or 0) < BIZ_AUTO_GAP:
+        return
+    if await biz_send(bot, conn_id, chat_id,
+                      rec.get("away_text") or BIZ_AWAY_DEFAULT):
+        _biz_chat_set(conn_id, chat_id, last_auto=int(now))
+
+
+@router.business_message()
+async def biz_message(msg: Message, bot: Bot):
+    conn_id = msg.business_connection_id or ""
+    rec = _biz_conn(conn_id)
+    if not rec or not rec.get("enabled") or not msg.from_user:
+        return
+    if int(rec.get("owner") or 0) == msg.from_user.id:
+        await _biz_owner_command(msg, bot, conn_id, rec)
+    else:
+        await _biz_client_message(msg, bot, conn_id, rec)
+
+
 # ── report flow ─────────────────────────────────────────
 # ── watchdog: цели под наблюдением ──────────────────────
 class WatchFSM(StatesGroup):
@@ -14988,6 +15197,11 @@ def _make_maintenance_gate():
 
     async def _gate(handler, event, data):
         if not on:
+            return await handler(event, data)
+        # business updates belong to the business account's own chats: the
+        # maintenance switch is about the bot's user base, not its customers
+        if (getattr(event, "business_connection", None) is not None
+                or getattr(event, "business_message", None) is not None):
             return await handler(event, data)
         if event.message is not None:
             uid = getattr(getattr(event.message, "from_user", None), "id", None)
