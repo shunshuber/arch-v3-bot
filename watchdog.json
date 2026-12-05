@@ -1,5 +1,5 @@
 {
- "seq": 186,
+ "seq": 187,
  "items": [
   {
    "id": 68,
@@ -838,6 +838,16 @@
     "title": "🕵️‍♂️🔍 ОКО ИИ инфа"
    },
    "last_ping": 1796491571.0420375
+  },
+  {
+   "id": 187,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "znak_virt",
+   "msg_id": 3979785,
+   "raw": "https://t.me/znak_virt/3979785",
+   "status": "alive",
+   "until": 1796750853.7031422
   }
  ],
  "dead": {
