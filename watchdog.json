@@ -610,8 +610,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/992823",
    "status": "alive",
    "admin_only": true,
-   "until": 1796714811.5460286,
-   "_unres_until": 1796461707.3547065
+   "until": 1796714811.5460286
   },
   {
    "id": 153,
@@ -623,8 +622,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008,
-   "_unres_until": 1796461703.8368618
+   "until": 1796717116.78008
   },
   {
    "id": 154,
