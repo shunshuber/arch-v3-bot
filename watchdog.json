@@ -643,24 +643,6 @@
    },
    "last_ping": 1796458126.6642964,
    "silent": true
-  },
-  {
-   "id": 155,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "ghostsnoserspamBot",
-   "msg_id": null,
-   "raw": "@ghostsnoserspamBot",
-   "status": "alive",
-   "until": 1796718617.1501148,
-   "meta": {
-    "type": "bot",
-    "id": 8807449213,
-    "username": "ghostsnoserspamBot",
-    "title": "Ghost Snos"
-   },
-   "last_ping": 1796459465.1450257,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -702,6 +684,7 @@
   "entity:mktthetrigger:": 1796424207.1807625,
   "entity:chatik_dnr_lnr:990815": 1796424207.1807625,
   "entity:trip_skanq:766481": 1796428555.108585,
-  "entity:kindeershop1bbot:": 1796454907.6288364
+  "entity:kindeershop1bbot:": 1796454907.6288364,
+  "entity:ghostsnoserspambot:": 1796459585.1463854
  }
 }
