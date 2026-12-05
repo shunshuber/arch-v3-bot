@@ -167,7 +167,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796672335.334809,
-   "_unres_until": 1796476670.0615335
+   "_unres_until": 1796480298.2996871
   },
   {
    "id": 109,
@@ -246,7 +246,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796473067.3972604,
+   "last_ping": 1796476693.757979,
    "strikes": 0
   },
   {
@@ -308,7 +308,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796473067.3972604,
+   "last_ping": 1796476693.757979,
    "strikes": 0
   },
   {
@@ -571,7 +571,7 @@
     "username": "sistervq",
     "title": "ГРЯЗНУЛИ"
    },
-   "last_ping": 1796473067.3972604
+   "last_ping": 1796476693.757979
   },
   {
    "id": 151,
@@ -699,24 +699,6 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796474914.1739874
-  },
-  {
-   "id": 170,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "ghostspamSnostgakBot",
-   "msg_id": null,
-   "raw": "@ghostspamSnostgakBot",
-   "status": "alive",
-   "until": 1796735743.544939,
-   "meta": {
-    "type": "bot",
-    "id": 9259586816,
-    "username": "ghostspamSnostgakBot",
-    "title": "Ghost spamer"
-   },
-   "last_ping": 1796476573.7555714,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -766,6 +748,7 @@
   "entity:jig6f8nuqttaz6bot:": 1796466377.5176208,
   "entity:alightsnosspambotmotbot:": 1796466857.5319355,
   "entity:sine5523r2_bot:": 1796467944.8325052,
-  "entity:agkoq3wjlj1q9vbot:": 1796473247.4053268
+  "entity:agkoq3wjlj1q9vbot:": 1796473247.4053268,
+  "entity:ghostspamsnostgakbot:": 1796476693.757979
  }
 }
