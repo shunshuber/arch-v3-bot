@@ -658,7 +658,13 @@
    "msg_id": null,
    "raw": "https://t.me/+y5-fCwAHHpxlYmM5",
    "status": "alive",
-   "until": 1796727667.4460692
+   "until": 1796727667.4460692,
+   "meta": {
+    "type": "channel",
+    "id": 5660878724,
+    "title": "Avero Snos – работы"
+   },
+   "last_ping": 1796468502.1119642
   }
  ],
  "dead": {
