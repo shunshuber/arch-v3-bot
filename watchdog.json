@@ -213,8 +213,9 @@
     "username": "regefdrsdfbot",
     "title": "SHE"
    },
-   "last_ping": 1796454825.4413452,
-   "strikes": 0
+   "last_ping": 1796455233.2015,
+   "strikes": 0,
+   "silent": true
   },
   {
    "id": 115,
