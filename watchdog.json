@@ -647,24 +647,6 @@
    },
    "last_ping": 1796464757.4367692,
    "strikes": 0
-  },
-  {
-   "id": 160,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "jiG6F8NUQTtaZ6bot",
-   "msg_id": null,
-   "raw": "@jiG6F8NUQTtaZ6bot",
-   "status": "alive",
-   "until": 1796725375.4546669,
-   "meta": {
-    "type": "bot",
-    "id": 9192823801,
-    "username": "jiG6F8NUQTtaZ6bot",
-    "title": "gwiuohijqpicnkjxbcgwvnxcmv"
-   },
-   "last_ping": 1796466197.510167,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -710,6 +692,7 @@
   "entity:ghostsnoserspambot:": 1796459585.1463854,
   "entity:admiral_vpn_robot:": 1796462071.230077,
   "entity:trip_skanq:766436": 1796462191.232105,
-  "entity:zxsifzewb5j38tbot:": 1796464390.3879766
+  "entity:zxsifzewb5j38tbot:": 1796464390.3879766,
+  "entity:jig6f8nuqttaz6bot:": 1796466377.5176208
  }
 }
