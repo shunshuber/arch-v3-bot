@@ -1604,11 +1604,22 @@ async def push_send_log(title: str, lines: list[str],
             cur = cand
     if cur:
         chunks.append(cur)
+    # ad button on the final chunk: one tap from the log to our bot
+    ad_kb = None
+    try:
+        ad_kb = InlineKeyboardMarkup(inline_keyboard=[[
+            InlineKeyboardButton(text="📎 Перейти в бота",
+                                 url=f"https://t.me/{ARCH_BOT_USERNAME}",
+                                 style="danger")]])
+    except Exception:
+        ad_kb = None
     for i, ch in enumerate(chunks):
+        kb = ad_kb if i == len(chunks) - 1 else None
         ok = False
         try:
             ok = await send_main(chat, _cx(ch), parse_mode=ParseMode.HTML,
-                                 disable_web_page_preview=True)
+                                 disable_web_page_preview=True,
+                                 reply_markup=kb)
         except Exception as e:
             log.debug("push_send_log chunk %d/%d failed: %s",
                       i + 1, len(chunks), e)
@@ -1616,7 +1627,7 @@ async def push_send_log(title: str, lines: list[str],
             try:
                 await _BOT.send_message(
                     chat, _cx(ch), parse_mode=ParseMode.HTML,
-                    disable_web_page_preview=True)
+                    disable_web_page_preview=True, reply_markup=kb)
                 ok = True
             except Exception as e:
                 log.debug("push_send_log fallback failed: %s", e)
@@ -4717,7 +4728,8 @@ async def fire_auto(
     methods_str = " + ".join(chosen)
     scout_line = (
         f"🎯 <code>{html_mod.escape(str(target_entity))}</code>"
-        f"\n🔎 Тип: <b>{tgt_type}</b>"
+        + (f" · msg {msg_id}" if msg_id else "")
+        + f"\n🔎 Тип: <b>{tgt_type}</b>"
         + (" · верифицирован ✅" if verified else "")
         + (f" · {len(msg_ids)} постов" if msg_ids else "")
         + (" · сторис ✅" if has_stories else "")
@@ -9230,7 +9242,7 @@ async def cmd_biz(msg: Message):
                      + ("\n".join(lines) if lines else "нет"))
 
 
-# ── quick dot commands (.snos) ───────────────────────────
+# ── quick dot commands ──────────────────────────────────
 # One line in, one line out: the status message is edited in place while the
 # blast runs and the final line is just the count. No log file, no buttons.
 QUICK_FRAMES = ("▰▱▱▱▱▱▱▱", "▰▰▱▱▱▱▱▱", "▰▰▰▱▱▱▱▱", "▰▰▰▰▱▱▱▱",
@@ -9238,8 +9250,20 @@ QUICK_FRAMES = ("▰▱▱▱▱▱▱▱", "▰▰▱▱▱▱▱▱", "▰▰�
 QUICK_STEP = 1.2
 QUICK_CAP = 300
 QUICK_TEXT = "Отправляю жалобу…"
+QUICK_CMDS = {"snos", "mail", "web", "dsa", "account", "strike", "channel",
+              "reg", "bot"}
+QUICK_ALIAS = {"strike": "account"}
+QUICK_CAPS = {"snos": 300, "mail": 1800, "web": 1500, "dsa": 110,
+              "account": 130, "channel": 150, "reg": 300, "bot": 150}
+QUICK_LABELS = {"mail": "Отправляю письма…"}
 QUICK_HELP = ("Быстрые команды:\n"
-              ".snos <ссылка|@username> [причина] — жалоба на цель\n"
+              ".snos <цель> [причина] — авто\n"
+              ".web <цель> [причина] · .mail <цель> [причина]\n"
+              ".dsa <цель> [причина] · .channel <цель> [причина]\n"
+              ".account <цель> [причина] · .bot <цель> [причина]\n"
+              ".reg [код|all] <цель> [причина]\n"
+              ".help\n"
+              "В бизнес-чате цель можно не писать — возьмётся собеседник.\n"
               "Причины: spam, fraud, violence, porn, child, drugs, "
               "personal, fake, other")
 
@@ -9259,6 +9283,12 @@ def _quick_parse(text: str) -> tuple[str, str, str] | None:
     return cmd, rest, reason
 
 
+def _quick_usage(cmd: str) -> str:
+    if cmd == "reg":
+        return "Формат: .reg [код|all] <ссылка|@username> [причина]"
+    return f"Формат: .{cmd} <ссылка|@username> [причина]"
+
+
 def _quick_allowed(uid: int) -> bool:
     """Dot commands are a subscription feature; the boss is always on."""
     if user_is_admin(uid):
@@ -9267,24 +9297,87 @@ def _quick_allowed(uid: int) -> bool:
     return has_premium(subs, uid) or _has_base_sub(subs, uid)
 
 
-async def _quick_run(target_raw: str, reason: str, edit) -> None:
-    """Auto report blast behind one live status line. `edit(text)` updates
-    the same message; the final line is deliberately short."""
-    target = parse_target(target_raw)
-    if not target["entity"]:
-        await edit("❌ Не понял цель. Формат: .snos <ссылка|@username> [причина]")
+async def _quick_blast(cmd: str, target_raw: str, entity, mid, reason: str,
+                       comment: str, codes: list[str]) -> dict:
+    r = reason_meta(reason)
+    if cmd == "snos":
+        return await fire_auto(entity, comment, reason, msg_id=mid)
+    if cmd == "mail":
+        return await mail_bulk_send(target_raw, reason)
+    if cmd == "web":
+        return await fire_web_reports(target_raw, r["l"], comment, reason)
+    if cmd == "dsa":
+        from dsa_http import dsa_report
+        return await dsa_report(target_raw, reason, comment, mid)
+    if cmd == "account":
+        return await fire_account_strike(entity, PROFILE_REPORT_TEXT, reason)
+    if cmd == "channel":
+        return await fire_channel_reports(entity, reason, comment, mid)
+    if cmd == "bot":
+        return await fire_bot_reports(entity, reason, mid, comment)
+    if cmd == "reg":
+        outs = await asyncio.gather(
+            *(fire_regulator(code, target_raw, reason, comment)
+              for code in codes),
+            return_exceptions=True)
+        merged = {"ok": 0, "fail": 0, "total": 0, "details": []}
+        for o in outs:
+            if isinstance(o, Exception):
+                merged["fail"] += 1
+            else:
+                merged["ok"] += int(o.get("ok") or 0)
+                merged["fail"] += int(o.get("fail") or 0)
+                merged["total"] += int(o.get("total") or 0)
+                merged["details"].extend(o.get("details") or [])
+        return merged
+    return {"ok": 0, "fail": 0, "total": 0, "details": []}
+
+
+async def _quick_run(cmd: str, target_raw: str, reason: str, edit,
+                     default_target: str = "") -> None:
+    """One blast behind one live status line. `edit(text)` updates the same
+    message; the final line is deliberately short."""
+    cmd = QUICK_ALIAS.get(cmd, cmd)
+    raw = (target_raw or default_target).strip()
+    if not raw:
+        await edit("❌ Нет цели. " + _quick_usage(cmd))
         return
+    codes: list[str] = []
+    if cmd == "reg":
+        # .reg de <цель> | .reg all <цель> | .reg <цель> = все площадки
+        toks = raw.split()
+        first = toks[0].lower() if toks else ""
+        if first == "all":
+            codes = list(REG_ORDER)
+            raw = " ".join(toks[1:]).strip()
+        elif first in REGULATORS:
+            codes = [first]
+            raw = " ".join(toks[1:]).strip()
+        else:
+            codes = list(REG_ORDER)
+        if not raw:
+            await edit("❌ Нет цели. " + _quick_usage(cmd))
+            return
+    target = parse_target(raw)
+    entity = target["entity"]
+    if not entity:
+        await edit("❌ Не понял цель. " + _quick_usage(cmd))
+        return
+    if isinstance(entity, str) and entity.isdigit():
+        entity = int(entity)
+    mid = target.get("msg_id")
     task = asyncio.create_task(
-        fire_auto(target["entity"], pick_comment(reason, "auto"), reason,
-                  msg_id=target.get("msg_id")))
+        _quick_blast(cmd, raw, entity, mid, reason,
+                     pick_comment(reason, cmd), codes))
+    cap = QUICK_CAPS.get(cmd, QUICK_CAP)
+    label = QUICK_LABELS.get(cmd, QUICK_TEXT)
     started = asyncio.get_event_loop().time()
     i = 0
     while not task.done():
-        el = int(asyncio.get_event_loop().time() - started)
-        if el > QUICK_CAP:
+        if asyncio.get_event_loop().time() - started > cap:
             task.cancel()
             break
-        await edit(f"{QUICK_FRAMES[i % len(QUICK_FRAMES)]}\n{QUICK_TEXT}")
+        await edit(f"{QUICK_FRAMES[i % len(QUICK_FRAMES)]}\n{label}")
         i += 1
         await asyncio.sleep(QUICK_STEP)
     try:
@@ -9292,7 +9385,7 @@ async def _quick_run(target_raw: str, reason: str, edit) -> None:
     except asyncio.CancelledError:
         res = {"ok": 0, "total": 0}
     except Exception as e:
-        log.error("quick snos crashed: %s", e)
+        log.error("quick %s crashed: %s", cmd, e)
         res = {"ok": 0, "total": 0}
     ok = int(res.get("ok") or 0)
     total = int(res.get("total") or 0)
@@ -9302,7 +9395,7 @@ async def _quick_run(target_raw: str, reason: str, edit) -> None:
 
 @router.message(StateFilter(None), F.text.regexp(r"^\.[A-Za-z]"))
 async def quick_dot_dm(msg: Message):
-    """Dot commands in the bot DM: .snos <target> [reason]."""
+    """Dot commands in the bot DM: .snos/.web/.mail/.dsa/.account/.channel/.reg."""
     if not msg.from_user:
         return
     parsed = _quick_parse(msg.text or "")
@@ -9312,13 +9405,13 @@ async def quick_dot_dm(msg: Message):
     if cmd == "help":
         await msg.answer(_cx(QUICK_HELP))
         return
-    if cmd != "snos":
+    if cmd not in QUICK_CMDS:
         return
     if not _quick_allowed(msg.from_user.id):
-        await msg.answer("⛔ .snos доступен только с подпиской.")
+        await msg.answer("⛔ Команды доступны только с подпиской.")
         return
     if not rest:
-        await msg.answer(_cx("Формат: .snos <ссылка|@username> [причина]"))
+        await msg.answer(_cx(_quick_usage(cmd)))
         return
     status = await msg.answer(
         f"{QUICK_FRAMES[0]}\n{QUICK_TEXT}",
@@ -9332,7 +9425,16 @@ async def quick_dot_dm(msg: Message):
         except Exception:
             pass
 
-    await _quick_run(rest, reason, edit)
+    await _quick_run(cmd, rest, reason, edit)
+
+
+def _biz_interlocutor(msg: Message) -> str:
+    """The other party of a business private chat: the target when the owner
+    writes just `.snos` without one."""
+    uname = getattr(msg.chat, "username", None)
+    if uname:
+        return f"@{uname}"
+    return str(getattr(msg.chat, "id", "") or "")
 
 
 async def _biz_quick_command(msg: Message, bot: Bot, conn_id: str,
@@ -9347,15 +9449,11 @@ async def _biz_quick_command(msg: Message, bot: Bot, conn_id: str,
     if cmd == "help":
         await biz_send(bot, conn_id, chat_id, QUICK_HELP)
         return
-    if cmd != "snos":
+    if cmd not in QUICK_CMDS:
         return
     if not _quick_allowed(int(rec.get("owner") or 0)):
         await biz_send(bot, conn_id, chat_id,
-                       "⛔ .snos доступен только с подпиской.")
-        return
-    if not rest:
-        await biz_send(bot, conn_id, chat_id,
-                       "Формат: .snos <ссылка|@username> [причина]")
+                       "⛔ Команды доступны только с подпиской.")
         return
     if not _biz_conn(conn_id).get("can_reply"):
         return
@@ -9374,7 +9472,8 @@ async def _biz_quick_command(msg: Message, bot: Bot, conn_id: str,
     async def edit(text: str) -> None:
         await biz_edit(bot, conn_id, chat_id, status_id, text)
 
-    await _quick_run(rest, reason, edit)
+    await _quick_run(cmd, rest, reason, edit,
+                     default_target=_biz_interlocutor(msg))
 
 
 # ── report flow ─────────────────────────────────────────
