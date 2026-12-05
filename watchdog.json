@@ -1,5 +1,5 @@
 {
- "seq": 191,
+ "seq": 192,
  "items": [
   {
    "id": 68,
@@ -875,6 +875,16 @@
     "title": "."
    },
    "last_ping": 1796493463.236045
+  },
+  {
+   "id": 192,
+   "uid": 8612893320,
+   "kind": "entity",
+   "entity": "chatzzvv",
+   "msg_id": 8081,
+   "raw": "https://t.me/chatzzvv/8081",
+   "status": "alive",
+   "until": 1796753919.0239618
   }
  ],
  "dead": {
