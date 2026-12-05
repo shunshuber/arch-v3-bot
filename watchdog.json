@@ -594,7 +594,8 @@
     "username": "ssar8os_bot",
     "title": "ⓈⒶⓎⓄⓃⒶⓇⒶ"
    },
-   "last_ping": 1796455147.6337607
+   "last_ping": 1796455227.2397633,
+   "silent": true
   }
  ],
  "dead": {
