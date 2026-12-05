@@ -82,7 +82,7 @@
     "title": "Q"
    },
    "last_ping": 1796459817.754239,
-   "strikes": 0,
+   "strikes": 1,
    "silent": true
   },
   {
@@ -154,7 +154,7 @@
    },
    "last_ping": 1796412032.0347576,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 106,
@@ -215,7 +215,7 @@
     "title": "SHE"
    },
    "last_ping": 1796455233.2015,
-   "strikes": 1,
+   "strikes": 0,
    "silent": true
   },
   {
@@ -259,7 +259,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344
+   "until": 1796676365.5308344,
+   "_unres_until": 1796484089.7544177
   },
   {
    "id": 124,
