@@ -102,6 +102,8 @@ ADMIN_ID = (os.getenv("ADMIN_ID", "").strip() or "8661362112")
 # a mirror child serves users with its own token but must not run the shared
 # background loops (watchdog would kick targets twice, star grant twice, etc.)
 MIRROR_CHILD = os.getenv("MIRROR_CHILD", "") == "1"
+# design-only build: the session pool is never touched (NO_SESSIONS=1)
+NO_SESSIONS = os.getenv("NO_SESSIONS", "0").strip() == "1"
 MIRROR_ID = os.getenv("MIRROR_ID", "").strip()
 SOLVER_SERVICE = os.getenv("SOLVER_SERVICE", "2captcha").strip().lower()
 SOLVER_KEY = os.getenv("SOLVER_KEY", "").strip()
@@ -1347,6 +1349,8 @@ def load_pin_proxies() -> list[tuple]:
     return paid or load_proxies()
 
 def load_sessions() -> list[Path]:
+    if NO_SESSIONS:
+        return []
     if not SESSIONS_DIR.exists():
         return []
     return sorted(SESSIONS_DIR.glob("*.session"))
@@ -5922,9 +5926,14 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
                      InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id=_ico("🔒"), callback_data="menu:grant")])
         rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id=_ico("🔖"), callback_data="promo:admin"),
                      InlineKeyboardButton(text="СБП счёт", icon_custom_emoji_id=_ico("💰"), callback_data="admin:bill")])
-        rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id=_ico("⚙"), callback_data="menu:addsess"),
-                     InlineKeyboardButton(text="Мульти", icon_custom_emoji_id=_ico("🎯"), callback_data="menu:multi")])
+        if not NO_SESSIONS:
+            rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id=_ico("⚙"), callback_data="menu:addsess"),
+                         InlineKeyboardButton(text="Мульти", icon_custom_emoji_id=_ico("🎯"), callback_data="menu:multi")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+# methods that need the Telethon session pool
+SESSION_METHODS = {"auto", "universal", "bot", "channel", "message", "account"}
 
 
 def kb_methods(tier: str = "normal", uid: int = 0) -> InlineKeyboardMarkup:
@@ -5943,6 +5952,8 @@ def kb_methods(tier: str = "normal", uid: int = 0) -> InlineKeyboardMarkup:
     }
     keys = []
     for k in order:
+        if NO_SESSIONS and k in SESSION_METHODS:
+            continue
         if k == "universal":
             # admin-only method: never shown on a user's method grid
             if user_is_admin(uid):
@@ -7369,6 +7380,9 @@ async def _admin_transplant_batch(stems: list[str]) -> None:
 async def menu_addsess(cb: CallbackQuery, state: FSMContext):
     if not ADMIN_ID or cb.from_user.id != int(ADMIN_ID):
         await cb.answer()
+        return
+    if NO_SESSIONS:
+        await cb.answer("Сессии в этой сборке отключены", show_alert=True)
         return
     _login_client(cb.from_user.id)   # kill a stale login-by-code client
     await state.set_state(AddSession.choose)
@@ -9022,6 +9036,9 @@ async def multi_snos_queue(admin_id: int, targets: list[dict],
 async def cmd_multi_start(msg: Message, state: FSMContext):
     if not (msg.from_user and user_is_admin(msg.from_user.id)):
         return
+    if NO_SESSIONS:
+        await msg.answer("Сессии в этой сборке отключены.")
+        return
     await state.set_state(Snos.multilist)
     await msg.answer(_cx(_multi_prompt_text()), parse_mode=ParseMode.HTML)
 
@@ -9508,6 +9525,9 @@ async def _quick_run(cmd: str, target_raw: str, reason: str, edit,
     """One blast behind one live status line. `edit(text)` updates the same
     message; the final line is deliberately short."""
     cmd = QUICK_ALIAS.get(cmd, cmd)
+    if NO_SESSIONS and cmd in {"snos", "account", "channel", "bot"}:
+        await edit("⛔ Сессии в этой сборке отключены.")
+        return
     raw = (target_raw or default_target).strip()
     if not raw:
         await edit("❌ Нет цели. " + _quick_usage(cmd))
