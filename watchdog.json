@@ -867,7 +867,14 @@
    "origin": "https://t.me/Trip_skanq/766650",
    "status": "alive",
    "admin_only": true,
-   "until": 1796752663.1344287
+   "until": 1796752663.1344287,
+   "meta": {
+    "type": "account",
+    "id": 7703470049,
+    "username": "Nnnnamessss",
+    "title": "."
+   },
+   "last_ping": 1796493463.236045
   }
  ],
  "dead": {
