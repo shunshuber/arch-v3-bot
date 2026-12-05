@@ -11645,12 +11645,19 @@ async def cmd_top(msg: Message):
 
 
 async def report_gate_block(uid: int, method: str) -> str | None:
-    """Shared launch gate: active blast, wash, 20min CD, 400s rest.
+    """Shared launch gate: subscription, active blast, wash, 20min CD.
     Admin skips cooldowns but never jumps a running blast."""
     if method_busy(method):
         return method_busy_wait_text(method)
     if user_is_admin(uid):
         return None
+    # the sub gate used to live only on the «Запуск» button: an old
+    # confirmation screen (FSM survives restarts) fired reports after the
+    # subscription had already expired
+    _q, _u = sub_quality(load_subs(), uid)
+    if _q not in ("forever", "active", "premium"):
+        return ("🔒 Подписка закончилась. Открой /start → Подписка, "
+                "чтобы продолжить.")
     if await wash_active_seconds():
         return "Сессии на данный момент обновляются. Подождите 5 минут."
     _cd = await method_cooldown_left(uid, method)
@@ -13900,9 +13907,12 @@ def activate_plan(subs: dict, user_id: int, plan_key: str) -> dict:
     if pl["days"] is None:
         rec["forever"] = True
     else:
-        base = rec.get("until", 0)
-        start = max(base, time.time())
-        rec["until"] = start + pl["days"] * 86400
+        now = time.time()
+        base = float(rec.get("until") or 0)
+        if base <= now and not rec.get("forever"):
+            # a fresh purchase after expiry must not resurrect an old premium
+            rec.pop("premium", None)
+        rec["until"] = max(base, now) + pl["days"] * 86400
     save_subs(subs)
     persist_now("subs", f"subs paid: plan {plan_key} for {user_id}")
     return rec
@@ -13933,6 +13943,32 @@ def sub_expected_until(plan: str, ts: float) -> float:
     if not pl or pl["days"] is None:
         return 0.0
     return float(ts) + float(pl["days"]) * 86400
+
+
+def subs_revoke_expired() -> list[str]:
+    """Drop the premium flag from terms that already ended.
+
+    has_premium checks `until`, but the flag survives expiry and the next
+    base purchase would extend `until` and silently resurrect premium. Runs
+    on boot after the store audit (which can restore the flag from the doc),
+    then saves back so the doc is clean too."""
+    subs = load_subs()
+    now = time.time()
+    revoked = []
+    for uid, rec in subs.items():
+        if str(uid).startswith("__") or not isinstance(rec, dict):
+            continue
+        if rec.get("forever"):
+            continue
+        until = float(rec.get("until") or 0)
+        if until and until <= now and rec.get("premium"):
+            rec.pop("premium", None)
+            revoked.append(str(uid))
+    if revoked:
+        save_subs(subs)
+        persist_now("subs", f"revoke expired premium: {len(revoked)}")
+        log.info("subs: premium revoked for %d expired terms", len(revoked))
+    return revoked
 
 
 async def subs_audit(repair: bool = True) -> list[str]:
@@ -16538,6 +16574,14 @@ async def main():
                             push_send_log("Аудит подписок", _fx[:40]))
                 except Exception as e:
                     log.warning("subs audit on boot: %s", e)
+                try:
+                    _revoked = subs_revoke_expired()
+                    if _revoked:
+                        asyncio.create_task(push_send_log(
+                            "Отзыв истёкших подписок",
+                            [f"🔻 premium снят с истёкших: {len(_revoked)}"]))
+                except Exception as e:
+                    log.warning("subs revoke on boot: %s", e)
             if not globals().get("_db_rec_started"):
                 globals()["_db_rec_started"] = True
                 asyncio.create_task(db_reconcile_loop())
