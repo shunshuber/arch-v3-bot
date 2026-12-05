@@ -928,7 +928,14 @@
    "msg_id": null,
    "raw": "@chupalltvs24_tvcBot",
    "status": "alive",
-   "until": 1796765968.502017
+   "until": 1796765968.502017,
+   "meta": {
+    "type": "bot",
+    "id": 9235439551,
+    "username": "chupalltvs24_tvcBot",
+    "title": "Chupachips"
+   },
+   "last_ping": 1796506802.9852324
   }
  ],
  "dead": {
