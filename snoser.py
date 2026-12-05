@@ -14781,13 +14781,17 @@ def _pack_id(ch: str) -> str:
     return ""
 
 
-def _ico(ch: str) -> str:
-    """Button icon id from the tgmacicons pack, or empty.
+def _ico(ch: str) -> str | None:
+    """Button icon id from the tgmacicons pack, or None when the pack has no
+    glyph for this char.
 
+    None, not "": Telegram rejects the whole keyboard with "Field
+    icon_custom_emoji_id must be a valid Number" when the field is an empty
+    string, so one uncovered emoji (🎯) used to kill every admin menu send.
     Deliberately no fallback to the old map: a foreign id puts an icon from a
-    different pack next to text that is now rendered from this one, which is
-    exactly what the buttons must stop doing. No id just leaves it clean."""
-    return _pack_id(ch)
+    different pack next to text that is now rendered from this one. No id just
+    leaves the button clean."""
+    return _pack_id(ch) or None
 
 def _cx(text: str) -> str:
     """Swap plain emoji chars for <tg-emoji> custom entities (premium pack
