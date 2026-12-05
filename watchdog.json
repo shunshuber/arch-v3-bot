@@ -518,7 +518,7 @@
     "title": "OkoSearch Mirror"
    },
    "last_ping": 1796462781.4589336,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 148,
@@ -644,7 +644,8 @@
     "username": "Vaszjdoep_bot",
     "title": "Вася"
    },
-   "last_ping": 1796461145.2050736
+   "last_ping": 1796461145.2050736,
+   "strikes": 1
   }
  ],
  "dead": {
