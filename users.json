@@ -30127,7 +30127,9 @@
   "first_seen": "2026-12-05T15:34:48",
   "last_seen": "2026-12-05T15:34:48",
   "ref_by": null,
-  "refs": [],
+  "refs": [
+   8448234537
+  ],
   "ref_grants": 0,
   "deep_refs": 0
  },
@@ -30225,7 +30227,7 @@
   "name": "Дипломатия средний ФСИН",
   "first_seen": "2026-12-05T16:03:15",
   "last_seen": "2026-12-05T16:03:15",
-  "ref_by": null,
+  "ref_by": 7770325877,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
