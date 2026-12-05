@@ -1,5 +1,5 @@
 {
- "seq": 181,
+ "seq": 182,
  "items": [
   {
    "id": 68,
@@ -807,6 +807,16 @@
     "title": "чат онлифанс"
    },
    "last_ping": 1796487322.778363
+  },
+  {
+   "id": 182,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "Jdigeuefru3_bot",
+   "msg_id": null,
+   "raw": "@Jdigeuefru3_bot",
+   "status": "alive",
+   "until": 1796746819.0978756
   }
  ],
  "dead": {
