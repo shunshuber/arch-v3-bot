@@ -648,24 +648,6 @@
    },
    "last_ping": 1796464757.4367692,
    "strikes": 0
-  },
-  {
-   "id": 162,
-   "uid": 8801712916,
-   "kind": "entity",
-   "entity": "sine5523r2_bot",
-   "msg_id": null,
-   "raw": "@sine5523r2_bot",
-   "status": "alive",
-   "until": 1796726953.211112,
-   "meta": {
-    "type": "bot",
-    "id": 9015465682,
-    "username": "sine5523r2_bot",
-    "title": "У нас тут компроматик"
-   },
-   "last_ping": 1796467764.8294723,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -713,6 +695,7 @@
   "entity:trip_skanq:766436": 1796462191.232105,
   "entity:zxsifzewb5j38tbot:": 1796464390.3879766,
   "entity:jig6f8nuqttaz6bot:": 1796466377.5176208,
-  "entity:alightsnosspambotmotbot:": 1796466857.5319355
+  "entity:alightsnosspambotmotbot:": 1796466857.5319355,
+  "entity:sine5523r2_bot:": 1796467944.8325052
  }
 }
