@@ -198,7 +198,7 @@
     "title": "МКТ (THE TRIGGER)"
    },
    "last_ping": 1796509566.9022417,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 114,
@@ -443,7 +443,7 @@
     "username": "chatik_dnr_lnr",
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
-   "last_ping": 1796506682.983676,
+   "last_ping": 1796510308.243331,
    "strikes": 0
   },
   {
@@ -955,24 +955,6 @@
    "_unres_until": 1796512446.0073693
   },
   {
-   "id": 215,
-   "uid": 8431793817,
-   "kind": "entity",
-   "entity": "znakomstva_doneck_1ugansk",
-   "msg_id": 1160988,
-   "raw": "https://t.me/znakomstva_doneck_1ugansk/1160988",
-   "status": "alive",
-   "until": 1796767014.2915118,
-   "meta": {
-    "type": "group",
-    "id": 2179825556,
-    "username": "znakomstva_doneck_1ugansk",
-    "title": "Знакомства Мариуполь | Луганск | Донецк"
-   },
-   "last_ping": 1796507847.987422,
-   "strikes": 1
-  },
-  {
    "id": 216,
    "uid": 8905108383,
    "kind": "entity",
@@ -1006,6 +988,23 @@
     "title": "QUENG.ORG | I.C"
    },
    "last_ping": 1796508365.051059
+  },
+  {
+   "id": 220,
+   "uid": 8864452428,
+   "kind": "entity",
+   "entity": "znakomstva_vseyaNR",
+   "msg_id": 2150952,
+   "raw": "https://t.me/znakomstva_vseyaNR/2150952",
+   "status": "alive",
+   "until": 1796769401.404595,
+   "meta": {
+    "type": "group",
+    "id": 2406937554,
+    "username": "znakomstva_vseyaNR",
+    "title": "❤️‍🔥 ЗНАКОМСТВА 18+ ДОНЕЦК | ШАХТЕРСК | ГОРЛОВКА❤️‍🔥"
+   },
+   "last_ping": 1796510308.243331
   }
  ],
  "dead": {
@@ -1068,6 +1067,7 @@
   "entity:kshxwi:": 1796505294.5307143,
   "entity:trip_skanq:766695": 1796506442.979336,
   "entity:znakomstva_vseyanr:2150761": 1796506742.9847152,
-  "entity:trip_skanq:766700": 1796508999.120778
+  "entity:trip_skanq:766700": 1796508999.120778,
+  "entity:znakomstva_doneck_1ugansk:1160988": 1796510308.243331
  }
 }
