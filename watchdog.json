@@ -1,5 +1,5 @@
 {
- "seq": 171,
+ "seq": 172,
  "items": [
   {
    "id": 68,
@@ -710,6 +710,16 @@
    "raw": "@ZxLOCiF06M1J1Jbot",
    "status": "alive",
    "until": 1796739291.9466336
+  },
+  {
+   "id": 172,
+   "uid": 8211945957,
+   "kind": "entity",
+   "entity": "ADOPT_ME_LOVET",
+   "msg_id": 67424,
+   "raw": "https://t.me/ADOPT_ME_LOVET/67424",
+   "status": "alive",
+   "until": 1796739311.605243
   }
  ],
  "dead": {
