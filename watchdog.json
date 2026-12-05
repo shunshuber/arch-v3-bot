@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796483802.0966299
+   "_unres_until": 1796487456.0592191
   },
   {
    "id": 75,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796483803.5607703
+   "_unres_until": 1796487452.5856655
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796483799.0521739
+   "_unres_until": 1796487457.4249623
   },
   {
    "id": 86,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796483799.7548704
+   "_unres_until": 1796487452.970825
   },
   {
    "id": 101,
@@ -197,7 +197,8 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796480422.7451203
+   "last_ping": 1796480422.7451203,
+   "strikes": 1
   },
   {
    "id": 114,
@@ -272,8 +273,7 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243,
-   "_unres_until": 1796483803.4739683
+   "until": 1796676948.093243
   },
   {
    "id": 127,
