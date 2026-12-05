@@ -652,7 +652,14 @@
    "msg_id": null,
    "raw": "@ghostsnoserspamBot",
    "status": "alive",
-   "until": 1796718617.1501148
+   "until": 1796718617.1501148,
+   "meta": {
+    "type": "bot",
+    "id": 8807449213,
+    "username": "ghostsnoserspamBot",
+    "title": "Ghost Snos"
+   },
+   "last_ping": 1796459465.1450257
   }
  ],
  "dead": {
