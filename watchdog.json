@@ -1,5 +1,5 @@
 {
- "seq": 216,
+ "seq": 217,
  "items": [
   {
    "id": 68,
@@ -1020,6 +1020,16 @@
    },
    "last_ping": 1796508092.001547,
    "silent": true
+  },
+  {
+   "id": 217,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "quengIC",
+   "msg_id": 1003276,
+   "raw": "https://t.me/quengIC/1003276",
+   "status": "alive",
+   "until": 1796767444.9312806
   }
  ],
  "dead": {
