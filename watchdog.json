@@ -1,5 +1,5 @@
 {
- "seq": 195,
+ "seq": 196,
  "items": [
   {
    "id": 68,
@@ -911,6 +911,16 @@
     "title": "Клаудор"
    },
    "last_ping": 1796494851.6379874
+  },
+  {
+   "id": 196,
+   "uid": 7770325877,
+   "kind": "entity",
+   "entity": "silentsearcdh_bot",
+   "msg_id": null,
+   "raw": "@silentsearcdh_bot",
+   "status": "alive",
+   "until": 1796755671.764481
   }
  ],
  "dead": {
