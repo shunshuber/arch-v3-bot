@@ -474,8 +474,7 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683180.051076,
-   "_unres_until": 1796484578.0153844
+   "until": 1796683180.051076
   },
   {
    "id": 144,
@@ -505,8 +504,7 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683603.3568606,
-   "_unres_until": 1796484580.7249112
+   "until": 1796683603.3568606
   },
   {
    "id": 146,
@@ -536,8 +534,7 @@
    "origin": "https://t.me/Trip_skanq/766500",
    "status": "alive",
    "admin_only": true,
-   "until": 1796688488.3060222,
-   "_unres_until": 1796484583.006737
+   "until": 1796688488.3060222
   },
   {
    "id": 149,
