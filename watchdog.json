@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796487576.0206454
+   "_unres_until": 1796491225.013215
   },
   {
    "id": 81,
@@ -38,7 +38,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796487592.822858
+   "_unres_until": 1796491223.8173165
   },
   {
    "id": 83,
@@ -135,7 +135,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796487576.9563088
+   "_unres_until": 1796491224.3207612
   },
   {
    "id": 105,
@@ -230,7 +230,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796487577.0931025
+   "_unres_until": 1796491223.6274943
   },
   {
    "id": 117,
@@ -309,7 +309,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796483971.1586747,
+   "last_ping": 1796487622.800272,
    "strikes": 0
   },
   {
@@ -587,7 +587,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796487621.0017555
+   "_unres_until": 1796491229.512689
   },
   {
    "id": 153,
@@ -666,7 +666,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796731737.1733944,
-   "_unres_until": 1796487597.2717133
+   "_unres_until": 1796491228.7134855
   },
   {
    "id": 168,
@@ -816,7 +816,14 @@
    "msg_id": null,
    "raw": "@Jdigeuefru3_bot",
    "status": "alive",
-   "until": 1796746819.0978756
+   "until": 1796746819.0978756,
+   "meta": {
+    "type": "bot",
+    "id": 8237547798,
+    "username": "Jdigeuefru3_bot",
+    "title": "Sherlokik"
+   },
+   "last_ping": 1796487622.800272
   }
  ],
  "dead": {
