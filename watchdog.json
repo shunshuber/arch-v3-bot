@@ -722,7 +722,7 @@
     "username": "ppprooobbiiivvv877_bot",
     "title": "probivvv"
    },
-   "last_ping": 1796504665.5356367
+   "last_ping": 1796508365.051059
   },
   {
    "id": 181,
@@ -801,7 +801,7 @@
     "username": "JULIXDDD",
     "title": "JULI XD"
    },
-   "last_ping": 1796504725.5372188
+   "last_ping": 1796508365.051059
   },
   {
    "id": 191,
@@ -1029,7 +1029,14 @@
    "msg_id": 1003276,
    "raw": "https://t.me/quengIC/1003276",
    "status": "alive",
-   "until": 1796767444.9312806
+   "until": 1796767444.9312806,
+   "meta": {
+    "type": "group",
+    "id": 1079542871,
+    "username": "quengIC",
+    "title": "QUENG.ORG | I.C"
+   },
+   "last_ping": 1796508365.051059
   }
  ],
  "dead": {
