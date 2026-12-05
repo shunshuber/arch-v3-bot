@@ -775,24 +775,6 @@
     "title": "Shop otretsalowa"
    },
    "last_ping": 1796485214.7462294
-  },
-  {
-   "id": 177,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "Minestersvo_vpn_bot",
-   "msg_id": null,
-   "raw": "@Minestersvo_vpn_bot",
-   "status": "alive",
-   "until": 1796744715.0627334,
-   "meta": {
-    "type": "bot",
-    "id": 9132330618,
-    "username": "Minestersvo_vpn_bot",
-    "title": "Minestersvo VPN"
-   },
-   "last_ping": 1796485574.75642,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -845,6 +827,7 @@
   "entity:agkoq3wjlj1q9vbot:": 1796473247.4053268,
   "entity:ghostspamsnostgakbot:": 1796476693.757979,
   "entity:zxlocif06m1j1jbot:": 1796480339.5040326,
-  "entity:adopt_me_lovet:67424": 1796485063.528348
+  "entity:adopt_me_lovet:67424": 1796485063.528348,
+  "entity:minestersvo_vpn_bot:": 1796485694.7651079
  }
 }
