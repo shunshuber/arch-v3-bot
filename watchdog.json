@@ -1035,7 +1035,14 @@
    "msg_id": 90,
    "raw": "https://t.me/thesissysociety/90",
    "status": "alive",
-   "until": 1796773685.4396858
+   "until": 1796773685.4396858,
+   "meta": {
+    "type": "channel",
+    "id": 4357219252,
+    "username": "thesissysociety",
+    "title": "The sissy society"
+   },
+   "last_ping": 1796514522.8898516
   }
  ],
  "dead": {
