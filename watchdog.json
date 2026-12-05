@@ -611,7 +611,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/992823",
    "status": "alive",
    "admin_only": true,
-   "until": 1796714811.5460286
+   "until": 1796714811.5460286,
+   "_unres_until": 1796465622.821892
   },
   {
    "id": 153,
@@ -623,7 +624,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008
+   "until": 1796717116.78008,
+   "_unres_until": 1796465624.4666667
   },
   {
    "id": 154,
@@ -668,7 +670,8 @@
    "msg_id": null,
    "raw": "@admiral_vpn_robot",
    "status": "alive",
-   "until": 1796720933.2946262
+   "until": 1796720933.2946262,
+   "strikes": 1
   }
  ],
  "dead": {
