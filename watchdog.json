@@ -668,16 +668,6 @@
    },
    "last_ping": 1796468567.651396,
    "silent": true
-  },
-  {
-   "id": 165,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 994436,
-   "raw": "https://t.me/chatik_dnr_lnr/994436",
-   "status": "alive",
-   "until": 1796731636.5868425
   }
  ],
  "dead": {
