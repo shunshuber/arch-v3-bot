@@ -986,7 +986,8 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796507771.0894089,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 215,
