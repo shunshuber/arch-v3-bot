@@ -1,5 +1,5 @@
 {
- "seq": 155,
+ "seq": 154,
  "items": [
   {
    "id": 68,
@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796458441.298167
+   "_unres_until": 1796462057.8107357
   },
   {
    "id": 75,
@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796458429.861914
+   "_unres_until": 1796462080.308875
   },
   {
    "id": 81,
@@ -38,7 +38,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796458430.3938537
+   "_unres_until": 1796462081.2181377
   },
   {
    "id": 83,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796458428.796034
+   "_unres_until": 1796462063.9744895
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796458449.314317
+   "_unres_until": 1796462062.8474686
   },
   {
    "id": 86,
@@ -81,7 +81,7 @@
     "username": "Snooolz_bot",
     "title": "Q"
    },
-   "last_ping": 1796454825.4413452,
+   "last_ping": 1796458451.8793216,
    "strikes": 0
   },
   {
@@ -108,7 +108,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796458442.521464
+   "_unres_until": 1796462055.9920843
   },
   {
    "id": 101,
@@ -134,7 +134,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796458430.9671426
+   "_unres_until": 1796462073.0525043
   },
   {
    "id": 105,
@@ -179,7 +179,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796458441.8654757
+   "_unres_until": 1796462056.9701066
   },
   {
    "id": 111,
@@ -196,7 +196,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796454825.4413452
+   "last_ping": 1796458451.8793216
   },
   {
    "id": 114,
@@ -228,7 +228,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796458451.3395703
+   "_unres_until": 1796462064.5338674
   },
   {
    "id": 117,
@@ -259,7 +259,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676365.5308344,
-   "_unres_until": 1796458450.2294598
+   "_unres_until": 1796462061.18023
   },
   {
    "id": 124,
@@ -272,7 +272,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796458445.433346
+   "_unres_until": 1796462065.9350462
   },
   {
    "id": 125,
@@ -289,7 +289,7 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796454825.4413452
+   "last_ping": 1796458451.8793216
   },
   {
    "id": 127,
@@ -306,7 +306,7 @@
     "username": "pricekamsky",
     "title": "прайс"
    },
-   "last_ping": 1796454825.4413452,
+   "last_ping": 1796458451.8793216,
    "strikes": 0
   },
   {
@@ -324,7 +324,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796454825.4413452,
+   "last_ping": 1796458451.8793216,
    "strikes": 0
   },
   {
@@ -362,7 +362,7 @@
     "username": "dend8os_bot",
     "title": "ＤＥＮＤＩ ＭＡＲＫＥＴ"
    },
-   "last_ping": 1796454825.4413452
+   "last_ping": 1796458451.8793216
   },
   {
    "id": 135,
@@ -381,7 +381,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796454825.4413452,
+   "last_ping": 1796458451.8793216,
    "strikes": 0
   },
   {
@@ -399,7 +399,7 @@
     "username": "parliament2033",
     "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
    },
-   "last_ping": 1796454825.4413452
+   "last_ping": 1796458451.8793216
   },
   {
    "id": 137,
@@ -501,7 +501,7 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796454825.4413452
+   "last_ping": 1796458451.8793216
   },
   {
    "id": 145,
@@ -578,7 +578,7 @@
     "username": "sistervq",
     "title": "ГРЯЗНУЛИ"
    },
-   "last_ping": 1796454825.4413452
+   "last_ping": 1796458451.8793216
   },
   {
    "id": 151,
@@ -641,16 +641,6 @@
    },
    "last_ping": 1796458126.6642964,
    "silent": true
-  },
-  {
-   "id": 155,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 993142,
-   "raw": "https://t.me/chatik_dnr_lnr/993142",
-   "status": "alive",
-   "until": 1796717664.361216
   }
  ],
  "dead": {
