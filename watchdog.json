@@ -784,7 +784,14 @@
    "msg_id": null,
    "raw": "@Minestersvo_vpn_bot",
    "status": "alive",
-   "until": 1796744715.0627334
+   "until": 1796744715.0627334,
+   "meta": {
+    "type": "bot",
+    "id": 9132330618,
+    "username": "Minestersvo_vpn_bot",
+    "title": "Minestersvo VPN"
+   },
+   "last_ping": 1796485574.75642
   }
  ],
  "dead": {
