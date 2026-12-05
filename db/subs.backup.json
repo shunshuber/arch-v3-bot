@@ -409,7 +409,7 @@
   "free_reports": 0
  },
  "8454405340": {
-  "until": 1796412022.167867,
+  "until": 1796667414.8848367,
   "free_reports": 0
  },
  "__channel3_id": -1003915234490,
@@ -447,5 +447,19 @@
   "free_reports": 0
  },
  "__channel2_id": 3915234490,
- "__channel2_title": "Arch V3"
+ "__channel2_title": "Arch V3",
+ "1295737356": {
+  "until": 1796664157.907755,
+  "free_reports": 0
+ },
+ "7770325877": {
+  "until": 1796664372.914986,
+  "free_reports": 0
+ },
+ "6783917438": {
+  "until": 10436409192.428308,
+  "forever": true,
+  "premium": true,
+  "free_reports": 0
+ }
 }
