@@ -1,5 +1,5 @@
 {
- "seq": 205,
+ "seq": 206,
  "items": [
   {
    "id": 68,
@@ -892,6 +892,16 @@
     "title": "pro bif"
    },
    "last_ping": 1796502253.3553514
+  },
+  {
+   "id": 206,
+   "uid": 155570247,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766695,
+   "raw": "https://t.me/Trip_skanq/766695",
+   "status": "alive",
+   "until": 1796765119.0920072
   }
  ],
  "dead": {
