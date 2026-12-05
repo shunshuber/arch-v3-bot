@@ -1,5 +1,5 @@
 {
- "seq": 206,
+ "seq": 207,
  "items": [
   {
    "id": 68,
@@ -909,6 +909,16 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796505954.5622904
+  },
+  {
+   "id": 207,
+   "uid": 8864452428,
+   "kind": "entity",
+   "entity": "znakomstva_vseyaNR",
+   "msg_id": 2150752,
+   "raw": "https://t.me/znakomstva_vseyaNR/2150752",
+   "status": "alive",
+   "until": 1796765383.609159
   }
  ],
  "dead": {
