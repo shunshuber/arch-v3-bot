@@ -955,7 +955,8 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796507667.9834802
+   "last_ping": 1796507667.9834802,
+   "strikes": 1
   },
   {
    "id": 213,
@@ -969,25 +970,6 @@
    "admin_only": true,
    "until": 1796766808.443941,
    "_unres_until": 1796512446.0073693
-  },
-  {
-   "id": 214,
-   "uid": 9203838258,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766700,
-   "raw": "https://t.me/Trip_skanq/766700",
-   "status": "alive",
-   "until": 1796766829.6192768,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796507771.0894089,
-   "silent": true,
-   "strikes": 1
   },
   {
    "id": 215,
@@ -1101,6 +1083,7 @@
   "entity:trip_skanq:766577": 1796498449.923884,
   "entity:kshxwi:": 1796505294.5307143,
   "entity:trip_skanq:766695": 1796506442.979336,
-  "entity:znakomstva_vseyanr:2150761": 1796506742.9847152
+  "entity:znakomstva_vseyanr:2150761": 1796506742.9847152,
+  "entity:trip_skanq:766700": 1796508999.120778
  }
 }
