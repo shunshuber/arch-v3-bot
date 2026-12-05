@@ -1,5 +1,5 @@
 {
- "seq": 154,
+ "seq": 155,
  "items": [
   {
    "id": 68,
@@ -643,6 +643,16 @@
    },
    "last_ping": 1796458126.6642964,
    "silent": true
+  },
+  {
+   "id": 155,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "ghostsnoserspamBot",
+   "msg_id": null,
+   "raw": "@ghostsnoserspamBot",
+   "status": "alive",
+   "until": 1796718617.1501148
   }
  ],
  "dead": {
