@@ -30129,7 +30129,8 @@
   "ref_by": null,
   "refs": [
    8448234537,
-   7439998723
+   7439998723,
+   8834300311
   ],
   "ref_grants": 0,
   "deep_refs": 0
@@ -30327,7 +30328,7 @@
   "name": "#zumaza #Tuman #freepidor",
   "first_seen": "2026-12-05T17:05:02",
   "last_seen": "2026-12-05T17:05:02",
-  "ref_by": null,
+  "ref_by": 7770325877,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
