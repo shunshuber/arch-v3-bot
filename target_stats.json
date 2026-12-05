@@ -358,5 +358,10 @@
   "ok": 33,
   "fail": 5,
   "last": 1796467987
+ },
+ "https://t.me/+y5-fcwahhpxlymm5": {
+  "ok": 223,
+  "fail": 105,
+  "last": 1796468590
  }
 }
