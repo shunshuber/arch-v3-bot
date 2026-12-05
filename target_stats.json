@@ -608,5 +608,10 @@
   "ok": 33,
   "fail": 5,
   "last": 1796506796
+ },
+ "znakomstva_doneck_1ugansk": {
+  "ok": 30,
+  "fail": 8,
+  "last": 1796507845
  }
 }
