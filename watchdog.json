@@ -920,7 +920,14 @@
    "msg_id": null,
    "raw": "@sherlockkkkkkkkkkkkkkkkkk52bot",
    "status": "alive",
-   "until": 1796755199.6228092
+   "until": 1796755199.6228092,
+   "meta": {
+    "type": "bot",
+    "id": 7861201966,
+    "username": "sherlockkkkkkkkkkkkkkkkkk52bot",
+    "title": "glazsherlocka"
+   },
+   "last_ping": 1796496035.8272545
   }
  ],
  "dead": {
