@@ -855,7 +855,7 @@
     "username": "JULIXDDD",
     "title": "JULI XD"
    },
-   "last_ping": 1796493103.2205384
+   "last_ping": 1796497446.4648488
   },
   {
    "id": 191,
@@ -874,7 +874,7 @@
     "username": "Nnnnamessss",
     "title": "."
    },
-   "last_ping": 1796493463.236045
+   "last_ping": 1796497446.4648488
   },
   {
    "id": 192,
@@ -920,7 +920,14 @@
    "msg_id": null,
    "raw": "@Skalppppp_bot",
    "status": "alive",
-   "until": 1796756559.4141076
+   "until": 1796756559.4141076,
+   "meta": {
+    "type": "bot",
+    "id": 9137613032,
+    "username": "Skalppppp_bot",
+    "title": "Jsjs"
+   },
+   "last_ping": 1796497446.4648488
   },
   {
    "id": 199,
@@ -930,7 +937,14 @@
    "msg_id": null,
    "raw": "@sherlockkkkkkkkkkkkkkkkkk52bot",
    "status": "alive",
-   "until": 1796756615.0650434
+   "until": 1796756615.0650434,
+   "meta": {
+    "type": "bot",
+    "id": 7861201966,
+    "username": "sherlockkkkkkkkkkkkkkkkkk52bot",
+    "title": "glazsherlocka"
+   },
+   "last_ping": 1796497446.4648488
   }
  ],
  "dead": {
