@@ -1,5 +1,5 @@
 {
- "seq": 176,
+ "seq": 177,
  "items": [
   {
    "id": 68,
@@ -775,6 +775,16 @@
     "title": "Shop otretsalowa"
    },
    "last_ping": 1796485214.7462294
+  },
+  {
+   "id": 177,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "Minestersvo_vpn_bot",
+   "msg_id": null,
+   "raw": "@Minestersvo_vpn_bot",
+   "status": "alive",
+   "until": 1796744715.0627334
   }
  ],
  "dead": {
