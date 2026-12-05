@@ -1,5 +1,5 @@
 {
- "seq": 188,
+ "seq": 189,
  "items": [
   {
    "id": 68,
@@ -839,6 +839,16 @@
     "title": "Знакомства | Спб | Вирт Чат 18+ 🥰"
    },
    "last_ping": 1796491783.1626642
+  },
+  {
+   "id": 189,
+   "uid": 1295737356,
+   "kind": "entity",
+   "entity": "JULIXDDD",
+   "msg_id": 1117,
+   "raw": "https://t.me/JULIXDDD/1117?single",
+   "status": "alive",
+   "until": 1796752259.234396
   }
  ],
  "dead": {
