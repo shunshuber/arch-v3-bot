@@ -1,5 +1,5 @@
 {
- "seq": 215,
+ "seq": 216,
  "items": [
   {
    "id": 68,
@@ -995,6 +995,18 @@
    "raw": "https://t.me/znakomstva_doneck_1ugansk/1160988",
    "status": "alive",
    "until": 1796767014.2915118
+  },
+  {
+   "id": 216,
+   "uid": 8431793817,
+   "kind": "entity",
+   "entity": "9023654259",
+   "msg_id": null,
+   "raw": "9023654259",
+   "origin": "https://t.me/znakomstva_doneck_1ugansk/1160988",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796767049.8628314
   }
  ],
  "dead": {
