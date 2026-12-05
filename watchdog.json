@@ -632,7 +632,8 @@
     "title": "Arch V3"
    },
    "last_ping": 1796458126.6642964,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 156,
