@@ -911,16 +911,6 @@
     "title": "Клаудор"
    },
    "last_ping": 1796494851.6379874
-  },
-  {
-   "id": 197,
-   "uid": 8211945957,
-   "kind": "entity",
-   "entity": "thesissysociety",
-   "msg_id": null,
-   "raw": "https://t.me/thesissysociety",
-   "status": "alive",
-   "until": 1796756490.646834
   }
  ],
  "dead": {
