@@ -1,5 +1,5 @@
 {
- "seq": 192,
+ "seq": 193,
  "items": [
   {
    "id": 68,
@@ -885,6 +885,18 @@
    "raw": "https://t.me/chatzzvv/8081",
    "status": "alive",
    "until": 1796753919.0239618
+  },
+  {
+   "id": 193,
+   "uid": 8612893320,
+   "kind": "entity",
+   "entity": "kshxwi",
+   "msg_id": null,
+   "raw": "@kshxwi",
+   "origin": "https://t.me/chatzzvv/8081",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796753956.2581685
   }
  ],
  "dead": {
