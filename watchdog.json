@@ -1,5 +1,5 @@
 {
- "seq": 158,
+ "seq": 159,
  "items": [
   {
    "id": 68,
@@ -644,6 +644,16 @@
     "title": "Вася"
    },
    "last_ping": 1796461145.2050736
+  },
+  {
+   "id": 159,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "zXsIfZEwb5j38tbot",
+   "msg_id": null,
+   "raw": "@zXsIfZEwb5j38tbot",
+   "status": "alive",
+   "until": 1796723410.4345741
   }
  ],
  "dead": {
