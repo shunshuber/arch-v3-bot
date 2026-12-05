@@ -791,7 +791,8 @@
     "username": "Minestersvo_vpn_bot",
     "title": "Minestersvo VPN"
    },
-   "last_ping": 1796485574.75642
+   "last_ping": 1796485574.75642,
+   "strikes": 1
   }
  ],
  "dead": {
