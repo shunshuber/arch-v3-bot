@@ -1,5 +1,5 @@
 {
- "seq": 187,
+ "seq": 188,
  "items": [
   {
    "id": 68,
@@ -523,7 +523,7 @@
     "username": "oko_m8593169911_35f4_bot",
     "title": "OkoSearch Mirror"
    },
-   "last_ping": 1796492598.7590196,
+   "last_ping": 1796492600.9862013,
    "strikes": 0,
    "silent": true
   },
@@ -839,6 +839,16 @@
     "title": "Знакомства | Спб | Вирт Чат 18+ 🥰"
    },
    "last_ping": 1796491783.1626642
+  },
+  {
+   "id": 188,
+   "uid": 5973077171,
+   "kind": "entity",
+   "entity": "Sherlock_t2kqk4a8e_bot",
+   "msg_id": null,
+   "raw": "@Sherlock_t2kqk4a8e_bot",
+   "status": "alive",
+   "until": 1796752051.3576393
   }
  ],
  "dead": {
