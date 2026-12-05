@@ -1,5 +1,5 @@
 {
- "seq": 161,
+ "seq": 162,
  "items": [
   {
    "id": 68,
@@ -648,6 +648,16 @@
    },
    "last_ping": 1796464757.4367692,
    "strikes": 0
+  },
+  {
+   "id": 162,
+   "uid": 8801712916,
+   "kind": "entity",
+   "entity": "sine5523r2_bot",
+   "msg_id": null,
+   "raw": "@sine5523r2_bot",
+   "status": "alive",
+   "until": 1796726953.211112
   }
  ],
  "dead": {
