@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796494755.1433368
+   "_unres_until": 1796498396.2139556
   },
   {
    "id": 75,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796494753.9213388
+   "_unres_until": 1796498396.7273993
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796494753.4343946
+   "_unres_until": 1796498397.5636384
   },
   {
    "id": 86,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796494752.5130415
+   "_unres_until": 1796498395.4342709
   },
   {
    "id": 101,
@@ -884,7 +884,14 @@
    "msg_id": 8081,
    "raw": "https://t.me/chatzzvv/8081",
    "status": "alive",
-   "until": 1796753919.0239618
+   "until": 1796753919.0239618,
+   "meta": {
+    "type": "group",
+    "id": 5769839861,
+    "username": "chatzzvv",
+    "title": "Чат Жеcть дня"
+   },
+   "last_ping": 1796494791.6377761
   },
   {
    "id": 193,
