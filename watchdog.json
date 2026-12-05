@@ -1,5 +1,5 @@
 {
- "seq": 150,
+ "seq": 149,
  "items": [
   {
    "id": 68,
@@ -577,16 +577,6 @@
     "title": "L"
    },
    "last_ping": 1796433854.3592463
-  },
-  {
-   "id": 150,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "sistervq",
-   "msg_id": null,
-   "raw": "https://t.me/sistervq",
-   "status": "alive",
-   "until": 1796693883.5142515
   }
  ],
  "dead": {
