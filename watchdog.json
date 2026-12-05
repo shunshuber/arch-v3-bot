@@ -1,5 +1,5 @@
 {
- "seq": 164,
+ "seq": 165,
  "items": [
   {
    "id": 68,
@@ -667,6 +667,16 @@
    },
    "last_ping": 1796468567.651396,
    "silent": true
+  },
+  {
+   "id": 165,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "EsKhocDytDw53gbot",
+   "msg_id": null,
+   "raw": "@EsKhocDytDw53gbot",
+   "status": "alive",
+   "until": 1796729835.0490437
   }
  ],
  "dead": {
