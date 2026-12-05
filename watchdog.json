@@ -1,5 +1,5 @@
 {
- "seq": 180,
+ "seq": 181,
  "items": [
   {
    "id": 68,
@@ -775,6 +775,33 @@
     "title": "probivvv"
    },
    "last_ping": 1796486474.7946315
+  },
+  {
+   "id": 180,
+   "uid": 9166744145,
+   "kind": "entity",
+   "entity": "sistervq",
+   "msg_id": 17,
+   "raw": "https://t.me/sistervq/17",
+   "status": "alive",
+   "until": 1796745959.5255082,
+   "meta": {
+    "type": "channel",
+    "id": 5789125476,
+    "username": "sistervq",
+    "title": "ГРЯЗНУЛИ"
+   },
+   "last_ping": 1796486774.8063323
+  },
+  {
+   "id": 181,
+   "uid": 8426346701,
+   "kind": "invite",
+   "entity": "ebF1-uT8JNc5YzNi",
+   "msg_id": null,
+   "raw": "https://t.me/+ebF1-uT8JNc5YzNi",
+   "status": "alive",
+   "until": 1796746455.2070901
   }
  ],
  "dead": {
