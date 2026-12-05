@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796476555.7951314
+   "_unres_until": 1796480178.5262444
   },
   {
    "id": 75,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796476553.1669374
+   "_unres_until": 1796480177.6973264
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796476553.1582425
+   "_unres_until": 1796480175.8548958
   },
   {
    "id": 86,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796476549.6181684
+   "_unres_until": 1796480179.0627475
   },
   {
    "id": 101,
@@ -273,7 +273,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796476548.779238
+   "_unres_until": 1796480177.1973002
   },
   {
    "id": 127,
@@ -367,7 +367,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796472947.3930857,
+   "last_ping": 1796476573.7555714,
    "strikes": 0
   },
   {
@@ -602,7 +602,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796476556.0229387
+   "_unres_until": 1796480184.9040318
   },
   {
    "id": 153,
@@ -615,7 +615,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796717116.78008,
-   "_unres_until": 1796476561.7664196
+   "_unres_until": 1796480185.4942708
   },
   {
    "id": 154,
@@ -708,7 +708,14 @@
    "msg_id": null,
    "raw": "@ghostspamSnostgakBot",
    "status": "alive",
-   "until": 1796735743.544939
+   "until": 1796735743.544939,
+   "meta": {
+    "type": "bot",
+    "id": 9259586816,
+    "username": "ghostspamSnostgakBot",
+    "title": "Ghost spamer"
+   },
+   "last_ping": 1796476573.7555714
   }
  ],
  "dead": {
