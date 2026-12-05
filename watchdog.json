@@ -1,5 +1,5 @@
 {
- "seq": 160,
+ "seq": 161,
  "items": [
   {
    "id": 68,
@@ -647,6 +647,16 @@
    },
    "last_ping": 1796464757.4367692,
    "strikes": 0
+  },
+  {
+   "id": 161,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "AlightSnosSpamBotMotBot",
+   "msg_id": null,
+   "raw": "@AlightSnosSpamBotMotBot",
+   "status": "alive",
+   "until": 1796725897.886581
   }
  ],
  "dead": {
