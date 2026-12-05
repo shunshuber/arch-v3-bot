@@ -1,5 +1,5 @@
 {
- "seq": 170,
+ "seq": 169,
  "items": [
   {
    "id": 68,
@@ -699,16 +699,6 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796474914.1739874
-  },
-  {
-   "id": 170,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "ghostspamSnostgakBot",
-   "msg_id": null,
-   "raw": "@ghostspamSnostgakBot",
-   "status": "alive",
-   "until": 1796735743.544939
   }
  ],
  "dead": {
