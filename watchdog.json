@@ -901,7 +901,14 @@
    "msg_id": null,
    "raw": "@figpro_bot",
    "status": "alive",
-   "until": 1796761404.7768517
+   "until": 1796761404.7768517,
+   "meta": {
+    "type": "bot",
+    "id": 8980026854,
+    "username": "figpro_bot",
+    "title": "pro bif"
+   },
+   "last_ping": 1796502253.3553514
   }
  ],
  "dead": {
