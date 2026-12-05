@@ -1,5 +1,5 @@
 {
- "seq": 184,
+ "seq": 183,
  "items": [
   {
    "id": 68,
@@ -777,24 +777,6 @@
    "last_ping": 1796486474.7946315
   },
   {
-   "id": 180,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "sistervq",
-   "msg_id": 17,
-   "raw": "https://t.me/sistervq/17",
-   "status": "alive",
-   "until": 1796745959.5255082,
-   "meta": {
-    "type": "channel",
-    "id": 5789125476,
-    "username": "sistervq",
-    "title": "ГРЯЗНУЛИ"
-   },
-   "last_ping": 1796486774.8063323,
-   "strikes": 1
-  },
-  {
    "id": 181,
    "uid": 8426346701,
    "kind": "invite",
@@ -825,18 +807,6 @@
     "title": "Sherlokik"
    },
    "last_ping": 1796487622.800272
-  },
-  {
-   "id": 184,
-   "uid": 5973077171,
-   "kind": "entity",
-   "entity": "9288921386",
-   "msg_id": null,
-   "raw": "9288921386",
-   "origin": "https://t.me/chatik_dnr_lnr/996792",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796749285.215077
   }
  ],
  "dead": {
@@ -890,6 +860,7 @@
   "entity:ghostspamsnostgakbot:": 1796476693.757979,
   "entity:zxlocif06m1j1jbot:": 1796480339.5040326,
   "entity:adopt_me_lovet:67424": 1796485063.528348,
-  "entity:minestersvo_vpn_bot:": 1796485694.7651079
+  "entity:minestersvo_vpn_bot:": 1796485694.7651079,
+  "entity:sistervq:17": 1796490070.9865336
  }
 }
