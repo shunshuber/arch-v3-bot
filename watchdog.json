@@ -821,7 +821,8 @@
     "title": "."
    },
    "last_ping": 1796505031.665403,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 198,
@@ -975,7 +976,14 @@
    "msg_id": 766700,
    "raw": "https://t.me/Trip_skanq/766700",
    "status": "alive",
-   "until": 1796766829.6192768
+   "until": 1796766829.6192768,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796507727.9851341
   }
  ],
  "dead": {
