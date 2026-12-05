@@ -1,5 +1,5 @@
 {
- "seq": 216,
+ "seq": 215,
  "items": [
   {
    "id": 68,
@@ -994,19 +994,14 @@
    "msg_id": 1160988,
    "raw": "https://t.me/znakomstva_doneck_1ugansk/1160988",
    "status": "alive",
-   "until": 1796767014.2915118
-  },
-  {
-   "id": 216,
-   "uid": 8431793817,
-   "kind": "entity",
-   "entity": "9023654259",
-   "msg_id": null,
-   "raw": "9023654259",
-   "origin": "https://t.me/znakomstva_doneck_1ugansk/1160988",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796767049.8628314
+   "until": 1796767014.2915118,
+   "meta": {
+    "type": "group",
+    "id": 2179825556,
+    "username": "znakomstva_doneck_1ugansk",
+    "title": "Знакомства Мариуполь | Луганск | Донецк"
+   },
+   "last_ping": 1796507847.987422
   }
  ],
  "dead": {
