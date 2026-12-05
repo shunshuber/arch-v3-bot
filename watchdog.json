@@ -274,7 +274,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796494813.7352142
+   "_unres_until": 1796498462.7371035
   },
   {
    "id": 127,
@@ -368,7 +368,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796491211.0263398,
+   "last_ping": 1796494851.6379874,
    "strikes": 0
   },
   {
@@ -903,7 +903,14 @@
    "origin": "https://t.me/chatzzvv/8081",
    "status": "alive",
    "admin_only": true,
-   "until": 1796753956.2581685
+   "until": 1796753956.2581685,
+   "meta": {
+    "type": "account",
+    "id": 8983800418,
+    "username": "kshxwi",
+    "title": "Клаудор"
+   },
+   "last_ping": 1796494851.6379874
   }
  ],
  "dead": {
