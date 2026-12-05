@@ -1,5 +1,5 @@
 {
- "seq": 185,
+ "seq": 186,
  "items": [
   {
    "id": 68,
@@ -821,6 +821,16 @@
    "admin_only": true,
    "until": 1796749621.9264512,
    "_unres_until": 1796494099.8333685
+  },
+  {
+   "id": 186,
+   "uid": 8046739142,
+   "kind": "entity",
+   "entity": "superwkbot",
+   "msg_id": null,
+   "raw": "@superwkbot",
+   "status": "alive",
+   "until": 1796750748.7520425
   }
  ],
  "dead": {
