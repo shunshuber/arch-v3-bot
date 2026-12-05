@@ -680,17 +680,6 @@
    "admin_only": true,
    "until": 1796731737.1733944,
    "_unres_until": 1796476471.618348
-  },
-  {
-   "id": 167,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "AGKOQ3WJlj1q9Vbot",
-   "msg_id": null,
-   "raw": "@AGKOQ3WJlj1q9Vbot",
-   "status": "alive",
-   "until": 1796732302.1058278,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -739,6 +728,7 @@
   "entity:zxsifzewb5j38tbot:": 1796464390.3879766,
   "entity:jig6f8nuqttaz6bot:": 1796466377.5176208,
   "entity:alightsnosspambotmotbot:": 1796466857.5319355,
-  "entity:sine5523r2_bot:": 1796467944.8325052
+  "entity:sine5523r2_bot:": 1796467944.8325052,
+  "entity:agkoq3wjlj1q9vbot:": 1796473247.4053268
  }
 }
