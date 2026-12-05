@@ -653,7 +653,14 @@
    "msg_id": null,
    "raw": "@zXsIfZEwb5j38tbot",
    "status": "alive",
-   "until": 1796723410.4345741
+   "until": 1796723410.4345741,
+   "meta": {
+    "type": "bot",
+    "id": 8689368658,
+    "username": "zXsIfZEwb5j38tbot",
+    "title": "bhvijownvojsbhuqwiobihvqwi"
+   },
+   "last_ping": 1796464270.3842802
   }
  ],
  "dead": {
