@@ -10095,7 +10095,8 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
             return "alive", "", False
         if msg_id:
             try:
-                m = await client.get_messages(ent, ids=msg_id)
+                m = await asyncio.wait_for(
+                    client.get_messages(ent, ids=msg_id), timeout=15)
             except _wterr.RPCError as e:
                 return "error", f"сообщение не прочитано: {type(e).__name__}", False
             if m is None:
@@ -10112,6 +10113,20 @@ async def _watch_probe(kind: str, entity: str, msg_id: int | None,
                 if not member:
                     return "error", "нет доступа к каналу (сессия не участник)", True
                 return "msg_gone", "сообщение удалено", False
+            # a message can outlive its author: Telegram keeps the posts of a
+            # deleted account in groups, so the message is not the target's
+            # life signal on its own
+            try:
+                sid = getattr(m, "sender_id", None)
+                if sid:
+                    sender = await asyncio.wait_for(
+                        client.get_entity(sid), timeout=15)
+                    if isinstance(sender, _WUser) and (
+                            sender.deleted
+                            or getattr(sender, "deactivated", False)):
+                        return "dead", "аккаунт отправителя удалён", False
+            except Exception:
+                pass
         return "alive", "", False
     except Exception as e:
         return "error", f"{type(e).__name__}: {e}", True
