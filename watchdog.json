@@ -824,26 +824,6 @@
    "silent": true
   },
   {
-   "id": 193,
-   "uid": 8612893320,
-   "kind": "entity",
-   "entity": "kshxwi",
-   "msg_id": null,
-   "raw": "@kshxwi",
-   "origin": "https://t.me/chatzzvv/8081",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796753956.2581685,
-   "meta": {
-    "type": "account",
-    "id": 8983800418,
-    "username": "kshxwi",
-    "title": "Клаудор"
-   },
-   "last_ping": 1796502373.3607256,
-   "strikes": 1
-  },
-  {
    "id": 198,
    "uid": 155570247,
    "kind": "entity",
@@ -970,6 +950,7 @@
   "entity:superwkbot:": 1796492263.183489,
   "entity:sherlock_t2kqk4a8e_bot:": 1796492983.2134395,
   "entity:trip_skanq:766486": 1796498449.923884,
-  "entity:trip_skanq:766577": 1796498449.923884
+  "entity:trip_skanq:766577": 1796498449.923884,
+  "entity:kshxwi:": 1796505294.5307143
  }
 }
