@@ -1,5 +1,5 @@
 {
- "seq": 165,
+ "seq": 164,
  "items": [
   {
    "id": 68,
@@ -309,7 +309,7 @@
     "title": "Тывалар бис🤙"
    },
    "last_ping": 1796469342.1515741,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 129,
@@ -667,16 +667,6 @@
    },
    "last_ping": 1796468567.651396,
    "silent": true
-  },
-  {
-   "id": 165,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "EsKhocDytDw53gbot",
-   "msg_id": null,
-   "raw": "@EsKhocDytDw53gbot",
-   "status": "alive",
-   "until": 1796729835.0490437
   }
  ],
  "dead": {
