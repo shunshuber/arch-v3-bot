@@ -1006,23 +1006,6 @@
     "title": "QUENG.ORG | I.C"
    },
    "last_ping": 1796508365.051059
-  },
-  {
-   "id": 219,
-   "uid": 8905108383,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 982731,
-   "raw": "https://t.me/chatik_dnr_lnr/982731",
-   "status": "alive",
-   "until": 1796769193.4464092,
-   "meta": {
-    "type": "group",
-    "id": 4435385204,
-    "username": "chatik_dnr_lnr",
-    "title": "Знакомства Донецк Луганск Мариуполь"
-   },
-   "last_ping": 1796510062.1565714
   }
  ],
  "dead": {
