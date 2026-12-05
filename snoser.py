@@ -8739,13 +8739,12 @@ async def admin_multi_menu(cb: CallbackQuery, state: FSMContext):
     if not (cb.from_user and user_is_admin(cb.from_user.id)):
         await cb.answer("Только для админа", show_alert=True)
         return
-    await state.set_state(Snos.multilist)
-    try:
-        await cb.message.edit_text(_cx(_multi_prompt_text()),
-                                   parse_mode=ParseMode.HTML)
-    except Exception:
-        pass
     await cb.answer()
+    await state.set_state(Snos.multilist)
+    # the main menu lives on the hero gif: edit_text on a media message raises
+    # "there is no text in the message to edit" and the button silently did
+    # nothing. ui_edit edits the caption or posts a fresh prompt.
+    await ui_edit(cb.message, _cx(_multi_prompt_text()))
 
 
 @router.message(Snos.multilist)
