@@ -30414,7 +30414,9 @@
   "first_seen": "2026-12-05T17:23:02",
   "last_seen": "2026-12-05T17:23:02",
   "ref_by": 886452574,
-  "refs": [],
+  "refs": [
+   8001378489
+  ],
   "ref_grants": 0,
   "deep_refs": 0
  },
@@ -30425,6 +30427,17 @@
   "first_seen": "2026-12-05T17:27:35",
   "last_seen": "2026-12-05T17:27:35",
   "ref_by": 886452574,
+  "refs": [],
+  "ref_grants": 0,
+  "deep_refs": 0
+ },
+ "8001378489": {
+  "id": 8001378489,
+  "username": "SOULDsatana",
+  "name": "DARK",
+  "first_seen": "2026-12-05T17:33:51",
+  "last_seen": "2026-12-05T17:33:51",
+  "ref_by": 8830690917,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
