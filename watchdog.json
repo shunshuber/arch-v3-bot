@@ -1,5 +1,5 @@
 {
- "seq": 156,
+ "seq": 157,
  "items": [
   {
    "id": 68,
@@ -660,6 +660,16 @@
     "title": "Вася"
    },
    "last_ping": 1796461145.2050736
+  },
+  {
+   "id": 157,
+   "uid": 8408760725,
+   "kind": "entity",
+   "entity": "hayer333",
+   "msg_id": null,
+   "raw": "@hayer333",
+   "status": "alive",
+   "until": 1796720682.5492373
   }
  ],
  "dead": {
