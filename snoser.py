@@ -37,6 +37,7 @@ from aiogram.types import (
     LabeledPrice,
     PreCheckoutQuery,
     BusinessConnection,
+    LinkPreviewOptions,
 )
 from aiogram.filters import Command, CommandStart, StateFilter
 from aiogram.enums import ParseMode
@@ -4631,6 +4632,7 @@ async def fire_auto(
     comment: str,
     reason_key: str = "spam",
     variants: list[str] | None = None,
+    msg_id: int | None = None,
 ) -> dict:
     """
     Авто - определение: скаутит цель, выбирает оптимальную комбинацию методов.
@@ -4651,7 +4653,9 @@ async def fire_auto(
     # разведка
     scout = await _auto_scout(target_entity, proxies)
     tgt_type  = scout.get("type", "unknown")
-    msg_ids   = scout.get("msg_ids") or []
+    # an explicit message id from the link wins over the scout's post list:
+    # .snos t.me/chan/123 must hit post 123, not the last 20 posts
+    msg_ids   = [msg_id] if msg_id else (scout.get("msg_ids") or [])
     verified  = scout.get("verified", False)
     has_stories = scout.get("has_stories", False)
 
@@ -4666,7 +4670,7 @@ async def fire_auto(
             chosen.append("combined")
         else:
             tasks.append(fire_channel_reports(
-                target_entity, rk, comment, None, variants))
+                target_entity, rk, comment, msg_id, variants))
             chosen.append("channel")
 
     elif tgt_type == "user":
@@ -4682,7 +4686,8 @@ async def fire_auto(
     else:
         # неизвестный тип — combined как универсальный
         tasks.append(fire_combined(
-            target_entity, comment, rk, variants=variants))
+            target_entity, comment, rk, msg_id=msg_id,
+            variants=variants))
         chosen.append("combined")
 
     # верифицированный — добавляем web параллельно
@@ -4759,7 +4764,8 @@ async def fire_universal(target_raw: str, target_entity: str,
             "ok": 0, "fail": 1, "total": 1, "details": []}
 
     jobs: list[tuple[str, object, int]] = [
-        ("Авто", fire_auto(target_entity, comment, rk, variants), caps["auto"]),
+        ("Авто", fire_auto(target_entity, comment, rk, variants, msg_id),
+         caps["auto"]),
         ("Отчёты", fire_reports(target_entity, rk, comment, msg_id, "",
                                 variants), caps["reports"]),
         ("Web", fire_web_reports(target_raw, r_meta.get("l", rk), comment, rk),
@@ -9016,8 +9022,9 @@ async def biz_say(bot, conn_id: str, chat_id: int, text: str):
         log.info("business %s: can_reply=false, send skipped", conn_id)
         return None
     try:
-        return await bot.send_message(chat_id=chat_id, text=text,
-                                      business_connection_id=conn_id)
+        return await bot.send_message(
+            chat_id=chat_id, text=text, business_connection_id=conn_id,
+            link_preview_options=LinkPreviewOptions(is_disabled=True))
     except Exception as e:
         log.warning("business send failed: %s", e)
         return None
@@ -9026,9 +9033,10 @@ async def biz_say(bot, conn_id: str, chat_id: int, text: str):
 async def biz_edit(bot, conn_id: str, chat_id: int, message_id: int,
                    text: str) -> bool:
     try:
-        await bot.edit_message_text(text=text, chat_id=chat_id,
-                                    message_id=message_id,
-                                    business_connection_id=conn_id)
+        await bot.edit_message_text(
+            text=text, chat_id=chat_id, message_id=message_id,
+            business_connection_id=conn_id,
+            link_preview_options=LinkPreviewOptions(is_disabled=True))
         return True
     except Exception as e:
         log.debug("business edit failed: %s", e)
@@ -9225,9 +9233,11 @@ async def cmd_biz(msg: Message):
 # ── quick dot commands (.snos) ───────────────────────────
 # One line in, one line out: the status message is edited in place while the
 # blast runs and the final line is just the count. No log file, no buttons.
-QUICK_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
-QUICK_STEP = 2.0
+QUICK_FRAMES = ("▰▱▱▱▱▱▱▱", "▰▰▱▱▱▱▱▱", "▰▰▰▱▱▱▱▱", "▰▰▰▰▱▱▱▱",
+                "▰▰▰▰▰▱▱▱", "▰▰▰▰▰▰▱▱", "▰▰▰▰▰▰▰▱", "▰▰▰▰▰▰▰▰")
+QUICK_STEP = 1.2
 QUICK_CAP = 300
+QUICK_TEXT = "Отправляю жалобу…"
 QUICK_HELP = ("Быстрые команды:\n"
               ".snos <ссылка|@username> [причина] — жалоба на цель\n"
               "Причины: spam, fraud, violence, porn, child, drugs, "
@@ -9265,7 +9275,8 @@ async def _quick_run(target_raw: str, reason: str, edit) -> None:
         await edit("❌ Не понял цель. Формат: .snos <ссылка|@username> [причина]")
         return
     task = asyncio.create_task(
-        fire_auto(target["entity"], pick_comment(reason, "auto"), reason))
+        fire_auto(target["entity"], pick_comment(reason, "auto"), reason,
+                  msg_id=target.get("msg_id")))
     started = asyncio.get_event_loop().time()
     i = 0
     while not task.done():
@@ -9273,11 +9284,7 @@ async def _quick_run(target_raw: str, reason: str, edit) -> None:
         if el > QUICK_CAP:
             task.cancel()
             break
-        r = reason_meta(reason)
-        await edit(f"{QUICK_FRAMES[i % len(QUICK_FRAMES)]} Отправляю жалобу…\n"
-                   f"🎯 {html_mod.escape(target_raw)}\n"
-                   f"⚠️ {r['e']} {r['l']}\n"
-                   f"⏱ {el}s")
+        await edit(f"{QUICK_FRAMES[i % len(QUICK_FRAMES)]}\n{QUICK_TEXT}")
         i += 1
         await asyncio.sleep(QUICK_STEP)
     try:
@@ -9289,9 +9296,8 @@ async def _quick_run(target_raw: str, reason: str, edit) -> None:
         res = {"ok": 0, "total": 0}
     ok = int(res.get("ok") or 0)
     total = int(res.get("total") or 0)
-    await edit((f"✅ Отправлено: {ok}/{total}" if ok
-                else f"❌ Отправлено: 0/{total or 1}")
-               + f"\n🎯 {html_mod.escape(target_raw)}")
+    await edit(f"✅ Отправлено: {ok}/{total}" if ok
+               else f"❌ Отправлено: 0/{total or 1}")
 
 
 @router.message(StateFilter(None), F.text.regexp(r"^\.[A-Za-z]"))
@@ -9314,11 +9320,15 @@ async def quick_dot_dm(msg: Message):
     if not rest:
         await msg.answer(_cx("Формат: .snos <ссылка|@username> [причина]"))
         return
-    status = await msg.answer(f"{QUICK_FRAMES[0]} Жалоба…")
+    status = await msg.answer(
+        f"{QUICK_FRAMES[0]}\n{QUICK_TEXT}",
+        link_preview_options=LinkPreviewOptions(is_disabled=True))
 
     async def edit(text: str) -> None:
         try:
-            await status.edit_text(_cx(text), parse_mode=ParseMode.HTML)
+            await status.edit_text(
+                _cx(text), parse_mode=ParseMode.HTML,
+                link_preview_options=LinkPreviewOptions(is_disabled=True))
         except Exception:
             pass
 
@@ -9347,13 +9357,22 @@ async def _biz_quick_command(msg: Message, bot: Bot, conn_id: str,
         await biz_send(bot, conn_id, chat_id,
                        "Формат: .snos <ссылка|@username> [причина]")
         return
-    status = await biz_say(bot, conn_id, chat_id,
-                           f"{QUICK_FRAMES[0]} Жалоба…")
-    if status is None:
+    if not _biz_conn(conn_id).get("can_reply"):
         return
+    # edit the command message itself when Telegram lets a business bot
+    # touch the account's own message; otherwise post one status message
+    status_id = getattr(msg, "message_id", 0)
+    shown = bool(status_id) and await biz_edit(
+        bot, conn_id, chat_id, status_id, f"{QUICK_FRAMES[0]}\n{QUICK_TEXT}")
+    if not shown:
+        status = await biz_say(bot, conn_id, chat_id,
+                               f"{QUICK_FRAMES[0]}\n{QUICK_TEXT}")
+        if status is None:
+            return
+        status_id = status.message_id
 
     async def edit(text: str) -> None:
-        await biz_edit(bot, conn_id, chat_id, status.message_id, text)
+        await biz_edit(bot, conn_id, chat_id, status_id, text)
 
     await _quick_run(rest, reason, edit)
 
@@ -11993,7 +12012,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             fire_auto(
                 t["entity"], c,
                 reason_key=data.get("reason", "spam"),
-                variants=variants),
+                variants=variants,
+                msg_id=t.get("msg_id")),
             target=t["entity"])
     elif data["method"] == "universal":
         report_task = track_report(data["method"],
