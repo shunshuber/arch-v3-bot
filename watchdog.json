@@ -1,5 +1,5 @@
 {
- "seq": 151,
+ "seq": 150,
  "items": [
   {
    "id": 68,
@@ -578,16 +578,6 @@
     "title": "ГРЯЗНУЛИ"
    },
    "last_ping": 1796454825.4413452
-  },
-  {
-   "id": 151,
-   "uid": 8256699454,
-   "kind": "entity",
-   "entity": "ssar8os_bot",
-   "msg_id": null,
-   "raw": "@ssar8os_bot",
-   "status": "alive",
-   "until": 1796714278.9433737
   }
  ],
  "dead": {
