@@ -9009,12 +9009,16 @@ async def biz_send(bot, conn_id: str, chat_id: int, text: str) -> bool:
         return False
 
 
-async def _biz_owner_ping(bot, rec: dict, text: str) -> None:
+async def _biz_owner_ping(bot, rec: dict, text: str,
+                          reply_markup=None) -> None:
+    """DM to the human who owns the business account. This is the real
+    hand-over: the bot never plays the human, it rings them."""
     chat = rec.get("user_chat")
     if not chat:
         return
     try:
-        await bot.send_message(int(chat), text)
+        kw = {"reply_markup": reply_markup} if reply_markup is not None else {}
+        await bot.send_message(int(chat), text, **kw)
     except Exception as e:
         log.warning("business owner ping failed: %s", e)
 
@@ -9048,11 +9052,14 @@ async def biz_connection(conn: BusinessConnection, bot: Bot):
     log.info("business connection %s owner=%s enabled=%s can_reply=%s",
              conn.id, conn.user.id, conn.is_enabled, conn.can_reply)
     where = "подключён" if conn.is_enabled else "отключён"
+    rights = ("" if conn.can_reply else
+              "\n\nБез права «Отвечать на сообщения» бот не сможет писать "
+              "клиентам. Включи его в настройках бота бизнес-аккаунта.")
     await _biz_owner_ping(
         bot, rec,
         f"Бизнес-аккаунт {where}: @{conn.user.username or conn.user.id}.\n"
         + ("Команды: /away, /back, /setinfo, /status." if conn.is_enabled
-           else ""))
+           else "") + rights)
 
 
 async def _biz_owner_command(msg: Message, bot: Bot, conn_id: str,
@@ -9119,16 +9126,25 @@ async def _biz_client_message(msg: Message, bot: Bot, conn_id: str,
         elif name == "human":
             _biz_chat_set(conn_id, chat_id,
                           human_until=int(time.time()) + BIZ_HUMAN_PAUSE)
-            await biz_send(bot, conn_id, chat_id,
-                           "Передал владельцу, ответит как сможет.")
             who = msg.from_user.full_name
             uname = (f" @{msg.from_user.username}"
                      if msg.from_user.username else "")
+            no_reply = ("" if rec.get("can_reply") else
+                        "\nБот не может писать клиенту: нет права "
+                        "«Отвечать на сообщения».")
+            btn_url = (f"https://t.me/{msg.from_user.username}"
+                       if msg.from_user.username
+                       else f"tg://user?id={msg.from_user.id}")
             await _biz_owner_ping(
                 bot, rec,
                 f"Клиент просит человека: {who}{uname} "
                 f"(id {msg.from_user.id})\n"
-                f"Последнее сообщение: {(msg.text or '')[:300]}")
+                f"Последнее сообщение: {(msg.text or '')[:300]}\n"
+                f"Ответь ему сам." + no_reply,
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
+                    InlineKeyboardButton(text="Открыть чат", url=btn_url)]]))
+            await biz_send(bot, conn_id, chat_id,
+                           "Передал владельцу, ответит как сможет.")
         return
     # ordinary client message: away auto-reply, once per gap, paused by /human
     st = _biz_chat(conn_id, chat_id)
