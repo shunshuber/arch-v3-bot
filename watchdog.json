@@ -213,7 +213,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796426497.333775
+   "last_ping": 1796430150.604009
   },
   {
    "id": 114,
@@ -567,7 +567,14 @@
    "msg_id": null,
    "raw": "@Ododododoodlfxkzjsjkdkd_bot",
    "status": "alive",
-   "until": 1796689329.0732358
+   "until": 1796689329.0732358,
+   "meta": {
+    "type": "bot",
+    "id": 8470310510,
+    "username": "Ododododoodlfxkzjsjkdkd_bot",
+    "title": "L"
+   },
+   "last_ping": 1796430150.604009
   }
  ],
  "dead": {
