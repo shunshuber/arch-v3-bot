@@ -637,7 +637,7 @@
     "username": "Vaszjdoep_bot",
     "title": "Вася"
    },
-   "last_ping": 1796490490.9981637,
+   "last_ping": 1796494188.2755642,
    "strikes": 0
   },
   {
@@ -741,7 +741,7 @@
     "username": "EmperorOfTelegram",
     "title": "Manulov"
    },
-   "last_ping": 1796490490.9981637,
+   "last_ping": 1796494188.2755642,
    "strikes": 0
   },
   {
@@ -820,7 +820,8 @@
    "origin": "https://t.me/Trip_skanq/766638",
    "status": "alive",
    "admin_only": true,
-   "until": 1796749621.9264512
+   "until": 1796749621.9264512,
+   "_unres_until": 1796497814.1835756
   },
   {
    "id": 187,
