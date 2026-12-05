@@ -4414,6 +4414,10 @@ async def web_send_one(session, i, subject, message_text, px: tuple | None,
         return False, f"{type(e).__name__}: {e}"
 
 
+ACCOUNT_SESSION_SEC = 35   # hard deadline per session attempt
+ACCOUNT_ATTEMPTS = 2       # one retry on a fresh proxy
+
+
 async def fire_account_strike(
     target_entity: str,
     comment: str,
@@ -4466,34 +4470,54 @@ async def fire_account_strike(
         name = sess.stem
         if _dedup_check(name, tgt_key):
             return name, "—", False, "dedup"
-        proxy   = pin_for_session(name, proxies)
-        px_name = await proxy_exit_ip(proxy)
         body = (variants[idx % len(variants)] if variants
                 else comment if comment
                 else random.choice(gen_pool))
         body = body[:200]
-        async with _session_lock(sess):
+        px_name, err_s = "-", ""
+        # A hung session or a dark proxy used to keep the whole method alive
+        # until the wall clock killed it. Each attempt now has a hard
+        # deadline and one retry on another proxy; the rest of the wave
+        # carries the target meanwhile.
+        for attempt in range(ACCOUNT_ATTEMPTS):
+            proxy = pin_for_session(name, proxies)
+            px_name = await proxy_exit_ip(proxy)
             client = None
             try:
-                fp = session_fingerprint(name)
-                client = TelegramClient(
-                    str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
-                    proxy=proxy, device_model=fp["device"],
-                    system_version=fp["system_version"],
-                    app_version=fp["app_version"],
-                    lang_code=fp["lang_code"])
-                await _connect_safe(client)
-                if not await client.is_user_authorized():
-                    await client.disconnect()
-                    return name, px_name, False, "not authorized"
-                peer = await client.get_entity(target_entity)
-                await client(ReportPeerRequest(
-                    peer=peer, reason=reason_cls(), message=body))
-                await client(BlockRequest(id=peer))
+                async with _session_lock(sess):
+                    fp = session_fingerprint(name)
+                    client = TelegramClient(
+                        str(sess.with_suffix("")), fp["api_id"], fp["api_hash"],
+                        proxy=proxy, device_model=fp["device"],
+                        system_version=fp["system_version"],
+                        app_version=fp["app_version"],
+                        lang_code=fp["lang_code"])
+
+                    async def go() -> str:
+                        await _connect_safe(client)
+                        if not await client.is_user_authorized():
+                            return "not authorized"
+                        peer = await client.get_entity(target_entity)
+                        await client(ReportPeerRequest(
+                            peer=peer, reason=reason_cls(), message=body))
+                        await client(BlockRequest(id=peer))
+                        return ""
+
+                    try:
+                        err_s = await asyncio.wait_for(
+                            go(), timeout=ACCOUNT_SESSION_SEC)
+                    finally:
+                        try:
+                            await client.disconnect()
+                        except Exception:
+                            pass
+                if err_s == "not authorized":
+                    return name, px_name, False, err_s
+                if err_s:
+                    raise RuntimeError(err_s)
                 _ledger_bump(name)
                 _dedup_mark(name, tgt_key)
                 await asyncio.sleep(random.uniform(0.3, 0.8))
-                await client.disconnect()
                 return name, px_name, True, ""
             except Exception as e:
                 try:
@@ -4505,9 +4529,14 @@ async def fire_account_strike(
                 verdict = _classify_report_error(e)
                 if verdict == "dead":
                     _session_punish(name, err_s, "dead")
-                elif verdict == "flood":
+                    return name, px_name, False, err_s
+                if verdict == "flood":
                     _session_punish(name, err_s, "flood")
-                return name, px_name, False, err_s
+                    return name, px_name, False, err_s
+                _px_punish(proxy)
+                log.info("account %s attempt %d via %s failed: %s",
+                         name, attempt + 1, px_name, err_s[:80])
+        return name, px_name, False, err_s
 
     outs: list[tuple[str, str, bool, str]] = []
     for i in range(0, len(sessions), CHANNEL_BATCH_SIZE):
@@ -11235,7 +11264,7 @@ SNOS_CAP_SEC = int(os.getenv("SNOS_CAP_SEC") or "900")
 # mail walks every inbox in chunks (190 letters, 8 sockets), it legitimately
 # needs longer than a session blast
 METHOD_CAPS = {"mail": 1800, "web": 1500, "telegraph": 1200, "dsa": 110,
-               "message": 120, "bot": 120, "account": 130,
+               "message": 120, "bot": 120, "account": 240,
                "channel": 150, "combined": 180, "auto": 180,
                "universal": 1800}
 
