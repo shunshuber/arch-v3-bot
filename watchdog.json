@@ -784,7 +784,7 @@
     "username": "znak_virt",
     "title": "Знакомства | Спб | Вирт Чат 18+ 🥰"
    },
-   "last_ping": 1796495391.6598566
+   "last_ping": 1796499053.154079
   },
   {
    "id": 189,
@@ -873,7 +873,8 @@
     "username": "Skalppppp_bot",
     "title": "Jsjs"
    },
-   "last_ping": 1796497446.4648488
+   "last_ping": 1796497446.4648488,
+   "strikes": 1
   },
   {
    "id": 199,
@@ -900,7 +901,14 @@
    "msg_id": 183,
    "raw": "https://t.me/spletnimur1/183",
    "status": "alive",
-   "until": 1796758052.8067794
+   "until": 1796758052.8067794,
+   "meta": {
+    "type": "channel",
+    "id": 4441913405,
+    "username": "spletnimur1",
+    "title": "сплетни МУРОМА"
+   },
+   "last_ping": 1796499053.154079
   }
  ],
  "dead": {
