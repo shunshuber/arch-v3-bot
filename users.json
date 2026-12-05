@@ -29384,9 +29384,9 @@
  "8472022072": {
   "id": 8472022072,
   "username": "ksend",
-  "name": "Seroxia ❄️",
+  "name": "Seroxia❄️",
   "first_seen": "2026-12-03T14:28:51",
-  "last_seen": "2026-12-03T15:02:56",
+  "last_seen": "2026-12-05T13:27:12",
   "ref_by": 8729145311,
   "refs": [],
   "ref_grants": 0,
@@ -29983,6 +29983,17 @@
   "first_seen": "2026-12-05T13:12:26",
   "last_seen": "2026-12-05T13:12:50",
   "ref_by": 8426346701,
+  "refs": [],
+  "ref_grants": 0,
+  "deep_refs": 0
+ },
+ "6762176888": {
+  "id": 6762176888,
+  "username": "YmGmtVL",
+  "name": "Коля",
+  "first_seen": "2026-12-05T13:27:19",
+  "last_seen": "2026-12-05T13:27:19",
+  "ref_by": null,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
