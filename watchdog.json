@@ -1,5 +1,5 @@
 {
- "seq": 215,
+ "seq": 216,
  "items": [
   {
    "id": 68,
@@ -1002,6 +1002,16 @@
     "title": "Знакомства Мариуполь | Луганск | Донецк"
    },
    "last_ping": 1796507847.987422
+  },
+  {
+   "id": 216,
+   "uid": 8905108383,
+   "kind": "entity",
+   "entity": "doxe935bdy_bot",
+   "msg_id": null,
+   "raw": "@doxe935bdy_bot",
+   "status": "alive",
+   "until": 1796767123.3475046
   }
  ],
  "dead": {
