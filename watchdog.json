@@ -1,5 +1,5 @@
 {
- "seq": 188,
+ "seq": 187,
  "items": [
   {
    "id": 68,
@@ -723,7 +723,7 @@
     "title": "Liquidation"
    },
    "last_ping": 1796488689.5361772,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 175,
@@ -855,16 +855,6 @@
     "title": "Знакомства | Спб | Вирт Чат 18+ 🥰"
    },
    "last_ping": 1796491783.1626642
-  },
-  {
-   "id": 188,
-   "uid": 1295737356,
-   "kind": "entity",
-   "entity": "JULIXDDD",
-   "msg_id": null,
-   "raw": "https://t.me/JULIXDDD",
-   "status": "alive",
-   "until": 1796751056.0695336
   }
  ],
  "dead": {
