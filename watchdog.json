@@ -94,25 +94,8 @@
    "origin": "https://t.me/Trip_skanq/766271",
    "status": "alive",
    "admin_only": true,
-   "until": 1796664475.9126809
-  },
-  {
-   "id": 96,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "kindeershop1bbot",
-   "msg_id": null,
-   "raw": "@kindeershop1bbot",
-   "status": "alive",
-   "until": 1796667571.0598717,
-   "meta": {
-    "type": "bot",
-    "id": 9222486012,
-    "username": "kindeershop1bbot",
-    "title": "kinder❤️"
-   },
-   "last_ping": 1796437551.683318,
-   "strikes": 1
+   "until": 1796664475.9126809,
+   "_unres_until": 1796458512.3860087
   },
   {
    "id": 99,
@@ -433,7 +416,7 @@
     "username": "triperdix",
     "title": "ᴩᴇᴧиᴦионный || ᴨᴄихоз"
    },
-   "last_ping": 1796436437.8429701
+   "last_ping": 1796454907.6288364
   },
   {
    "id": 138,
@@ -468,7 +451,7 @@
     "username": "chatik_dnr_lnr",
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
-   "last_ping": 1796434274.3709452
+   "last_ping": 1796454907.6288364
   },
   {
    "id": 142,
@@ -485,7 +468,7 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796435020.9563463,
+   "last_ping": 1796454907.6288364,
    "strikes": 0
   },
   {
@@ -546,7 +529,7 @@
     "username": "oko_m8593169911_35f4_bot",
     "title": "OkoSearch Mirror"
    },
-   "last_ping": 1796433974.3642612
+   "last_ping": 1796454907.6288364
   },
   {
    "id": 148,
@@ -634,6 +617,7 @@
   "entity:botik_akbwvr_gicb_bot:": 1796423628.2734144,
   "entity:mktthetrigger:": 1796424207.1807625,
   "entity:chatik_dnr_lnr:990815": 1796424207.1807625,
-  "entity:trip_skanq:766481": 1796428555.108585
+  "entity:trip_skanq:766481": 1796428555.108585,
+  "entity:kindeershop1bbot:": 1796454907.6288364
  }
 }
