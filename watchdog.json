@@ -847,7 +847,14 @@
    "msg_id": 3979785,
    "raw": "https://t.me/znak_virt/3979785",
    "status": "alive",
-   "until": 1796750853.7031422
+   "until": 1796750853.7031422,
+   "meta": {
+    "type": "group",
+    "id": 1562167070,
+    "username": "znak_virt",
+    "title": "Знакомства | Спб | Вирт Чат 18+ 🥰"
+   },
+   "last_ping": 1796491783.1626642
   }
  ],
  "dead": {
