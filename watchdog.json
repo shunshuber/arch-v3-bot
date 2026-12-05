@@ -369,7 +369,7 @@
     "title": "Aƙαɳα 47 "
    },
    "last_ping": 1796505954.5622904,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 136,
@@ -874,7 +874,8 @@
     "username": "spletnimur1",
     "title": "сплетни МУРОМА"
    },
-   "last_ping": 1796502673.3745573
+   "last_ping": 1796502673.3745573,
+   "strikes": 1
   },
   {
    "id": 204,
@@ -920,7 +921,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150752",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765431.8473203
+   "until": 1796765431.8473203,
+   "_unres_until": 1796509851.3322203
   }
  ],
  "dead": {
