@@ -26,7 +26,7 @@
   "username": "ru_reports",
   "name": "pas romantique",
   "first_seen": "2026-11-12T06:24:28",
-  "last_seen": "2026-12-05T12:49:45",
+  "last_seen": "2026-12-05T12:53:49",
   "ref_by": null,
   "refs": [],
   "ref_grants": 0,
@@ -29902,7 +29902,8 @@
   "ref_by": null,
   "refs": [
    8979058572,
-   8833928835
+   8833928835,
+   8721255995
   ],
   "ref_grants": 0,
   "deep_refs": 0
@@ -29957,7 +29958,7 @@
   "name": "Вера Павлова",
   "first_seen": "2026-12-05T12:53:26",
   "last_seen": "2026-12-05T12:53:26",
-  "ref_by": null,
+  "ref_by": 8426346701,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
