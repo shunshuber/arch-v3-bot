@@ -1,5 +1,5 @@
 {
- "seq": 190,
+ "seq": 191,
  "items": [
   {
    "id": 68,
@@ -856,6 +856,18 @@
     "title": "JULI XD"
    },
    "last_ping": 1796493103.2205384
+  },
+  {
+   "id": 191,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "Nnnnamessss",
+   "msg_id": null,
+   "raw": "@Nnnnamessss",
+   "origin": "https://t.me/Trip_skanq/766650",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796752663.1344287
   }
  ],
  "dead": {
