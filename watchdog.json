@@ -422,7 +422,7 @@
    },
    "last_ping": 1796426434.7655113,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 140,
@@ -597,7 +597,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796465622.821892
+   "_unres_until": 1796469267.351645
   },
   {
    "id": 153,
@@ -610,7 +610,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796717116.78008,
-   "_unres_until": 1796465624.4666667
+   "_unres_until": 1796469278.5359552
   },
   {
    "id": 154,
