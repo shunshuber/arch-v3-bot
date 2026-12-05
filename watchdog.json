@@ -1,5 +1,5 @@
 {
- "seq": 214,
+ "seq": 215,
  "items": [
   {
    "id": 68,
@@ -985,6 +985,16 @@
    },
    "last_ping": 1796507771.0894089,
    "silent": true
+  },
+  {
+   "id": 215,
+   "uid": 8431793817,
+   "kind": "entity",
+   "entity": "znakomstva_doneck_1ugansk",
+   "msg_id": 1160988,
+   "raw": "https://t.me/znakomstva_doneck_1ugansk/1160988",
+   "status": "alive",
+   "until": 1796767014.2915118
   }
  ],
  "dead": {
