@@ -839,24 +839,6 @@
     "title": "Знакомства | Спб | Вирт Чат 18+ 🥰"
    },
    "last_ping": 1796491783.1626642
-  },
-  {
-   "id": 188,
-   "uid": 5973077171,
-   "kind": "entity",
-   "entity": "Sherlock_t2kqk4a8e_bot",
-   "msg_id": null,
-   "raw": "@Sherlock_t2kqk4a8e_bot",
-   "status": "alive",
-   "until": 1796752051.3576393,
-   "meta": {
-    "type": "bot",
-    "id": 9204523791,
-    "username": "Sherlock_t2kqk4a8e_bot",
-    "title": "Sherlock"
-   },
-   "last_ping": 1796492863.2036223,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -912,6 +894,7 @@
   "entity:adopt_me_lovet:67424": 1796485063.528348,
   "entity:minestersvo_vpn_bot:": 1796485694.7651079,
   "entity:sistervq:17": 1796490070.9865336,
-  "entity:superwkbot:": 1796492263.183489
+  "entity:superwkbot:": 1796492263.183489,
+  "entity:sherlock_t2kqk4a8e_bot:": 1796492983.2134395
  }
 }
