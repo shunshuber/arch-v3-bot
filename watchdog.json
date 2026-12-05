@@ -1,5 +1,5 @@
 {
- "seq": 209,
+ "seq": 210,
  "items": [
   {
    "id": 68,
@@ -928,6 +928,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765862.0499344
+  },
+  {
+   "id": 210,
+   "uid": 8905108383,
+   "kind": "entity",
+   "entity": "frauddd8dbdy_bot",
+   "msg_id": null,
+   "raw": "@frauddd8dbdy_bot",
+   "status": "alive",
+   "until": 1796765910.7197425
   }
  ],
  "dead": {
