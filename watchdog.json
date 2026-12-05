@@ -329,7 +329,7 @@
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
    "last_ping": 1796477342.5461915,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 133,
@@ -709,7 +709,8 @@
    "msg_id": null,
    "raw": "@ZxLOCiF06M1J1Jbot",
    "status": "alive",
-   "until": 1796739291.9466336
+   "until": 1796739291.9466336,
+   "strikes": 1
   },
   {
    "id": 172,
@@ -719,7 +720,14 @@
    "msg_id": 67424,
    "raw": "https://t.me/ADOPT_ME_LOVET/67424",
    "status": "alive",
-   "until": 1796739311.605243
+   "until": 1796739311.605243,
+   "meta": {
+    "type": "group",
+    "id": 2636029451,
+    "username": "ADOPT_ME_LOVET",
+    "title": "хаус роблоксеров"
+   },
+   "last_ping": 1796480136.7142994
   }
  ],
  "dead": {
