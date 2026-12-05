@@ -1,5 +1,5 @@
 {
- "seq": 198,
+ "seq": 199,
  "items": [
   {
    "id": 68,
@@ -921,6 +921,16 @@
    "raw": "@Skalppppp_bot",
    "status": "alive",
    "until": 1796756559.4141076
+  },
+  {
+   "id": 199,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "sherlockkkkkkkkkkkkkkkkkk52bot",
+   "msg_id": null,
+   "raw": "@sherlockkkkkkkkkkkkkkkkkk52bot",
+   "status": "alive",
+   "until": 1796756615.0650434
   }
  ],
  "dead": {
