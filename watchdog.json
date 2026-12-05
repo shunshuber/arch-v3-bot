@@ -756,7 +756,17 @@
     "title": "Manulov"
    },
    "last_ping": 1796483198.5746045,
-   "strikes": 1
+   "strikes": 0
+  },
+  {
+   "id": 176,
+   "uid": 8612893320,
+   "kind": "entity",
+   "entity": "shop_otretsalowa",
+   "msg_id": null,
+   "raw": "https://t.me/shop_otretsalowa",
+   "status": "alive",
+   "until": 1796744205.5628133
   }
  ],
  "dead": {
