@@ -1,5 +1,5 @@
 {
- "seq": 210,
+ "seq": 211,
  "items": [
   {
    "id": 68,
@@ -936,6 +936,16 @@
     "title": "Chupachips"
    },
    "last_ping": 1796506802.9852324
+  },
+  {
+   "id": 211,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766699,
+   "raw": "https://t.me/Trip_skanq/766699",
+   "status": "alive",
+   "until": 1796766486.1577513
   }
  ],
  "dead": {
