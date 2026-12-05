@@ -290,7 +290,7 @@
     "username": "pricekamsky",
     "title": "прайс"
    },
-   "last_ping": 1796469582.9863908,
+   "last_ping": 1796473187.3991275,
    "strikes": 0
   },
   {
@@ -689,7 +689,8 @@
    "msg_id": null,
    "raw": "@AGKOQ3WJlj1q9Vbot",
    "status": "alive",
-   "until": 1796732302.1058278
+   "until": 1796732302.1058278,
+   "strikes": 1
   }
  ],
  "dead": {
