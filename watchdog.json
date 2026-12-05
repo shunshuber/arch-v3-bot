@@ -1,5 +1,5 @@
 {
- "seq": 215,
+ "seq": 214,
  "items": [
   {
    "id": 68,
@@ -705,7 +705,7 @@
     "username": "shop_otretsalowa",
     "title": "Shop otretsalowa"
    },
-   "last_ping": 1796503972.143599
+   "last_ping": 1796507667.9834802
   },
   {
    "id": 179,
@@ -945,7 +945,14 @@
    "msg_id": 766700,
    "raw": "https://t.me/Trip_skanq/766700",
    "status": "alive",
-   "until": 1796766652.5637436
+   "until": 1796766652.5637436,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796507667.9834802
   },
   {
    "id": 213,
@@ -957,7 +964,8 @@
    "origin": "https://t.me/Trip_skanq/766700",
    "status": "alive",
    "admin_only": true,
-   "until": 1796766808.443941
+   "until": 1796766808.443941,
+   "_unres_until": 1796511278.2789254
   },
   {
    "id": 214,
@@ -968,16 +976,6 @@
    "raw": "https://t.me/Trip_skanq/766700",
    "status": "alive",
    "until": 1796766829.6192768
-  },
-  {
-   "id": 215,
-   "uid": 1933325536,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766700,
-   "raw": "https://t.me/Trip_skanq/766700",
-   "status": "alive",
-   "until": 1796766876.3528788
   }
  ],
  "dead": {
