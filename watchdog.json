@@ -644,24 +644,6 @@
     "title": "Вася"
    },
    "last_ping": 1796461145.2050736
-  },
-  {
-   "id": 159,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "zXsIfZEwb5j38tbot",
-   "msg_id": null,
-   "raw": "@zXsIfZEwb5j38tbot",
-   "status": "alive",
-   "until": 1796723410.4345741,
-   "meta": {
-    "type": "bot",
-    "id": 8689368658,
-    "username": "zXsIfZEwb5j38tbot",
-    "title": "bhvijownvojsbhuqwiobihvqwi"
-   },
-   "last_ping": 1796464270.3842802,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -706,6 +688,7 @@
   "entity:kindeershop1bbot:": 1796454907.6288364,
   "entity:ghostsnoserspambot:": 1796459585.1463854,
   "entity:admiral_vpn_robot:": 1796462071.230077,
-  "entity:trip_skanq:766436": 1796462191.232105
+  "entity:trip_skanq:766436": 1796462191.232105,
+  "entity:zxsifzewb5j38tbot:": 1796464390.3879766
  }
 }
