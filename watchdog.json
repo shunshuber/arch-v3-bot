@@ -577,23 +577,6 @@
     "title": "L"
    },
    "last_ping": 1796433854.3592463
-  },
-  {
-   "id": 150,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "sistervq",
-   "msg_id": null,
-   "raw": "https://t.me/sistervq",
-   "status": "alive",
-   "until": 1796693883.5142515,
-   "meta": {
-    "type": "channel",
-    "id": 5789125476,
-    "username": "sistervq",
-    "title": "ГРЯЗНУЛИ"
-   },
-   "last_ping": 1796434700.578943
   }
  ],
  "dead": {
