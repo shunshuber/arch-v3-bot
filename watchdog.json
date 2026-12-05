@@ -1,5 +1,5 @@
 {
- "seq": 203,
+ "seq": 204,
  "items": [
   {
    "id": 68,
@@ -892,6 +892,16 @@
     "title": "сплетни МУРОМА"
    },
    "last_ping": 1796499053.154079
+  },
+  {
+   "id": 204,
+   "uid": 8612893320,
+   "kind": "entity",
+   "entity": "figpro_bot",
+   "msg_id": null,
+   "raw": "@figpro_bot",
+   "status": "alive",
+   "until": 1796761404.7768517
   }
  ],
  "dead": {
