@@ -285,6 +285,17 @@
    "created": 1796407272.473543,
    "active": true,
    "note": ""
+  },
+  "REFERALLS": {
+   "kind": "days",
+   "value": 1,
+   "max_uses": 1,
+   "uses": 0,
+   "used_by": [],
+   "expires": 0.0,
+   "created": 1796477686.9391575,
+   "active": true,
+   "note": ""
   }
  }
 }
