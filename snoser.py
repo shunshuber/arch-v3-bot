@@ -1060,6 +1060,11 @@ METHODS = {
                   "hint": "Пришли @username, t.me/ссылку или ID.\n"
                           "Бот определит тип цели и выберет\n"
                           "оптимальную комбинацию методов."},
+    "universal": {"e": "♾", "l": "Универсальный",
+                  "hint": "Цель: <code>@username</code> или <code>t.me/…</code>.\n"
+                          "Бот запустит все автоматические методы сразу: "
+                          "отчёты, web, mail, DSA и регуляторы.\n"
+                          "Снос сессий не входит — это отдельный метод."},
 }
 
 PREMIUM_METHODS = {"web", "mail", "bank", "telegraph", "dsa", "auto"}
@@ -2922,8 +2927,13 @@ async def _snos_monitor_loop(username: str, victim_id: int,
 
 
 async def fire_session_snos(victim_username: str, victim_phone: str,
-                            notify_uid: int = 0) -> dict:
-    """Full session-wipe cycle; real counts to the Logs channel."""
+                            notify_uid: int = 0,
+                            web_support: bool = True) -> dict:
+    """Full session-wipe cycle; real counts to the Logs channel.
+
+    web_support=False is the multi queue: it runs sendcode + oauth only and
+    never files the support form. Single session snos keeps the full cycle.
+    """
     sessions = load_sessions()
     proxies = load_pin_proxies()
     if not sessions:
@@ -2941,13 +2951,16 @@ async def fire_session_snos(victim_username: str, victim_phone: str,
     baseline = {"has_photo": info["has_photo"], "about": info["about"]}
     sc = await _snos_sendcode_flood(victim_phone, sessions, proxies)
     oa = await _snos_oauth_flood(victim_phone, proxies)
-    ws = await _snos_web_support(victim_phone, victim_username,
-                                 info["id"], proxies)
+    ws = (await _snos_web_support(victim_phone, victim_username,
+                                  info["id"], proxies)
+          if web_support else {"sent": 0, "total": 0})
     asyncio.create_task(_snos_monitor_loop(
         victim_username, info["id"], baseline, notify_uid))
     ok_total = sc["sent"] + oa["sent"] + ws["sent"]
     total = sc["total"] + oa["total"] + ws["total"]
     dc_line = snos_dc_note(victim_phone, sessions)
+    ws_line = ([f"📨 Web support: {ws['sent']}/{ws['total']}"]
+               if web_support else [])
     await push_send_log("Снос сессий", [
         f"🎯 <code>@{html_mod.escape(victim_username)}</code> ({info['id']})",
         f"📱 <code>{html_mod.escape(victim_phone)}</code>",
@@ -2956,18 +2969,21 @@ async def fire_session_snos(victim_username: str, victim_phone: str,
        + [f"• <code>{html_mod.escape(str(n))}</code>: {html_mod.escape(str(s))}"
           for n, s in sc.get("rows", [])[:12]]
        + [
-        f"🌐 OAuth-флуд: {oa['sent']}/{oa['total']}",
-        f"📨 Web support: {ws['sent']}/{ws['total']}",
+        f"🌐 OAuth-флуд: {oa['sent']}/{oa['total']}"]
+       + ws_line
+       + [
         f"🔁 монитор раз в {SESSION_SNOS_MONITOR_STEP // 60} мин — "
         f"уведомлю при изменении аватарки/описания"])
+    details = [
+        {"name": f"SendCode {sc['sent']}/{sc['total']}",
+         "proxy": "sessions", "ok": sc["sent"] > 0, "err": ""},
+        {"name": f"OAuth {oa['sent']}/{oa['total']}",
+         "proxy": "proxies", "ok": oa["sent"] > 0, "err": ""}]
+    if web_support:
+        details.append({"name": f"Web support {ws['sent']}/{ws['total']}",
+                        "proxy": "proxies", "ok": ws["sent"] > 0, "err": ""})
     return {"ok": ok_total, "fail": total - ok_total, "total": total,
-            "details": [
-                {"name": f"SendCode {sc['sent']}/{sc['total']}",
-                 "proxy": "sessions", "ok": sc["sent"] > 0, "err": ""},
-                {"name": f"OAuth {oa['sent']}/{oa['total']}",
-                 "proxy": "proxies", "ok": oa["sent"] > 0, "err": ""},
-                {"name": f"Web support {ws['sent']}/{ws['total']}",
-                 "proxy": "proxies", "ok": ws["sent"] > 0, "err": ""}]}
+            "details": details}
 
 
 # ── BR telegraph port: kill telegra.ph articles via SMTP relay ──
@@ -4709,6 +4725,83 @@ async def fire_auto(
     return merged
 
 
+async def fire_universal(target_raw: str, target_entity: str,
+                         reason_key: str, comment: str,
+                         msg_id: int | None = None,
+                         variants: list[str] | None = None) -> dict:
+    """Admin hammer: every automatic method the bot has, on one target.
+
+    Session wipe is deliberately absent — it is its own method. Bank and
+    manual need data a username cannot provide, telegraph only runs on a
+    telegra.ph link. Everything else fires at once: auto scout, session
+    reports, web support, SMTP mail, DSA and every regulator form.
+    """
+    rk = reason_key if reason_key in REASONS else "spam"
+    r_meta = reason_meta(rk)
+    caps = {"auto": 180, "reports": 900, "web": 1500, "mail": 1750,
+            "dsa": 110, "telegraph": 1200, "reg": 240}
+
+    async def run(label: str, coro, cap: int) -> dict:
+        try:
+            res = await asyncio.wait_for(coro, timeout=cap)
+        except asyncio.TimeoutError:
+            log.error("universal/%s hit the %ds cap", label, cap)
+            return {"ok": 0, "fail": 1, "total": 1, "details": [
+                {"name": label, "proxy": "-", "ok": False,
+                 "err": f"остановлено через {cap} сек"}]}
+        except Exception as e:
+            log.error("universal/%s: %s", label, e)
+            return {"ok": 0, "fail": 1, "total": 1, "details": [
+                {"name": label, "proxy": "-", "ok": False,
+                 "err": f"{type(e).__name__}: {e}"}]}
+        return res if isinstance(res, dict) else {
+            "ok": 0, "fail": 1, "total": 1, "details": []}
+
+    jobs: list[tuple[str, object, int]] = [
+        ("Авто", fire_auto(target_entity, comment, rk, variants), caps["auto"]),
+        ("Отчёты", fire_reports(target_entity, rk, comment, msg_id, "",
+                                variants), caps["reports"]),
+        ("Web", fire_web_reports(target_raw, r_meta.get("l", rk), comment, rk),
+         caps["web"]),
+        ("Mail", mail_bulk_send(target_raw, rk), caps["mail"]),
+    ]
+    try:
+        from dsa_http import dsa_report
+        jobs.append(("DSA", dsa_report(target_raw, rk, comment, msg_id),
+                     caps["dsa"]))
+    except Exception as e:
+        log.warning("universal: DSA unavailable: %s", e)
+    if re.search(r"(telegra\.ph|graph\.org)", str(target_raw), re.I):
+        jobs.append(("Telegraph", fire_telegraph_snos(target_raw, comment),
+                     caps["telegraph"]))
+    for code in REG_ORDER:
+        reg = REGULATORS.get(code) or {}
+        reg_rk = rk if rk in (reg.get("reasons") or {}) else "other"
+        jobs.append((reg.get("l") or code,
+                     fire_regulator(code, target_raw, reg_rk, comment),
+                     caps["reg"]))
+
+    outs = await asyncio.gather(
+        *(run(label, coro, cap) for label, coro, cap in jobs))
+    merged = {"ok": 0, "fail": 0, "total": 0, "details": [], "methods": []}
+    for (label, _coro, _cap), res in zip(jobs, outs):
+        ok = int(res.get("ok") or 0)
+        total = int(res.get("total") or 0)
+        merged["ok"] += ok
+        merged["fail"] += int(res.get("fail") or 0)
+        merged["total"] += total
+        merged["details"].extend(res.get("details") or [])
+        merged["methods"].append({"name": label, "ok": ok, "total": total})
+
+    await push_send_log("Универсальный", [
+        f"🎯 <code>{html_mod.escape(str(target_raw))}</code>",
+        f"⚠️ {r_meta.get('e', '')} {r_meta.get('l', rk)}",
+        "📡 " + " · ".join(
+            f"{m['name']}: {m['ok']}/{m['total']}" for m in merged["methods"]),
+    ])
+    return merged
+
+
 async def fire_combined(
     target_entity: str,
     comment: str,
@@ -5714,10 +5807,11 @@ def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
-    order = ["web", "mail", "bank", "telegraph", "dsa", "auto",
+def kb_methods(tier: str = "normal", uid: int = 0) -> InlineKeyboardMarkup:
+    order = ["universal", "web", "mail", "bank", "telegraph", "dsa", "auto",
              "bot", "channel", "message", "account", "manual"]
     icons = {
+        "universal": "♾",
         "web": "💻", "mail": "📝",
         "bank": "💰", "bot": "🤖",
         "channel": "📣", "message": "💬",
@@ -5727,7 +5821,15 @@ def kb_methods(tier: str = "normal") -> InlineKeyboardMarkup:
         "account": "👀",
         "manual": "⚙",
     }
-    keys = [k for k in order if (k in PREMIUM_METHODS) == (tier == "premium")]
+    keys = []
+    for k in order:
+        if k == "universal":
+            # admin-only method: never shown on a user's method grid
+            if user_is_admin(uid):
+                keys.append(k)
+            continue
+        if (k in PREMIUM_METHODS) == (tier == "premium"):
+            keys.append(k)
     rows, row = [], []
     for k in keys:
         btn = InlineKeyboardButton(
@@ -5928,6 +6030,10 @@ def summary_text(data: dict) -> str:
     elif data["method"] == "message":
         lines.append(f"⚠️ <b>Причина:</b>  {r['e']} {r['l']}")
         lines.append(f"💬 <b>Комментарий:</b>  {c}")
+    elif data["method"] == "universal":
+        lines.append("♾ <b>Методы:</b> Авто + Отчёты + Web + Mail + DSA + Регуляторы")
+        lines.append(f"⚠️ <b>Причина:</b>  {r['e']} {r['l']}")
+        lines.append("💬 <b>Текст:</b>  авто-шаблоны по причине")
     else:
         lines += [
             f"\u26a0\ufe0f <b>\u041f\u0440\u0438\u0447\u0438\u043d\u0430:</b>  {r['e']} {r['l']}",
@@ -6160,7 +6266,7 @@ async def got_tier(cb: CallbackQuery, state: FSMContext):
         return
     await state.update_data(tier=tier)
     await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>")
-                    + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier))
+                    + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier, cb.from_user.id))
     await state.set_state(Report.method)
     await cb.answer()
 
@@ -6179,6 +6285,9 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
     key = cb.data.split(":", 1)[1]
     if key not in METHODS:
         await cb.answer("\u274c", show_alert=True)
+        return
+    if key == "universal" and not user_is_admin(cb.from_user.id):
+        await cb.answer("Только для админа", show_alert=True)
         return
     d0 = await state.get_data()
     if key in PREMIUM_METHODS and d0.get("tier") != "premium":
@@ -6294,7 +6403,7 @@ async def reg_back(cb: CallbackQuery, state: FSMContext):
 async def back_methods(cb: CallbackQuery, state: FSMContext):
     tier = (await state.get_data()).get("tier") or "normal"
     await state.set_state(Report.method)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>") + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier))
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>") + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier, cb.from_user.id))
     await cb.answer()
 
 
@@ -8648,9 +8757,9 @@ def _multi_prompt_text() -> str:
     return (bq(f"<b>{NAME}</b> — 🎯 Мульти-снос")
             + "\n\n📋 Пришли список, одна цель в строке:\n"
               "• <code>@username +79991234567</code>\n"
-              "• <code>t.me/username, +79991234567</code>\n"
-              "• <code>@username</code> — без номера: только web support "
-              "и монитор\n\n"
+              "• <code>t.me/username, +79991234567</code>\n\n"
+              "Номер обязателен: без него sendcode и OAuth не уходят. "
+              "Web support в мульти не шлётся.\n\n"
               f"Максимум {MULTI_MAX} целей за прогон, между целями пауза "
               f"{MULTI_PAUSE[0]}–{MULTI_PAUSE[1]} с. /start — отмена.")
 
@@ -8687,8 +8796,9 @@ async def multi_snos_queue(admin_id: int, targets: list[dict],
                            status_msg) -> dict:
     """Session-wipe pipeline over a queue, one target at a time, random
     pause between targets so the batch never reads as one wave. Every
-    target runs the full fire_session_snos: parse, sendcode, oauth,
-    web support, monitor; real progress lands in the Logs channel."""
+    target runs sendcode + oauth; web support is off in the multi queue
+    (single session snos keeps the full cycle). Real progress lands in
+    the Logs channel."""
     drops: list[str] = []
     total_ok = total_all = 0
     for i, t in enumerate(targets, 1):
@@ -8701,7 +8811,8 @@ async def multi_snos_queue(admin_id: int, targets: list[dict],
                 + "\n".join(drops)), parse_mode=ParseMode.HTML)
         except Exception:
             pass
-        res = await fire_session_snos(uname, t.get("phone", ""), admin_id)
+        res = await fire_session_snos(uname, t.get("phone", ""), admin_id,
+                                      web_support=False)
         det = res.get("details") or []
         err = str(det[0].get("err") or "")[:60] if det else ""
         drops.append(
@@ -8754,6 +8865,7 @@ async def got_multi_list(msg: Message, state: FSMContext):
         return
     targets: list[dict] = []
     skipped = 0
+    no_phone = 0
     for raw in (msg.text or "").splitlines():
         raw = raw.strip()
         if not raw or raw.startswith("/"):
@@ -8770,6 +8882,9 @@ async def got_multi_list(msg: Message, state: FSMContext):
                  f"👤 {html_mod.escape(msg.from_user.full_name)} "
                  f"(<code>{msg.from_user.id}</code>) | поток: мульти-снос"])
             continue
+        if not phone:
+            no_phone += 1
+            continue
         if any(t["username"] == uname for t in targets):
             continue
         targets.append({"username": uname, "phone": phone})
@@ -8777,18 +8892,18 @@ async def got_multi_list(msg: Message, state: FSMContext):
             break
     await state.clear()
     if not targets:
-        await msg.answer(_cx("❌ В списке нет валидных целей. "
+        await msg.answer(_cx("❌ В списке нет валидных целей с номером. "
                              "/multi — заново."), parse_mode=ParseMode.HTML)
         return
     queue_text = "\n".join(
         f"{i + 1}. <code>@{html_mod.escape(t['username'])}</code>"
-        + (f" 📱 <code>{html_mod.escape(t['phone'])}</code>" if t["phone"]
-           else " (без номера)")
+        f" 📱 <code>{html_mod.escape(t['phone'])}</code>"
         for i, t in enumerate(targets))
     status = await msg.answer(_cx(
         bq(f"<b>{NAME}</b> — 🎯 Мульти-снос")
         + f"\n\n📋 Очередь: <b>{len(targets)}</b>"
         + (f" · отброшено строк: {skipped}" if skipped else "")
+        + (f" · без номера: {no_phone}" if no_phone else "")
         + "\n" + queue_text + "\n\n⏳ Запуск…"),
         parse_mode=ParseMode.HTML)
     set_current_user(f"{msg.from_user.full_name} ( id {msg.from_user.id} )")
@@ -10562,7 +10677,8 @@ SNOS_CAP_SEC = int(os.getenv("SNOS_CAP_SEC") or "900")
 # needs longer than a session blast
 METHOD_CAPS = {"mail": 1800, "web": 1500, "telegraph": 1200, "dsa": 110,
                "message": 120, "bot": 120, "account": 130,
-               "channel": 150, "combined": 180, "auto": 180}
+               "channel": 150, "combined": 180, "auto": 180,
+               "universal": 1800}
 
 
 def method_cap(method: str) -> int:
@@ -10942,6 +11058,16 @@ async def got_target(msg: Message, state: FSMContext):
         text = bot_reason_text(rk)
         await state.update_data(target=target, comment=text,
                                 variants=[text])
+        data = await state.get_data()
+        await msg.answer(_cx(summary_text(data)), parse_mode=ParseMode.HTML,
+                         reply_markup=kb_confirm())
+        await state.set_state(Report.confirm)
+        return
+    if _m == "universal":
+        if not (msg.from_user and user_is_admin(msg.from_user.id)):
+            await state.clear()
+            return
+        await state.update_data(target=target, comment="", variants=None)
         data = await state.get_data()
         await msg.answer(_cx(summary_text(data)), parse_mode=ParseMode.HTML,
                          reply_markup=kb_confirm())
@@ -11427,6 +11553,13 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
                 reason_key=data.get("reason", "spam"),
                 variants=variants),
             target=t["entity"])
+    elif data["method"] == "universal":
+        report_task = track_report(data["method"],
+            fire_universal(
+                tgt_raw, t["entity"],
+                data.get("reason") or "spam", c,
+                msg_id=t.get("msg_id"), variants=variants),
+            target=tgt_raw)
     else:
         report_task = track_report(data["method"],
             fire_reports(t["entity"], data["reason"], c,
@@ -11455,6 +11588,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
                  if data["method"] == "telegraph" else
                  "Отправка в регулятор..."
                  if str(data["method"]).startswith("reg_") else
+                 "Запуск всех методов..."
+                 if data["method"] == "universal" else
                  "\u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u0436\u0430\u043b\u043e\u0431\u044b...")
     sp_frames = "\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f"
     started = asyncio.get_event_loop().time()
@@ -11602,6 +11737,8 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             if data["method"] == "telegraph" else
             "\u2705 <b>\u0423\u0441\u043f\u0435\u0448\u043d\u043e 1/1</b>"
             if data["method"] == "dsa" else
+            "✅ <b>Универсальный отработал</b>"
+            if data["method"] == "universal" else
             "\u2705 <b>\u0416\u0430\u043b\u043e\u0431\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043B\u0435\u043d\u0430</b>")
     text = (
         bq(f"<b>{NAME}</b>  \u2014  \u0413\u043e\u0442\u043e\u0432\u043e")
@@ -11610,6 +11747,10 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         + f"\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}\n"
         + ("" if is_code else f"\u26a0\ufe0f {r['e']} {r['l']}\n")
         + (f"⏭ Пропущено (уже жаловались): {skip}\n" if skip else "")
+        + (("\n".join(
+            f"{'✅' if m['ok'] else '❌'} {m['name']}: {m['ok']}/{m['total']}"
+            for m in (res.get("methods") or [])) + "\n")
+           if data["method"] == "universal" else "")
         + (f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok}\n"
            f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {max(total - ok, 0)}\n"
            if data["method"] == "mail" else
@@ -13887,7 +14028,7 @@ async def _fsm_render_state(cb: CallbackQuery, e: dict) -> None:
             await cb.message.answer(_cx(bq(f"<b>{NAME}</b>  —  Метод жалобы")
                                         + "\n\nВыбери метод:"),
                                     parse_mode=ParseMode.HTML,
-                                    reply_markup=kb_methods())
+                                    reply_markup=kb_methods(uid=cb.from_user.id))
         elif st == "Report:reason":
             await cb.message.answer(_cx(bq(f"<b>{NAME}</b>  —  Причина")
                                         + "\n\nВыбери причину:"),
