@@ -657,7 +657,14 @@
    "msg_id": null,
    "raw": "@sine5523r2_bot",
    "status": "alive",
-   "until": 1796726953.211112
+   "until": 1796726953.211112,
+   "meta": {
+    "type": "bot",
+    "id": 9015465682,
+    "username": "sine5523r2_bot",
+    "title": "У нас тут компроматик"
+   },
+   "last_ping": 1796467764.8294723
   }
  ],
  "dead": {
