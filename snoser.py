@@ -8953,6 +8953,30 @@ def _biz_conn(conn_id: str) -> dict:
     return ((_biz_load().get("connections") or {}).get(conn_id) or {})
 
 
+async def _biz_ensure(bot, conn_id: str) -> dict:
+    """Connection record, fetched from Telegram when the state file is
+    missing it (first run, lost file, restarted process)."""
+    rec = _biz_conn(conn_id)
+    if rec.get("owner"):
+        return rec
+    try:
+        conn = await bot.get_business_connection(conn_id)
+    except Exception as e:
+        log.warning("business connection fetch failed: %s", e)
+        return {}
+    d = _biz_load()
+    rec = d.setdefault("connections", {}).setdefault(conn_id, {})
+    rec.update({"owner": conn.user.id,
+                "username": conn.user.username or "",
+                "user_chat": conn.user_chat_id,
+                "can_reply": bool(conn.can_reply),
+                "enabled": bool(conn.is_enabled),
+                "ts": int(time.time())})
+    _biz_save(d)
+    log.info("business connection %s refreshed from Telegram", conn_id)
+    return rec
+
+
 def _biz_chat(conn_id: str, chat_id: int) -> dict:
     return ((_biz_load().get("chats") or {}).get(f"{conn_id}:{chat_id}") or {})
 
@@ -9067,6 +9091,13 @@ async def _biz_owner_command(msg: Message, bot: Bot, conn_id: str,
             f"Автоответчик: {'вкл' if crec.get('away') else 'выкл'}\n"
             f"Инфо: {'задано' if crec.get('info') else 'нет'}\n"
             f"Режим человека: {'ещё ' + str(left // 60) + ' мин' if left else 'нет'}")
+    elif name == "human":
+        st = _biz_chat(conn_id, chat_id)
+        left = max(0, int(float(st.get("human_until") or 0) - time.time()))
+        await biz_send(
+            bot, conn_id, chat_id,
+            "Это команда клиента. Пауза ответов: "
+            + (f"ещё {left // 60} мин" if left else "нет"))
     elif name == "help":
         await biz_send(bot, conn_id, chat_id, _biz_help(True))
 
@@ -9116,13 +9147,34 @@ async def _biz_client_message(msg: Message, bot: Bot, conn_id: str,
 @router.business_message()
 async def biz_message(msg: Message, bot: Bot):
     conn_id = msg.business_connection_id or ""
-    rec = _biz_conn(conn_id)
+    rec = await _biz_ensure(bot, conn_id)
     if not rec or not rec.get("enabled") or not msg.from_user:
         return
+    cmd = _biz_parse(msg.text or "")
+    log.info("business message conn=%s chat=%s from=%s cmd=%s",
+             conn_id, msg.chat.id, msg.from_user.id,
+             cmd[0] if cmd else "-")
     if int(rec.get("owner") or 0) == msg.from_user.id:
         await _biz_owner_command(msg, bot, conn_id, rec)
     else:
         await _biz_client_message(msg, bot, conn_id, rec)
+
+
+@router.message(Command("biz"))
+async def cmd_biz(msg: Message):
+    """Admin view of business connections: /biz in the bot DM."""
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    conns = _biz_load().get("connections") or {}
+    lines = []
+    for cid, c in conns.items():
+        lines.append(
+            f"{cid[:12]}… owner={c.get('owner')} @{c.get('username') or '-'} "
+            f"{'on' if c.get('enabled') else 'off'} "
+            f"reply={'yes' if c.get('can_reply') else 'no'} "
+            f"away={'yes' if c.get('away') else 'no'}")
+    await msg.answer("Бизнес-подключения:\n"
+                     + ("\n".join(lines) if lines else "нет"))
 
 
 # ── report flow ─────────────────────────────────────────
