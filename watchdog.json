@@ -523,8 +523,9 @@
     "username": "oko_m8593169911_35f4_bot",
     "title": "OkoSearch Mirror"
    },
-   "last_ping": 1796492203.176412,
-   "strikes": 0
+   "last_ping": 1796492594.2928822,
+   "strikes": 0,
+   "silent": true
   },
   {
    "id": 148,
