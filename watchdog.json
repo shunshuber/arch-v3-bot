@@ -1,5 +1,5 @@
 {
- "seq": 201,
+ "seq": 202,
  "items": [
   {
    "id": 68,
@@ -891,6 +891,16 @@
     "title": "glazsherlocka"
    },
    "last_ping": 1796497446.4648488
+  },
+  {
+   "id": 202,
+   "uid": 8336832157,
+   "kind": "entity",
+   "entity": "spletnimur1",
+   "msg_id": 183,
+   "raw": "https://t.me/spletnimur1/183",
+   "status": "alive",
+   "until": 1796758052.8067794
   }
  ],
  "dead": {
