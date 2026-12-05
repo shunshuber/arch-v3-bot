@@ -1604,22 +1604,11 @@ async def push_send_log(title: str, lines: list[str],
             cur = cand
     if cur:
         chunks.append(cur)
-    # ad button on the final chunk: one tap from the log to our bot
-    ad_kb = None
-    try:
-        ad_kb = InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text="📎 Перейти в бота",
-                                 url=f"https://t.me/{ARCH_BOT_USERNAME}",
-                                 style="danger")]])
-    except Exception:
-        ad_kb = None
     for i, ch in enumerate(chunks):
-        kb = ad_kb if i == len(chunks) - 1 else None
         ok = False
         try:
             ok = await send_main(chat, _cx(ch), parse_mode=ParseMode.HTML,
-                                 disable_web_page_preview=True,
-                                 reply_markup=kb)
+                                 disable_web_page_preview=True)
         except Exception as e:
             log.debug("push_send_log chunk %d/%d failed: %s",
                       i + 1, len(chunks), e)
@@ -1627,7 +1616,7 @@ async def push_send_log(title: str, lines: list[str],
             try:
                 await _BOT.send_message(
                     chat, _cx(ch), parse_mode=ParseMode.HTML,
-                    disable_web_page_preview=True, reply_markup=kb)
+                    disable_web_page_preview=True)
                 ok = True
             except Exception as e:
                 log.debug("push_send_log fallback failed: %s", e)
@@ -9043,12 +9032,13 @@ async def biz_say(bot, conn_id: str, chat_id: int, text: str):
 
 
 async def biz_edit(bot, conn_id: str, chat_id: int, message_id: int,
-                   text: str) -> bool:
+                   text: str, reply_markup=None) -> bool:
     try:
+        kw = {"reply_markup": reply_markup} if reply_markup is not None else {}
         await bot.edit_message_text(
             text=text, chat_id=chat_id, message_id=message_id,
             business_connection_id=conn_id,
-            link_preview_options=LinkPreviewOptions(is_disabled=True))
+            link_preview_options=LinkPreviewOptions(is_disabled=True), **kw)
         return True
     except Exception as e:
         log.debug("business edit failed: %s", e)
@@ -9256,6 +9246,13 @@ QUICK_ALIAS = {"strike": "account"}
 QUICK_CAPS = {"snos": 300, "mail": 1800, "web": 1500, "dsa": 110,
               "account": 130, "channel": 150, "reg": 300, "bot": 150}
 QUICK_LABELS = {"mail": "Отправляю письма…"}
+QUICK_AD_URL = "https://t.me/ArchV3Here"
+
+
+def quick_ad_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="📎 Перейти в бота",
+                             url=QUICK_AD_URL, style="danger")]])
 QUICK_HELP = ("Быстрые команды:\n"
               ".snos <цель> [причина] — авто\n"
               ".web <цель> [причина] · .mail <цель> [причина]\n"
@@ -9390,7 +9387,7 @@ async def _quick_run(cmd: str, target_raw: str, reason: str, edit,
     ok = int(res.get("ok") or 0)
     total = int(res.get("total") or 0)
     await edit(f"✅ Отправлено: {ok}/{total}" if ok
-               else f"❌ Отправлено: 0/{total or 1}")
+               else f"❌ Отправлено: 0/{total or 1}", quick_ad_kb())
 
 
 @router.message(StateFilter(None), F.text.regexp(r"^\.[A-Za-z]"))
@@ -9417,11 +9414,12 @@ async def quick_dot_dm(msg: Message):
         f"{QUICK_FRAMES[0]}\n{QUICK_TEXT}",
         link_preview_options=LinkPreviewOptions(is_disabled=True))
 
-    async def edit(text: str) -> None:
+    async def edit(text: str, markup=None) -> None:
         try:
             await status.edit_text(
                 _cx(text), parse_mode=ParseMode.HTML,
-                link_preview_options=LinkPreviewOptions(is_disabled=True))
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
+                reply_markup=markup)
         except Exception:
             pass
 
@@ -9469,8 +9467,9 @@ async def _biz_quick_command(msg: Message, bot: Bot, conn_id: str,
             return
         status_id = status.message_id
 
-    async def edit(text: str) -> None:
-        await biz_edit(bot, conn_id, chat_id, status_id, text)
+    async def edit(text: str, markup=None) -> None:
+        await biz_edit(bot, conn_id, chat_id, status_id, text,
+                       reply_markup=markup)
 
     await _quick_run(cmd, rest, reason, edit,
                      default_target=_biz_interlocutor(msg))
