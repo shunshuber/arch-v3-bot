@@ -766,7 +766,14 @@
    "msg_id": null,
    "raw": "https://t.me/shop_otretsalowa",
    "status": "alive",
-   "until": 1796744205.5628133
+   "until": 1796744205.5628133,
+   "meta": {
+    "type": "channel",
+    "id": 4467193286,
+    "username": "shop_otretsalowa",
+    "title": "Shop otretsalowa"
+   },
+   "last_ping": 1796485214.7462294
   }
  ],
  "dead": {
