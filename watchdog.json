@@ -775,23 +775,6 @@
     "title": "Shop otretsalowa"
    },
    "last_ping": 1796485214.7462294
-  },
-  {
-   "id": 178,
-   "uid": 8431793817,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766617,
-   "raw": "https://t.me/Trip_skanq/766617",
-   "status": "alive",
-   "until": 1796745172.5866249,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796485994.776953
   }
  ],
  "dead": {
