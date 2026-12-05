@@ -1,5 +1,5 @@
 {
- "seq": 147,
+ "seq": 148,
  "items": [
   {
    "id": 68,
@@ -545,6 +545,18 @@
     "title": "OkoSearch Mirror"
    },
    "last_ping": 1796426677.3347607
+  },
+  {
+   "id": 148,
+   "uid": 9166744145,
+   "kind": "entity",
+   "entity": "9212746614",
+   "msg_id": null,
+   "raw": "9212746614",
+   "origin": "https://t.me/Trip_skanq/766500",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796688488.3060222
   }
  ],
  "dead": {
