@@ -726,7 +726,14 @@
    "msg_id": 4,
    "raw": "https://t.me/nft_session/4",
    "status": "alive",
-   "until": 1796740316.200797
+   "until": 1796740316.200797,
+   "meta": {
+    "type": "channel",
+    "id": 2692720847,
+    "username": "nft_session",
+    "title": "Liquidation"
+   },
+   "last_ping": 1796481149.2207978
   }
  ],
  "dead": {
