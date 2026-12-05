@@ -1011,7 +1011,14 @@
    "msg_id": null,
    "raw": "@doxe935bdy_bot",
    "status": "alive",
-   "until": 1796767123.3475046
+   "until": 1796767123.3475046,
+   "meta": {
+    "type": "bot",
+    "id": 9264807188,
+    "username": "doxe935bdy_bot",
+    "title": "Your VPN Is Crying"
+   },
+   "last_ping": 1796507967.994063
   }
  ],
  "dead": {
