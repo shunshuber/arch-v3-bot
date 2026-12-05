@@ -38,7 +38,7 @@ from aiogram.types import (
     PreCheckoutQuery,
     BusinessConnection,
 )
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandStart, StateFilter
 from aiogram.enums import ParseMode
 from aiogram.exceptions import (TelegramNetworkError, TelegramRetryAfter,
                                 TelegramServerError)
@@ -9009,6 +9009,32 @@ async def biz_send(bot, conn_id: str, chat_id: int, text: str) -> bool:
         return False
 
 
+async def biz_say(bot, conn_id: str, chat_id: int, text: str):
+    """Like biz_send, but the sent Message is returned so it can be edited
+    into a live status line."""
+    if not _biz_conn(conn_id).get("can_reply"):
+        log.info("business %s: can_reply=false, send skipped", conn_id)
+        return None
+    try:
+        return await bot.send_message(chat_id=chat_id, text=text,
+                                      business_connection_id=conn_id)
+    except Exception as e:
+        log.warning("business send failed: %s", e)
+        return None
+
+
+async def biz_edit(bot, conn_id: str, chat_id: int, message_id: int,
+                   text: str) -> bool:
+    try:
+        await bot.edit_message_text(text=text, chat_id=chat_id,
+                                    message_id=message_id,
+                                    business_connection_id=conn_id)
+        return True
+    except Exception as e:
+        log.debug("business edit failed: %s", e)
+        return False
+
+
 async def _biz_owner_ping(bot, rec: dict, text: str,
                           reply_markup=None) -> None:
     """DM to the human who owns the business account. This is the real
@@ -9066,6 +9092,9 @@ async def _biz_owner_command(msg: Message, bot: Bot, conn_id: str,
                              rec: dict) -> None:
     cmd = _biz_parse(msg.text or "")
     chat_id = msg.chat.id
+    if (msg.text or "").lstrip().startswith("."):
+        await _biz_quick_command(msg, bot, conn_id, rec)
+        return
     if not cmd:
         # a plain owner reply means "I am here": drop the /human pause
         if float(_biz_chat(conn_id, chat_id).get("human_until") or 0) > time.time():
@@ -9191,6 +9220,142 @@ async def cmd_biz(msg: Message):
             f"away={'yes' if c.get('away') else 'no'}")
     await msg.answer("Бизнес-подключения:\n"
                      + ("\n".join(lines) if lines else "нет"))
+
+
+# ── quick dot commands (.snos) ───────────────────────────
+# One line in, one line out: the status message is edited in place while the
+# blast runs and the final line is just the count. No log file, no buttons.
+QUICK_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+QUICK_STEP = 2.0
+QUICK_CAP = 300
+QUICK_HELP = ("Быстрые команды:\n"
+              ".snos <ссылка|@username> [причина] — жалоба на цель\n"
+              "Причины: spam, fraud, violence, porn, child, drugs, "
+              "personal, fake, other")
+
+
+def _quick_parse(text: str) -> tuple[str, str, str] | None:
+    body = (text or "").strip()
+    if not body.startswith("."):
+        return None
+    parts = body[1:].split(None, 1)
+    cmd = parts[0].lower() if parts else ""
+    rest = parts[1].strip() if len(parts) > 1 else ""
+    reason = "spam"
+    toks = rest.split()
+    if len(toks) > 1 and toks[-1].lower() in REASONS:
+        reason = toks[-1].lower()
+        rest = " ".join(toks[:-1])
+    return cmd, rest, reason
+
+
+def _quick_allowed(uid: int) -> bool:
+    """Dot commands are a subscription feature; the boss is always on."""
+    if user_is_admin(uid):
+        return True
+    subs = load_subs()
+    return has_premium(subs, uid) or _has_base_sub(subs, uid)
+
+
+async def _quick_run(target_raw: str, reason: str, edit) -> None:
+    """Auto report blast behind one live status line. `edit(text)` updates
+    the same message; the final line is deliberately short."""
+    target = parse_target(target_raw)
+    if not target["entity"]:
+        await edit("❌ Не понял цель. Формат: .snos <ссылка|@username> [причина]")
+        return
+    task = asyncio.create_task(
+        fire_auto(target["entity"], pick_comment(reason, "auto"), reason))
+    started = asyncio.get_event_loop().time()
+    i = 0
+    while not task.done():
+        el = int(asyncio.get_event_loop().time() - started)
+        if el > QUICK_CAP:
+            task.cancel()
+            break
+        r = reason_meta(reason)
+        await edit(f"{QUICK_FRAMES[i % len(QUICK_FRAMES)]} Отправляю жалобу…\n"
+                   f"🎯 {html_mod.escape(target_raw)}\n"
+                   f"⚠️ {r['e']} {r['l']}\n"
+                   f"⏱ {el}s")
+        i += 1
+        await asyncio.sleep(QUICK_STEP)
+    try:
+        res = await task
+    except asyncio.CancelledError:
+        res = {"ok": 0, "total": 0}
+    except Exception as e:
+        log.error("quick snos crashed: %s", e)
+        res = {"ok": 0, "total": 0}
+    ok = int(res.get("ok") or 0)
+    total = int(res.get("total") or 0)
+    await edit((f"✅ Отправлено: {ok}/{total}" if ok
+                else f"❌ Отправлено: 0/{total or 1}")
+               + f"\n🎯 {html_mod.escape(target_raw)}")
+
+
+@router.message(StateFilter(None), F.text.regexp(r"^\.[A-Za-z]"))
+async def quick_dot_dm(msg: Message):
+    """Dot commands in the bot DM: .snos <target> [reason]."""
+    if not msg.from_user:
+        return
+    parsed = _quick_parse(msg.text or "")
+    if not parsed:
+        return
+    cmd, rest, reason = parsed
+    if cmd == "help":
+        await msg.answer(_cx(QUICK_HELP))
+        return
+    if cmd != "snos":
+        return
+    if not _quick_allowed(msg.from_user.id):
+        await msg.answer("⛔ .snos доступен только с подпиской.")
+        return
+    if not rest:
+        await msg.answer(_cx("Формат: .snos <ссылка|@username> [причина]"))
+        return
+    status = await msg.answer(f"{QUICK_FRAMES[0]} Жалоба…")
+
+    async def edit(text: str) -> None:
+        try:
+            await status.edit_text(_cx(text), parse_mode=ParseMode.HTML)
+        except Exception:
+            pass
+
+    await _quick_run(rest, reason, edit)
+
+
+async def _biz_quick_command(msg: Message, bot: Bot, conn_id: str,
+                             rec: dict) -> None:
+    """Same dot commands, but in the owner's business chats: status is a
+    business message edited in place, replies come from the account."""
+    parsed = _quick_parse(msg.text or "")
+    if not parsed:
+        return
+    cmd, rest, reason = parsed
+    chat_id = msg.chat.id
+    if cmd == "help":
+        await biz_send(bot, conn_id, chat_id, QUICK_HELP)
+        return
+    if cmd != "snos":
+        return
+    if not _quick_allowed(int(rec.get("owner") or 0)):
+        await biz_send(bot, conn_id, chat_id,
+                       "⛔ .snos доступен только с подпиской.")
+        return
+    if not rest:
+        await biz_send(bot, conn_id, chat_id,
+                       "Формат: .snos <ссылка|@username> [причина]")
+        return
+    status = await biz_say(bot, conn_id, chat_id,
+                           f"{QUICK_FRAMES[0]} Жалоба…")
+    if status is None:
+        return
+
+    async def edit(text: str) -> None:
+        await biz_edit(bot, conn_id, chat_id, status.message_id, text)
+
+    await _quick_run(rest, reason, edit)
 
 
 # ── report flow ─────────────────────────────────────────
