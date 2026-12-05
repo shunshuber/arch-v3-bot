@@ -1340,7 +1340,9 @@ def load_pin_proxies() -> list[tuple]:
     then paid static, then free farm pool fallback."""
     if ghost_enabled():
         px = ghost_proxy_for_session("_pool")
-        return [px] if px else load_proxies()
+        if px is not None and _px_alive(px):
+            return [px]
+        log.info("ghost gateway benched, using the static/free pool")
     paid = load_paid_proxies()
     return paid or load_proxies()
 
@@ -1386,6 +1388,31 @@ def _next_live_proxy(current) -> tuple | None:
     except Exception:
         return None
     return random.choice(pool) if pool else None
+
+
+async def _resolve_entity(client, target, tries: int = 2):
+    """get_entity with a deadline and one proxy switch: a slow IP must not
+    read as a missing target or eat the method's wall clock."""
+    last = None
+    for i in range(tries):
+        try:
+            return await asyncio.wait_for(client.get_entity(target),
+                                          timeout=REPORT_ENTITY_SEC)
+        except asyncio.TimeoutError as e:
+            last = e
+            if i + 1 >= tries:
+                break
+            cur = getattr(client, "_proxy", None)
+            _px_punish(cur)
+            alt = _next_live_proxy(cur)
+            if alt is not None:
+                try:
+                    client.set_proxy(alt)
+                    log.info("entity timeout, retry on another proxy")
+                except Exception:
+                    pass
+            await asyncio.sleep(0.5)
+    raise last
 
 
 async def _connect_safe(client, timeout: float = 8) -> None:
@@ -1463,7 +1490,10 @@ def pin_for_session(name: str, proxies: list[tuple]) -> tuple | None:
     a re-pin (old proxy left the pool) persists to the repo with a
     timestamp so hygiene jobs can skip freshly re-pinned sessions."""
     if ghost_enabled():
-        return ghost_proxy_for_session(name)
+        gx = ghost_proxy_for_session(name)
+        if gx is not None and _px_alive(gx):
+            return gx
+        log.info("ghost gateway benched for %s, falling back to pool", name)
     if not proxies:
         return None
     # parallel workers (6-session DC probe, full report wave) rewrote this file
@@ -2508,7 +2538,9 @@ async def _snos_victim_info(username: str, sessions: list,
                     await _connect_safe(client)
                     if not await client.is_user_authorized():
                         continue
-                    entity = await _victim_entity(client, username)
+                    entity = await asyncio.wait_for(
+                        _victim_entity(client, username),
+                        timeout=REPORT_ENTITY_SEC)
                     if entity is None:
                         continue
                     info = {
@@ -2521,6 +2553,9 @@ async def _snos_victim_info(username: str, sessions: list,
                     return info
                 finally:
                     await client.disconnect()
+        except asyncio.TimeoutError:
+            log.info("victim probe %s: timeout, trying another session", name)
+            continue
         except (Exception, RPCError) as e:
             continue
     return {"ok": False, "error": "not found / all probes failed"}
@@ -3545,7 +3580,7 @@ async def int_target_preflight(target_entity, sessions: list,
                 await _connect_safe(client)
                 if not await client.is_user_authorized():
                     continue
-                await client.get_entity(target_entity)
+                await _resolve_entity(client, target_entity)
                 return ""
         except ValueError:
             saw_value_error = True
@@ -3694,9 +3729,7 @@ async def fire_bot_reports(target_entity: str, reason_key: str,
                 if not await client.is_user_authorized():
                     return name, px_name, False, "not authorized"
                 try:
-                    entity = await asyncio.wait_for(
-                        client.get_entity(target_entity),
-                        timeout=REPORT_ENTITY_SEC)
+                    entity = await _resolve_entity(client, target_entity)
                 except asyncio.TimeoutError:
                     return (name, px_name, False,
                             f"entity timeout {REPORT_ENTITY_SEC}s")
@@ -3813,9 +3846,7 @@ async def fire_reports(target_entity: str, reason_key: str, comment: str, msg_id
                     _session_punish(name, "not authorized", "dead")
                     return name, px_name, False, "not authorized"
                 try:
-                    entity = await asyncio.wait_for(
-                        client.get_entity(target_entity),
-                        timeout=REPORT_ENTITY_SEC)
+                    entity = await _resolve_entity(client, target_entity)
                 except asyncio.TimeoutError:
                     return (name, px_name, False,
                             f"entity timeout {REPORT_ENTITY_SEC}s")
@@ -3975,9 +4006,7 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
                     await client.disconnect()
                     return name, px_name, 0, "not authorized"
                 try:
-                    peer = await asyncio.wait_for(
-                        client.get_entity(target_entity),
-                        timeout=REPORT_ENTITY_SEC)
+                    peer = await _resolve_entity(client, target_entity)
                 except ValueError as ve:
                     return (name, px_name, 0,
                             f"цель не открылась: {str(ve)[:60]}")
@@ -4158,9 +4187,7 @@ async def fire_message_reports(target_entity: str, comment: str,
                 if not await client.is_user_authorized():
                     return name, px_name, False, "not authorized"
                 try:
-                    peer = await asyncio.wait_for(
-                        client.get_entity(target_entity),
-                        timeout=REPORT_ENTITY_SEC)
+                    peer = await _resolve_entity(client, target_entity)
                 except ValueError as ve:
                     return (name, px_name, False,
                             f"цель не открылась: {str(ve)[:60]}")
@@ -4543,7 +4570,7 @@ async def fire_account_strike(
                         await _connect_safe(client)
                         if not await client.is_user_authorized():
                             return "not authorized"
-                        peer = await client.get_entity(target_entity)
+                        peer = await _resolve_entity(client, target_entity)
                         await client(ReportPeerRequest(
                             peer=peer, reason=reason_cls(), message=body))
                         await client(BlockRequest(id=peer))
@@ -4650,7 +4677,7 @@ async def _auto_scout(target_entity: str, proxies: list) -> dict:
                     await client.disconnect()
                     continue
 
-                entity = await client.get_entity(target_entity)
+                entity = await _resolve_entity(client, target_entity)
 
                 result = {
                     "type":       "unknown",
@@ -4666,7 +4693,9 @@ async def _auto_scout(target_entity: str, proxies: list) -> dict:
                     result["verified"] = bool(getattr(entity, "verified", False))
                     # последние 20 постов
                     try:
-                        msgs = await client.get_messages(entity, limit=20)
+                        msgs = await asyncio.wait_for(
+                            client.get_messages(entity, limit=20),
+                            timeout=REPORT_ENTITY_SEC)
                         result["msg_ids"] = [m.id for m in msgs if m and m.id]
                     except Exception:
                         pass
@@ -4678,7 +4707,9 @@ async def _auto_scout(target_entity: str, proxies: list) -> dict:
                     # истории (сторис)
                     try:
                         from telethon.tl.functions.stories import GetPeerStoriesRequest
-                        sr = await client(GetPeerStoriesRequest(peer=entity))
+                        sr = await asyncio.wait_for(
+                            client(GetPeerStoriesRequest(peer=entity)),
+                            timeout=REPORT_ENTITY_SEC)
                         result["has_stories"] = bool(
                             getattr(sr, "stories", None) and
                             sr.stories.stories)
@@ -4688,6 +4719,14 @@ async def _auto_scout(target_entity: str, proxies: list) -> dict:
                 await client.disconnect()
                 return result
 
+            except asyncio.TimeoutError:
+                log.info("scout %s: target timeout, trying another session",
+                         scout.stem)
+                try:
+                    await client.disconnect()
+                except Exception:
+                    pass
+                continue
             except Exception:
                 try:
                     await client.disconnect()
@@ -4953,9 +4992,7 @@ async def fire_combined(
                     return name, px_name, 0, "not authorized"
 
                 try:
-                    peer = await asyncio.wait_for(
-                        client.get_entity(target_entity),
-                        timeout=REPORT_ENTITY_SEC)
+                    peer = await _resolve_entity(client, target_entity)
                 except asyncio.TimeoutError:
                     return (name, px_name, 0,
                             f"entity timeout {REPORT_ENTITY_SEC}s")
