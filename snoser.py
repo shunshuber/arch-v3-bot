@@ -3562,6 +3562,23 @@ async def int_target_preflight(target_entity, sessions: list,
     return hint if saw_value_error else ""
 
 
+async def _public_username_exists(uname: str) -> bool:
+    """Tiebreaker for the preflight: t.me/<name> exists even when a
+    restricted session cannot resolve the username. A dead page carries
+    tgme_page_error; a live one has a title."""
+    try:
+        async with aiohttp.ClientSession() as s:
+            async with s.get(f"https://t.me/{uname}",
+                             timeout=aiohttp.ClientTimeout(total=8),
+                             headers={"User-Agent": "Mozilla/5.0"}) as r:
+                if r.status != 200:
+                    return False
+                body = await r.text(errors="replace")
+    except Exception:
+        return False
+    return ("tgme_page_title" in body and "tgme_page_error" not in body)
+
+
 async def target_preflight(target_entity, sessions: list,
                           proxies: list) -> str:
     """One honest reason before the pool burns itself on a dead target.
@@ -3619,6 +3636,12 @@ async def target_preflight(target_entity, sessions: list,
         return_exceptions=True)
     misses = sum(1 for v in verdicts if v == "miss")
     if probe and misses >= len(probe):
+        # a limited session can fail to resolve a valid username, so ask the
+        # public page before declaring the target gone
+        if await _public_username_exists(uname):
+            log.info("preflight @%s: sessions missed but t.me page exists",
+                     uname)
+            return ""
         return (f"цель @{uname} не найдена: username не существует, удалён "
                 f"или переименован — проверь написание")
     return ""
@@ -3956,8 +3979,8 @@ async def fire_channel_reports(target_entity: str, reason_key: str, comment: str
                         client.get_entity(target_entity),
                         timeout=REPORT_ENTITY_SEC)
                 except ValueError as ve:
-                    raise RuntimeError(entity_resolve_hint(target_entity)
-                                       or str(ve))
+                    return (name, px_name, 0,
+                            f"цель не открылась: {str(ve)[:60]}")
                 except asyncio.TimeoutError:
                     return (name, px_name, 0,
                             f"entity timeout {REPORT_ENTITY_SEC}s")
@@ -4139,8 +4162,8 @@ async def fire_message_reports(target_entity: str, comment: str,
                         client.get_entity(target_entity),
                         timeout=REPORT_ENTITY_SEC)
                 except ValueError as ve:
-                    raise RuntimeError(entity_resolve_hint(target_entity)
-                                       or str(ve))
+                    return (name, px_name, False,
+                            f"цель не открылась: {str(ve)[:60]}")
                 except asyncio.TimeoutError:
                     return (name, px_name, False,
                             f"entity timeout {REPORT_ENTITY_SEC}s")
@@ -6106,6 +6129,11 @@ def summary_text(data: dict) -> str:
 @router.message(CommandStart())
 async def cmd_start(msg: Message, state: FSMContext):
     botRefCtx["bot"] = msg.bot   # referral context ready
+    try:
+        # credit pending referral days on every return, not only on «Запуск»
+        asyncio.create_task(refs_check_and_grant(msg))
+    except Exception as e:
+        log.warning("refs grant on start: %s", e)
     await state.clear()
     uid = msg.from_user.id
 
@@ -6470,6 +6498,9 @@ async def back_methods(cb: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "menu:refs")
 async def menu_refs(cb: CallbackQuery, state: FSMContext):
     botRefCtx["bot"] = cb.bot
+    # «Проверить заново» must actually check: pressing the button is the
+    # natural moment to credit a pending bonus
+    await refs_check_and_grant(cb)
     users = load_users()
     rec = users.get(str(cb.from_user.id), {})
     refs = rec.get("refs") or []
@@ -6510,50 +6541,103 @@ async def menu_refs(cb: CallbackQuery, state: FSMContext):
     await cb.answer()
 
 
-async def refs_check_and_grant(cb: CallbackQuery):
-    """Validated refs -> auto-grant bonus days (tier1) + tier2 deep-referral chain."""
-    users = load_users()
-    rec = users.get(str(cb.from_user.id), {})
-    valid = await count_valid_refs_async(cb.from_user.id)
-    grants = rec.get("ref_grants", 0)
-    due = valid // REF_BONUS if valid else 0
-    if due > grants:
-        days = (due - grants)
-        s, until = grant_ref_bonus(cb.from_user.id, days)
+_REF_GRANT_BUSY: set[int] = set()
+
+
+async def refs_check_and_grant(ev) -> None:
+    """Validated refs -> auto-grant bonus days (tier1) + tier2 deep-referral
+    chain.
+
+    Runs from /start, «Запуск» and the refs screen: a bonus must not depend
+    on the user pressing one particular button. One run per user at a time,
+    so a double tap cannot credit the same day twice."""
+    uid = ev.from_user.id
+    if uid in _REF_GRANT_BUSY:
+        return
+    _REF_GRANT_BUSY.add(uid)
+    try:
+        valid = await count_valid_refs_async(uid)
+        users = load_users()
+        rec = users.get(str(uid), {})
+        grants = int(rec.get("ref_grants", 0) or 0)
+        due = valid // REF_BONUS if valid else 0
+        if due <= grants:
+            return
+        days = due - grants
+        _s, until = grant_ref_bonus(uid, days)
         rec["ref_grants"] = due
+        log.info("ref grant: uid=%s valid=%s due=%s days=%s",
+                 uid, valid, due, days)
 
         # tier2 bonus: when one of your refs THEMSELVES invites 5 valid refs,
         # you get +1 extra day. Deep-chain boost.
         for rid in (rec.get("refs") or []):
             r2 = users.get(str(rid), {})
-            if (r2.get("ref_grants", 0) or 0) >= 1 and not r2.get("_t2_credited", False):
-                s, until = grant_ref_bonus(cb.from_user.id, 1)
+            if ((r2.get("ref_grants", 0) or 0) >= 1
+                    and not r2.get("_t2_credited", False)):
+                _s, until = grant_ref_bonus(uid, 1)
                 rec["deep_refs"] = (rec.get("deep_refs", 0) or 0) + 1
                 r2["_t2_credited"] = True
                 users[str(rid)] = r2
                 try:
-                    await cb.bot.send_message(
-                        cb.from_user.id, _cx(
-                        bq(f"🎁 <b>{NAME}</b>")
-                        + "\n\n🌐 <b>Рефер 2-го уровня!</b>"
-                        + f"\n<b>+1 дн.</b> за то, что твой пригл. сам привёл 5."),
+                    await ev.bot.send_message(
+                        uid, _cx(
+                            bq(f"🎁 <b>{NAME}</b>")
+                            + "\n\n🌐 <b>Рефер 2-го уровня!</b>"
+                            + "\n<b>+1 дн.</b> за то, что твой пригл. сам привёл 5."),
                         parse_mode=ParseMode.HTML)
                 except Exception:
                     pass
                 break
 
-        users[str(cb.from_user.id)] = rec
+        users[str(uid)] = rec
         save_users(users)
-        persist_now("users", f"ref grants due={due} uid={cb.from_user.id}")
-        state = "finished"
-        await cb.bot.send_message(
-            cb.from_user.id, _cx(
-            bq(f"🎁 <b>{NAME}</b>") +
-            f"\n\n\U0001f4e5 <b>+{days} дн. подписки начислено!</b>"
-            + f"\nПриглашено валидно: <b>{valid}</b>"
-            + f"\nПодписка активна до: <b>{until}</b>"
-            + (f"\n🌐 Рефер 2-го уровня: всего {rec.get('deep_refs') or 0}" if rec.get("deep_refs") else "")),
+        persist_now("users", f"ref grants due={due} uid={uid}")
+        await ev.bot.send_message(
+            uid, _cx(
+                bq(f"🎁 <b>{NAME}</b>") +
+                f"\n\n\U0001f4e5 <b>+{days} дн. подписки начислено!</b>"
+                + f"\nПриглашено валидно: <b>{valid}</b>"
+                + f"\nПодписка активна до: <b>{until}</b>"
+                + (f"\n🌐 Рефер 2-го уровня: всего {rec.get('deep_refs') or 0}"
+                   if rec.get("deep_refs") else "")),
             parse_mode=ParseMode.HTML)
+    except Exception as e:
+        log.warning("refs grant for %s failed: %s", uid, e)
+    finally:
+        _REF_GRANT_BUSY.discard(uid)
+
+
+@router.message(Command("refinfo"))
+async def cmd_refinfo(msg: Message):
+    """Admin: why a referral bonus is (not) credited for a user."""
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    parts = (msg.text or "").split()
+    if len(parts) < 2 or not parts[1].isdigit():
+        await msg.answer("Формат: /refinfo <user_id>")
+        return
+    uid = int(parts[1])
+    botRefCtx["bot"] = msg.bot
+    rec = load_users().get(str(uid), {})
+    refs = rec.get("refs") or []
+    valid = await count_valid_refs_async(uid)
+    cid = get_channel_id()
+    rows = []
+    for rid in refs[:30]:
+        try:
+            m = await botRefCtx["bot"].get_chat_member(cid, rid)
+            rows.append(f"{rid}: {m.status}")
+        except Exception as e:
+            rows.append(f"{rid}: ошибка {type(e).__name__}")
+    q, until = sub_quality(load_subs(), uid)
+    await msg.answer(
+        f"uid {uid}\n"
+        f"канал: {cid}\n"
+        f"рефералов: {len(refs)} · зачитано: {valid} · "
+        f"начислено дней: {rec.get('ref_grants', 0)}\n"
+        f"подписка: {q} {until}\n"
+        + "\n".join(rows))
 
 
 @router.callback_query(F.data == "menu:profile")
@@ -10287,7 +10371,7 @@ async def _kill_channel_notify(it: dict, st: str, reason: str) -> None:
             pass
 
 
-async def watch_sweep() -> None:
+async def watch_sweep(force: bool = False) -> None:
     d = load_watch()
     now = time.time()
     before = len(d["items"])
@@ -10295,9 +10379,10 @@ async def watch_sweep() -> None:
     changed = len(d["items"]) != before
     sessions = _watch_pool()
     # an id is parked for an hour; a username is retried on the next sweep
-    items = [x for x in d["items"]
-             if float(x.get("_unres_until") or 0) <= now
-             or _watch_username(x.get("entity"))]
+    items = (list(d["items"]) if force else
+             [x for x in d["items"]
+              if float(x.get("_unres_until") or 0) <= now
+              or _watch_username(x.get("entity"))])
     for x in items:
         if x.pop("_unres_until", None) is not None:
             changed = True
@@ -10397,6 +10482,28 @@ async def watch_loop() -> None:
         except Exception as e:
             log.warning("watchdog sweep failed: %s", e)
         await asyncio.sleep(max(5.0, WATCH_INTERVAL - (time.time() - started)))
+
+
+async def _force_sweep() -> None:
+    """Two back-to-back sweeps: one bad probe is a strike, the second sweep
+    pushes it over the two-strike gate, while a transient error still
+    resets on the next good probe."""
+    try:
+        await watch_sweep(force=True)
+        await asyncio.sleep(2)
+        await watch_sweep(force=True)
+    except Exception as e:
+        log.warning("forced sweep failed: %s", e)
+
+
+@router.message(Command("recheck"))
+async def cmd_recheck(msg: Message):
+    """Admin: re-probe every watched target now, bypassing park/throttle."""
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    items = load_watch().get("items") or []
+    await msg.answer(f"🔎 Перепроверяю цели: {len(items)}")
+    asyncio.create_task(_force_sweep())
 
 
 def kb_watch() -> InlineKeyboardMarkup:
