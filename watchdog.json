@@ -1,5 +1,5 @@
 {
- "seq": 209,
+ "seq": 210,
  "items": [
   {
    "id": 68,
@@ -919,6 +919,16 @@
    "admin_only": true,
    "until": 1796765862.0499344,
    "_unres_until": 1796510296.9863174
+  },
+  {
+   "id": 210,
+   "uid": 155570247,
+   "kind": "entity",
+   "entity": "chupalltvs24_tvcBot",
+   "msg_id": null,
+   "raw": "@chupalltvs24_tvcBot",
+   "status": "alive",
+   "until": 1796765968.502017
   }
  ],
  "dead": {
