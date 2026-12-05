@@ -1,5 +1,5 @@
 {
- "seq": 221,
+ "seq": 222,
  "items": [
   {
    "id": 68,
@@ -1026,6 +1026,16 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796513562.8423517
+  },
+  {
+   "id": 222,
+   "uid": 8211945957,
+   "kind": "entity",
+   "entity": "thesissysociety",
+   "msg_id": 90,
+   "raw": "https://t.me/thesissysociety/90",
+   "status": "alive",
+   "until": 1796773685.4396858
   }
  ],
  "dead": {
