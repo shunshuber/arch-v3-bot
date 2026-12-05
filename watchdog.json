@@ -1,5 +1,5 @@
 {
- "seq": 172,
+ "seq": 173,
  "items": [
   {
    "id": 68,
@@ -717,6 +717,16 @@
     "title": "хаус роблоксеров"
    },
    "last_ping": 1796480136.7142994
+  },
+  {
+   "id": 173,
+   "uid": 6044164916,
+   "kind": "entity",
+   "entity": "nft_session",
+   "msg_id": 4,
+   "raw": "https://t.me/nft_session/4",
+   "status": "alive",
+   "until": 1796740316.200797
   }
  ],
  "dead": {
