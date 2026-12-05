@@ -647,24 +647,6 @@
    },
    "last_ping": 1796464757.4367692,
    "strikes": 0
-  },
-  {
-   "id": 161,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "AlightSnosSpamBotMotBot",
-   "msg_id": null,
-   "raw": "@AlightSnosSpamBotMotBot",
-   "status": "alive",
-   "until": 1796725897.886581,
-   "meta": {
-    "type": "bot",
-    "id": 9099451406,
-    "username": "AlightSnosSpamBotMotBot",
-    "title": "Alight Snos"
-   },
-   "last_ping": 1796466737.5240223,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -711,6 +693,7 @@
   "entity:admiral_vpn_robot:": 1796462071.230077,
   "entity:trip_skanq:766436": 1796462191.232105,
   "entity:zxsifzewb5j38tbot:": 1796464390.3879766,
-  "entity:jig6f8nuqttaz6bot:": 1796466377.5176208
+  "entity:jig6f8nuqttaz6bot:": 1796466377.5176208,
+  "entity:alightsnosspambotmotbot:": 1796466857.5319355
  }
 }
