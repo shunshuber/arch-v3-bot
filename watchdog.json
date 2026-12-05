@@ -1,5 +1,5 @@
 {
- "seq": 217,
+ "seq": 218,
  "items": [
   {
    "id": 68,
@@ -1005,6 +1005,16 @@
     "title": "QUENG.ORG | I.C"
    },
    "last_ping": 1796508365.051059
+  },
+  {
+   "id": 218,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "znakomstva_doneck_1ugansk",
+   "msg_id": 1160987,
+   "raw": "https://t.me/znakomstva_doneck_1ugansk/1160987",
+   "status": "alive",
+   "until": 1796768871.1417763
   }
  ],
  "dead": {
