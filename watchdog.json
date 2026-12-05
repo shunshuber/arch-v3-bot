@@ -1,5 +1,5 @@
 {
- "seq": 194,
+ "seq": 195,
  "items": [
   {
    "id": 68,
@@ -928,6 +928,16 @@
     "title": "glazsherlocka"
    },
    "last_ping": 1796496035.8272545
+  },
+  {
+   "id": 195,
+   "uid": 8211945957,
+   "kind": "entity",
+   "entity": "thesissysociety",
+   "msg_id": null,
+   "raw": "https://t.me/thesissysociety",
+   "status": "alive",
+   "until": 1796755269.6963882
   }
  ],
  "dead": {
