@@ -4,9 +4,9 @@
    "owner": 8661362112,
    "username": "ru_reports",
    "user_chat": 8661362112,
-   "can_reply": false,
+   "can_reply": true,
    "enabled": true,
-   "ts": 1796474318
+   "ts": 1796475017
   }
  },
  "chats": {
