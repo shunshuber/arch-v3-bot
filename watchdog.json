@@ -1,5 +1,5 @@
 {
- "seq": 183,
+ "seq": 184,
  "items": [
   {
    "id": 68,
@@ -825,6 +825,18 @@
     "title": "Sherlokik"
    },
    "last_ping": 1796487622.800272
+  },
+  {
+   "id": 184,
+   "uid": 5973077171,
+   "kind": "entity",
+   "entity": "9288921386",
+   "msg_id": null,
+   "raw": "9288921386",
+   "origin": "https://t.me/chatik_dnr_lnr/996792",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796749285.215077
   }
  ],
  "dead": {
