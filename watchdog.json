@@ -1014,7 +1014,14 @@
    "msg_id": 1160987,
    "raw": "https://t.me/znakomstva_doneck_1ugansk/1160987",
    "status": "alive",
-   "until": 1796768871.1417763
+   "until": 1796768871.1417763,
+   "meta": {
+    "type": "group",
+    "id": 2179825556,
+    "username": "znakomstva_doneck_1ugansk",
+    "title": "Знакомства Мариуполь | Луганск | Донецк"
+   },
+   "last_ping": 1796509686.9117963
   }
  ],
  "dead": {
