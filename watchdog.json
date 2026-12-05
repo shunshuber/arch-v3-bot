@@ -639,7 +639,8 @@
     "username": "testingfgdsbot",
     "title": "Arch V3"
    },
-   "last_ping": 1796458091.8599126
+   "last_ping": 1796458126.6642964,
+   "silent": true
   }
  ],
  "dead": {
