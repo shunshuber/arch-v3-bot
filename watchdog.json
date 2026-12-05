@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796480236.8876286
+   "_unres_until": 1796483946.4071064
   },
   {
    "id": 81,
@@ -38,7 +38,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796480237.3384094
+   "_unres_until": 1796483944.8976188
   },
   {
    "id": 83,
@@ -135,7 +135,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796480236.831605
+   "_unres_until": 1796483955.4639583
   },
   {
    "id": 105,
@@ -166,8 +166,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990135",
    "status": "alive",
    "admin_only": true,
-   "until": 1796672335.334809,
-   "_unres_until": 1796480298.2996871
+   "until": 1796672335.334809
   },
   {
    "id": 109,
@@ -179,8 +178,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990304",
    "status": "alive",
    "admin_only": true,
-   "until": 1796673722.9681482,
-   "_unres_until": 1796480237.2040253
+   "until": 1796673722.9681482
   },
   {
    "id": 111,
@@ -215,7 +213,7 @@
     "title": "SHE"
    },
    "last_ping": 1796455233.2015,
-   "strikes": 0,
+   "strikes": 1,
    "silent": true
   },
   {
@@ -229,7 +227,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796480238.991171
+   "_unres_until": 1796483943.7123826
   },
   {
    "id": 117,
@@ -246,7 +244,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796476693.757979,
+   "last_ping": 1796480339.5040326,
    "strikes": 0
   },
   {
@@ -259,8 +257,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344,
-   "_unres_until": 1796480236.417963
+   "until": 1796676365.5308344
   },
   {
    "id": 124,
@@ -308,7 +305,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796476693.757979,
+   "last_ping": 1796480339.5040326,
    "strikes": 0
   },
   {
@@ -329,7 +326,7 @@
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
    "last_ping": 1796477342.5461915,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 133,
@@ -615,7 +612,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008
+   "until": 1796717116.78008,
+   "_unres_until": 1796483993.120116
   },
   {
    "id": 154,
@@ -680,7 +678,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/994436",
    "status": "alive",
    "admin_only": true,
-   "until": 1796731737.1733944
+   "until": 1796731737.1733944,
+   "_unres_until": 1796483971.0945964
   },
   {
    "id": 168,
@@ -698,17 +697,6 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796478539.8364081
-  },
-  {
-   "id": 171,
-   "uid": 8408760725,
-   "kind": "entity",
-   "entity": "ZxLOCiF06M1J1Jbot",
-   "msg_id": null,
-   "raw": "@ZxLOCiF06M1J1Jbot",
-   "status": "alive",
-   "until": 1796739291.9466336,
-   "strikes": 1
   },
   {
    "id": 172,
@@ -776,6 +764,7 @@
   "entity:alightsnosspambotmotbot:": 1796466857.5319355,
   "entity:sine5523r2_bot:": 1796467944.8325052,
   "entity:agkoq3wjlj1q9vbot:": 1796473247.4053268,
-  "entity:ghostspamsnostgakbot:": 1796476693.757979
+  "entity:ghostspamsnostgakbot:": 1796476693.757979,
+  "entity:zxlocif06m1j1jbot:": 1796480339.5040326
  }
 }
