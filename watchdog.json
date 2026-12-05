@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796462057.8107357
+   "_unres_until": 1796465680.1768904
   },
   {
    "id": 75,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796462063.9744895
+   "_unres_until": 1796465675.1258368
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796462062.8474686
+   "_unres_until": 1796465680.1544406
   },
   {
    "id": 86,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796462055.9920843
+   "_unres_until": 1796465680.135154
   },
   {
    "id": 101,
@@ -180,7 +180,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796462056.9701066
+   "_unres_until": 1796465674.2488854
   },
   {
    "id": 111,
@@ -197,7 +197,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796458451.8793216
+   "last_ping": 1796462071.230077
   },
   {
    "id": 114,
@@ -229,7 +229,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796462064.5338674
+   "_unres_until": 1796465678.3224285
   },
   {
    "id": 117,
@@ -260,7 +260,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676365.5308344,
-   "_unres_until": 1796462061.18023
+   "_unres_until": 1796465678.40563
   },
   {
    "id": 124,
@@ -273,7 +273,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796462065.9350462
+   "_unres_until": 1796465677.7672582
   },
   {
    "id": 125,
@@ -326,7 +326,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796458451.8793216,
+   "last_ping": 1796462071.230077,
    "strikes": 0
   },
   {
@@ -384,7 +384,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796458451.8793216,
+   "last_ping": 1796462071.230077,
    "strikes": 0
   },
   {
@@ -402,7 +402,7 @@
     "username": "parliament2033",
     "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
    },
-   "last_ping": 1796458451.8793216
+   "last_ping": 1796462071.230077
   },
   {
    "id": 137,
@@ -504,7 +504,7 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796458451.8793216
+   "last_ping": 1796462071.230077
   },
   {
    "id": 145,
@@ -581,7 +581,7 @@
     "username": "sistervq",
     "title": "ГРЯЗНУЛИ"
    },
-   "last_ping": 1796458451.8793216
+   "last_ping": 1796462071.230077
   },
   {
    "id": 151,
@@ -661,17 +661,6 @@
     "title": "Вася"
    },
    "last_ping": 1796461145.2050736
-  },
-  {
-   "id": 158,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "admiral_vpn_robot",
-   "msg_id": null,
-   "raw": "@admiral_vpn_robot",
-   "status": "alive",
-   "until": 1796720933.2946262,
-   "strikes": 1
   }
  ],
  "dead": {
@@ -714,6 +703,7 @@
   "entity:chatik_dnr_lnr:990815": 1796424207.1807625,
   "entity:trip_skanq:766481": 1796428555.108585,
   "entity:kindeershop1bbot:": 1796454907.6288364,
-  "entity:ghostsnoserspambot:": 1796459585.1463854
+  "entity:ghostsnoserspambot:": 1796459585.1463854,
+  "entity:admiral_vpn_robot:": 1796462071.230077
  }
 }
