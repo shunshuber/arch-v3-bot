@@ -1,5 +1,5 @@
 {
- "seq": 173,
+ "seq": 174,
  "items": [
   {
    "id": 68,
@@ -735,6 +735,18 @@
    },
    "last_ping": 1796481187.7509828,
    "silent": true
+  },
+  {
+   "id": 174,
+   "uid": 6044164916,
+   "kind": "entity",
+   "entity": "nft_session",
+   "msg_id": null,
+   "raw": "@nft_session",
+   "origin": "https://t.me/nft_session/4",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796740498.541261
   }
  ],
  "dead": {
