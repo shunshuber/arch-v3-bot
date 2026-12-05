@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796476610.8950946
+   "_unres_until": 1796480236.8876286
   },
   {
    "id": 81,
@@ -38,7 +38,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796476614.7585301
+   "_unres_until": 1796480237.3384094
   },
   {
    "id": 83,
@@ -135,7 +135,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796476612.739602
+   "_unres_until": 1796480236.831605
   },
   {
    "id": 105,
@@ -180,7 +180,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796476610.0930076
+   "_unres_until": 1796480237.2040253
   },
   {
    "id": 111,
@@ -197,7 +197,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796473007.3963177
+   "last_ping": 1796476633.7564108
   },
   {
    "id": 114,
@@ -229,7 +229,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796476612.6309266
+   "_unres_until": 1796480238.991171
   },
   {
    "id": 117,
@@ -260,7 +260,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676365.5308344,
-   "_unres_until": 1796476609.0913155
+   "_unres_until": 1796480236.417963
   },
   {
    "id": 124,
@@ -385,7 +385,7 @@
     "username": "parliament2033",
     "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
    },
-   "last_ping": 1796473007.3963177,
+   "last_ping": 1796476633.7564108,
    "strikes": 0
   },
   {
@@ -715,7 +715,8 @@
     "username": "ghostspamSnostgakBot",
     "title": "Ghost spamer"
    },
-   "last_ping": 1796476573.7555714
+   "last_ping": 1796476573.7555714,
+   "strikes": 1
   }
  ],
  "dead": {
