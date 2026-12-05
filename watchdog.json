@@ -652,7 +652,7 @@
     "username": "Vaszjdoep_bot",
     "title": "Вася"
    },
-   "last_ping": 1796479385.9525607,
+   "last_ping": 1796483198.5746045,
    "strikes": 0
   },
   {
@@ -764,7 +764,14 @@
    "msg_id": null,
    "raw": "@EmperorOfTelegram",
    "status": "alive",
-   "until": 1796741817.3833854
+   "until": 1796741817.3833854,
+   "meta": {
+    "type": "account",
+    "id": 8643073517,
+    "username": "EmperorOfTelegram",
+    "title": "Manulov"
+   },
+   "last_ping": 1796483198.5746045
   }
  ],
  "dead": {
