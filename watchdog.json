@@ -447,24 +447,6 @@
    "strikes": 0
   },
   {
-   "id": 142,
-   "uid": 9166744145,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766486,
-   "raw": "https://t.me/Trip_skanq/766486",
-   "status": "alive",
-   "until": 1796683113.8743598,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796495735.814616,
-   "strikes": 1
-  },
-  {
    "id": 143,
    "uid": 9166744145,
    "kind": "entity",
@@ -476,25 +458,6 @@
    "admin_only": true,
    "until": 1796683180.051076,
    "_unres_until": 1796501521.2829723
-  },
-  {
-   "id": 144,
-   "uid": 8394631079,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766486,
-   "raw": "https://t.me/Trip_skanq/766486",
-   "status": "alive",
-   "until": 1796683555.7403824,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796462120.710969,
-   "silent": true,
-   "strikes": 1
   },
   {
    "id": 145,
@@ -669,24 +632,6 @@
    "admin_only": true,
    "until": 1796731737.1733944,
    "_unres_until": 1796501530.7103813
-  },
-  {
-   "id": 168,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766577,
-   "raw": "https://t.me/Trip_skanq/766577",
-   "status": "alive",
-   "until": 1796733902.8159595,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796497042.0538414,
-   "strikes": 1
   },
   {
    "id": 173,
@@ -892,7 +837,7 @@
     "username": "chatzzvv",
     "title": "Чат Жеcть дня"
    },
-   "last_ping": 1796494791.6377761
+   "last_ping": 1796498449.923884
   },
   {
    "id": 193,
@@ -1002,6 +947,8 @@
   "entity:minestersvo_vpn_bot:": 1796485694.7651079,
   "entity:sistervq:17": 1796490070.9865336,
   "entity:superwkbot:": 1796492263.183489,
-  "entity:sherlock_t2kqk4a8e_bot:": 1796492983.2134395
+  "entity:sherlock_t2kqk4a8e_bot:": 1796492983.2134395,
+  "entity:trip_skanq:766486": 1796498449.923884,
+  "entity:trip_skanq:766577": 1796498449.923884
  }
 }
