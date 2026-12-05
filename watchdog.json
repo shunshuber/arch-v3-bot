@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796511632.4878058
+   "_unres_until": 1796512378.4856668
   },
   {
    "id": 75,
@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796511631.585674
+   "_unres_until": 1796512379.1208484
   },
   {
    "id": 81,
@@ -38,7 +38,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796511631.484606
+   "_unres_until": 1796512379.2894156
   },
   {
    "id": 83,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796511632.2152116
+   "_unres_until": 1796512379.3726108
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796511631.6316671
+   "_unres_until": 1796512382.37597
   },
   {
    "id": 86,
@@ -96,7 +96,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796664475.9126809,
-   "_unres_until": 1796511631.4640715
+   "_unres_until": 1796512379.7934763
   },
   {
    "id": 99,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796511631.3099911
+   "_unres_until": 1796512381.750043
   },
   {
    "id": 101,
@@ -122,7 +122,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670403.2483819,
-   "_unres_until": 1796511628.9950843
+   "_unres_until": 1796512380.0742505
   },
   {
    "id": 103,
@@ -135,7 +135,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796511631.6759
+   "_unres_until": 1796512382.8441494
   },
   {
    "id": 105,
@@ -167,7 +167,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796672335.334809,
-   "_unres_until": 1796511633.411092
+   "_unres_until": 1796512383.3765738
   },
   {
    "id": 109,
@@ -180,7 +180,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796511629.7612834
+   "_unres_until": 1796512381.1448526
   },
   {
    "id": 111,
@@ -230,7 +230,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796511635.006226
+   "_unres_until": 1796512382.5357313
   },
   {
    "id": 117,
@@ -261,7 +261,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676365.5308344,
-   "_unres_until": 1796511636.5612288
+   "_unres_until": 1796512384.4439812
   },
   {
    "id": 124,
@@ -274,7 +274,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796511633.635112
+   "_unres_until": 1796512389.0631838
   },
   {
    "id": 127,
@@ -407,7 +407,7 @@
     "title": "ᴩᴇᴧиᴦионный || ᴨᴄихоз"
    },
    "last_ping": 1796506922.9886417,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 138,
@@ -457,7 +457,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683180.051076,
-   "_unres_until": 1796511634.3772788
+   "_unres_until": 1796512388.4745421
   },
   {
    "id": 145,
@@ -470,7 +470,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683603.3568606,
-   "_unres_until": 1796511638.7636466
+   "_unres_until": 1796512387.3892403
   },
   {
    "id": 146,
@@ -502,7 +502,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796688488.3060222,
-   "_unres_until": 1796511635.5527318
+   "_unres_until": 1796512391.9507365
   },
   {
    "id": 149,
@@ -552,7 +552,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796511636.452054
+   "_unres_until": 1796512391.8065777
   },
   {
    "id": 153,
@@ -565,7 +565,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796717116.78008,
-   "_unres_until": 1796511639.8182774
+   "_unres_until": 1796512400.021586
   },
   {
    "id": 154,
@@ -601,7 +601,7 @@
     "username": "Vaszjdoep_bot",
     "title": "Вася"
    },
-   "last_ping": 1796508819.1038845,
+   "last_ping": 1796508763.7055368,
    "strikes": 0
   },
   {
@@ -632,7 +632,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796731737.1733944,
-   "_unres_until": 1796511640.539163
+   "_unres_until": 1796512392.1167886
   },
   {
    "id": 173,
@@ -688,7 +688,7 @@
     "username": "EmperorOfTelegram",
     "title": "Manulov"
    },
-   "last_ping": 1796508813.1839368,
+   "last_ping": 1796508839.759784,
    "strikes": 0,
    "silent": true
   },
@@ -769,7 +769,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796749621.9264512,
-   "_unres_until": 1796511642.2990437
+   "_unres_until": 1796512395.1767423
   },
   {
    "id": 187,
@@ -909,7 +909,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765431.8473203,
-   "_unres_until": 1796509851.3322203
+   "_unres_until": 1796512403.0292213
   },
   {
    "id": 209,
@@ -922,7 +922,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765862.0499344,
-   "_unres_until": 1796510296.9863174
+   "_unres_until": 1796512403.7737374
   },
   {
    "id": 210,
@@ -969,7 +969,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796766808.443941,
-   "_unres_until": 1796511278.2789254
+   "_unres_until": 1796512410.000039
   },
   {
    "id": 214,
