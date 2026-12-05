@@ -901,16 +901,6 @@
    "raw": "https://t.me/starcoinchat_official/193151",
    "status": "alive",
    "until": 1796757687.2782822
-  },
-  {
-   "id": 201,
-   "uid": 8211945957,
-   "kind": "entity",
-   "entity": "thesissysociety",
-   "msg_id": 90,
-   "raw": "https://t.me/thesissysociety/90",
-   "status": "alive",
-   "until": 1796757692.1808486
   }
  ],
  "dead": {
