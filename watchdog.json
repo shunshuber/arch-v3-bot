@@ -823,24 +823,6 @@
    "_unres_until": 1796494099.8333685
   },
   {
-   "id": 186,
-   "uid": 8046739142,
-   "kind": "entity",
-   "entity": "superwkbot",
-   "msg_id": null,
-   "raw": "@superwkbot",
-   "status": "alive",
-   "until": 1796750748.7520425,
-   "meta": {
-    "type": "bot",
-    "id": 8648356443,
-    "username": "superwkbot",
-    "title": "🕵️‍♂️🔍 ОКО ИИ инфа"
-   },
-   "last_ping": 1796491571.0420375,
-   "strikes": 1
-  },
-  {
    "id": 187,
    "uid": 8661362112,
    "kind": "entity",
@@ -910,6 +892,7 @@
   "entity:zxlocif06m1j1jbot:": 1796480339.5040326,
   "entity:adopt_me_lovet:67424": 1796485063.528348,
   "entity:minestersvo_vpn_bot:": 1796485694.7651079,
-  "entity:sistervq:17": 1796490070.9865336
+  "entity:sistervq:17": 1796490070.9865336,
+  "entity:superwkbot:": 1796492263.183489
  }
 }
