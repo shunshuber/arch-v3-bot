@@ -848,7 +848,14 @@
    "msg_id": null,
    "raw": "@Sherlock_t2kqk4a8e_bot",
    "status": "alive",
-   "until": 1796752051.3576393
+   "until": 1796752051.3576393,
+   "meta": {
+    "type": "bot",
+    "id": 9204523791,
+    "username": "Sherlock_t2kqk4a8e_bot",
+    "title": "Sherlock"
+   },
+   "last_ping": 1796492863.2036223
   }
  ],
  "dead": {
