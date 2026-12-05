@@ -293,5 +293,10 @@
   "ok": 33,
   "fail": 5,
   "last": 1796458177
+ },
+ "ghostsnoserspambot": {
+  "ok": 27,
+  "fail": 11,
+  "last": 1796459509
  }
 }
