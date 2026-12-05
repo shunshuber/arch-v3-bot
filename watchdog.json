@@ -1,5 +1,5 @@
 {
- "seq": 207,
+ "seq": 206,
  "items": [
   {
    "id": 68,
@@ -197,7 +197,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796502313.3580973,
+   "last_ping": 1796505954.5622904,
    "strikes": 0
   },
   {
@@ -247,7 +247,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796502313.3580973,
+   "last_ping": 1796505954.5622904,
    "strikes": 0
   },
   {
@@ -309,7 +309,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796502313.3580973,
+   "last_ping": 1796505954.5622904,
    "strikes": 0
   },
   {
@@ -368,7 +368,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796502313.3580973,
+   "last_ping": 1796505954.5622904,
    "strikes": 0
   },
   {
@@ -891,7 +891,7 @@
     "username": "figpro_bot",
     "title": "pro bif"
    },
-   "last_ping": 1796502253.3553514
+   "last_ping": 1796505954.5622904
   },
   {
    "id": 206,
@@ -901,19 +901,14 @@
    "msg_id": 766695,
    "raw": "https://t.me/Trip_skanq/766695",
    "status": "alive",
-   "until": 1796765119.0920072
-  },
-  {
-   "id": 207,
-   "uid": 155570247,
-   "kind": "entity",
-   "entity": "9060338707",
-   "msg_id": null,
-   "raw": "9060338707",
-   "origin": "https://t.me/Trip_skanq/766695",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796765232.8660426
+   "until": 1796765119.0920072,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796505954.5622904
   }
  ],
  "dead": {
