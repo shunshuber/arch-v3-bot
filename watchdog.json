@@ -652,7 +652,14 @@
    "msg_id": null,
    "raw": "@Vaszjdoep_bot",
    "status": "alive",
-   "until": 1796720180.576405
+   "until": 1796720180.576405,
+   "meta": {
+    "type": "bot",
+    "id": 8973492110,
+    "username": "Vaszjdoep_bot",
+    "title": "Вася"
+   },
+   "last_ping": 1796461145.2050736
   }
  ],
  "dead": {
