@@ -428,5 +428,10 @@
   "ok": 28,
   "fail": 10,
   "last": 1796481212
+ },
+ "shop_otretsalowa": {
+  "ok": 0,
+  "fail": 1,
+  "last": 1796485156
  }
 }
