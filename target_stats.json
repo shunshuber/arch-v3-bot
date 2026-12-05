@@ -398,5 +398,10 @@
   "ok": 31,
   "fail": 7,
   "last": 1796475522
+ },
+ "ghostspamsnostgakbot": {
+  "ok": 33,
+  "fail": 5,
+  "last": 1796476580
  }
 }
