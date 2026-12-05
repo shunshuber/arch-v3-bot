@@ -663,7 +663,6 @@
    "until": 1796727667.4460692,
    "meta": {
     "type": "channel",
-    "id": 5660878724,
     "title": "Avero Snos – работы"
    },
    "last_ping": 1796468567.651396,
@@ -679,7 +678,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/994436",
    "status": "alive",
    "admin_only": true,
-   "until": 1796731737.1733944
+   "until": 1796731737.1733944,
+   "_unres_until": 1796476471.618348
   }
  ],
  "dead": {
