@@ -587,7 +587,14 @@
    "msg_id": null,
    "raw": "@ssar8os_bot",
    "status": "alive",
-   "until": 1796714278.9433737
+   "until": 1796714278.9433737,
+   "meta": {
+    "type": "bot",
+    "id": 9017772791,
+    "username": "ssar8os_bot",
+    "title": "ⓈⒶⓎⓄⓃⒶⓇⒶ"
+   },
+   "last_ping": 1796455147.6337607
   }
  ],
  "dead": {
