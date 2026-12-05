@@ -1,5 +1,5 @@
 {
- "seq": 210,
+ "seq": 209,
  "items": [
   {
    "id": 68,
@@ -443,7 +443,7 @@
     "username": "chatik_dnr_lnr",
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
-   "last_ping": 1796503033.3864717,
+   "last_ping": 1796506682.983676,
    "strikes": 0
   },
   {
@@ -519,7 +519,7 @@
     "username": "Ododododoodlfxkzjsjkdkd_bot",
     "title": "L"
    },
-   "last_ping": 1796503033.3864717,
+   "last_ping": 1796506742.9847152,
    "strikes": 0
   },
   {
@@ -908,16 +908,6 @@
    "_unres_until": 1796509851.3322203
   },
   {
-   "id": 208,
-   "uid": 8431793817,
-   "kind": "entity",
-   "entity": "znakomstva_vseyaNR",
-   "msg_id": 2150761,
-   "raw": "https://t.me/znakomstva_vseyaNR/2150761",
-   "status": "alive",
-   "until": 1796765814.4838605
-  },
-  {
    "id": 209,
    "uid": 8431793817,
    "kind": "entity",
@@ -927,17 +917,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150761",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765862.0499344
-  },
-  {
-   "id": 210,
-   "uid": 8905108383,
-   "kind": "entity",
-   "entity": "frauddd8dbdy_bot",
-   "msg_id": null,
-   "raw": "@frauddd8dbdy_bot",
-   "status": "alive",
-   "until": 1796765910.7197425
+   "until": 1796765862.0499344,
+   "_unres_until": 1796510296.9863174
   }
  ],
  "dead": {
@@ -998,6 +979,7 @@
   "entity:trip_skanq:766486": 1796498449.923884,
   "entity:trip_skanq:766577": 1796498449.923884,
   "entity:kshxwi:": 1796505294.5307143,
-  "entity:trip_skanq:766695": 1796506442.979336
+  "entity:trip_skanq:766695": 1796506442.979336,
+  "entity:znakomstva_vseyanr:2150761": 1796506742.9847152
  }
 }
