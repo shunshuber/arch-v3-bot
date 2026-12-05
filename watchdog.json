@@ -913,23 +913,6 @@
    "last_ping": 1796494851.6379874
   },
   {
-   "id": 194,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "sherlockkkkkkkkkkkkkkkkkk52bot",
-   "msg_id": null,
-   "raw": "@sherlockkkkkkkkkkkkkkkkkk52bot",
-   "status": "alive",
-   "until": 1796755199.6228092,
-   "meta": {
-    "type": "bot",
-    "id": 7861201966,
-    "username": "sherlockkkkkkkkkkkkkkkkkk52bot",
-    "title": "glazsherlocka"
-   },
-   "last_ping": 1796496035.8272545
-  },
-  {
    "id": 195,
    "uid": 8211945957,
    "kind": "entity",
