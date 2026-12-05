@@ -407,7 +407,7 @@
     "title": "ᴩᴇᴧиᴦионный || ᴨᴄихоз"
    },
    "last_ping": 1796484883.5208642,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 138,
@@ -703,24 +703,6 @@
    "last_ping": 1796482163.1713407
   },
   {
-   "id": 172,
-   "uid": 8211945957,
-   "kind": "entity",
-   "entity": "ADOPT_ME_LOVET",
-   "msg_id": 67424,
-   "raw": "https://t.me/ADOPT_ME_LOVET/67424",
-   "status": "alive",
-   "until": 1796739311.605243,
-   "meta": {
-    "type": "group",
-    "id": 2636029451,
-    "username": "ADOPT_ME_LOVET",
-    "title": "хаус роблоксеров"
-   },
-   "last_ping": 1796480136.7142994,
-   "strikes": 1
-  },
-  {
    "id": 173,
    "uid": 6044164916,
    "kind": "entity",
@@ -756,7 +738,7 @@
     "username": "nft_session",
     "title": "Liquidation"
    },
-   "last_ping": 1796481323.141216
+   "last_ping": 1796485063.528348
   },
   {
    "id": 175,
@@ -773,7 +755,8 @@
     "username": "EmperorOfTelegram",
     "title": "Manulov"
    },
-   "last_ping": 1796483198.5746045
+   "last_ping": 1796483198.5746045,
+   "strikes": 1
   },
   {
    "id": 176,
@@ -835,6 +818,7 @@
   "entity:sine5523r2_bot:": 1796467944.8325052,
   "entity:agkoq3wjlj1q9vbot:": 1796473247.4053268,
   "entity:ghostspamsnostgakbot:": 1796476693.757979,
-  "entity:zxlocif06m1j1jbot:": 1796480339.5040326
+  "entity:zxlocif06m1j1jbot:": 1796480339.5040326,
+  "entity:adopt_me_lovet:67424": 1796485063.528348
  }
 }
