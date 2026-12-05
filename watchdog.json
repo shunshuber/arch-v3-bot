@@ -1,5 +1,5 @@
 {
- "seq": 166,
+ "seq": 167,
  "items": [
   {
    "id": 68,
@@ -680,6 +680,16 @@
    "admin_only": true,
    "until": 1796731737.1733944,
    "_unres_until": 1796476471.618348
+  },
+  {
+   "id": 167,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "AGKOQ3WJlj1q9Vbot",
+   "msg_id": null,
+   "raw": "@AGKOQ3WJlj1q9Vbot",
+   "status": "alive",
+   "until": 1796732302.1058278
   }
  ],
  "dead": {
