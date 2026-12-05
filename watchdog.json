@@ -95,7 +95,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796664475.9126809,
-   "_unres_until": 1796458512.3860087
+   "_unres_until": 1796462175.6051588
   },
   {
    "id": 99,
@@ -121,7 +121,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670403.2483819,
-   "_unres_until": 1796458457.0089648
+   "_unres_until": 1796462174.8845563
   },
   {
    "id": 103,
@@ -166,7 +166,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796672335.334809,
-   "_unres_until": 1796458467.3051746
+   "_unres_until": 1796462186.6494386
   },
   {
    "id": 109,
@@ -245,7 +245,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796454825.4413452,
+   "last_ping": 1796458571.8573883,
    "strikes": 0
   },
   {
@@ -483,8 +483,7 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683180.051076,
-   "_unres_until": 1796458473.7388594
+   "until": 1796683180.051076
   },
   {
    "id": 144,
@@ -513,8 +512,7 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683603.3568606,
-   "_unres_until": 1796458481.2829778
+   "until": 1796683603.3568606
   },
   {
    "id": 146,
@@ -543,8 +541,7 @@
    "origin": "https://t.me/Trip_skanq/766500",
    "status": "alive",
    "admin_only": true,
-   "until": 1796688488.3060222,
-   "_unres_until": 1796458478.9707148
+   "until": 1796688488.3060222
   },
   {
    "id": 149,
