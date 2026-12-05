@@ -1,5 +1,5 @@
 {
- "seq": 211,
+ "seq": 212,
  "items": [
   {
    "id": 68,
@@ -938,14 +938,14 @@
    "last_ping": 1796506802.9852324
   },
   {
-   "id": 211,
-   "uid": 8661362112,
+   "id": 212,
+   "uid": 8864452428,
    "kind": "entity",
    "entity": "Trip_skanq",
-   "msg_id": 766699,
-   "raw": "https://t.me/Trip_skanq/766699",
+   "msg_id": 766700,
+   "raw": "https://t.me/Trip_skanq/766700",
    "status": "alive",
-   "until": 1796766486.1577513
+   "until": 1796766652.5637436
   }
  ],
  "dead": {
