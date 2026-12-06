@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796579197.9686575
+   "_unres_until": 1796581740.8556092
   },
   {
    "id": 75,
@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796579197.9627962
+   "_unres_until": 1796581733.9655924
   },
   {
    "id": 81,
@@ -37,8 +37,7 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657481.169819,
-   "_unres_until": 1796579200.9069622
+   "until": 1796657481.169819
   },
   {
    "id": 83,
@@ -50,8 +49,7 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657722.9404957,
-   "_unres_until": 1796579198.0604148
+   "until": 1796657722.9404957
   },
   {
    "id": 85,
@@ -63,8 +61,7 @@
    "origin": "https://t.me/Trip_skanq/766219",
    "status": "alive",
    "admin_only": true,
-   "until": 1796659650.959225,
-   "_unres_until": 1796579199.495878
+   "until": 1796659650.959225
   },
   {
    "id": 86,
@@ -95,8 +92,7 @@
    "origin": "https://t.me/Trip_skanq/766271",
    "status": "alive",
    "admin_only": true,
-   "until": 1796664475.9126809,
-   "_unres_until": 1796579269.7724366
+   "until": 1796664475.9126809
   },
   {
    "id": 99,
@@ -108,8 +104,7 @@
    "origin": "https://t.me/Trip_skanq/766319",
    "status": "alive",
    "admin_only": true,
-   "until": 1796669021.9409451,
-   "_unres_until": 1796579197.9529767
+   "until": 1796669021.9409451
   },
   {
    "id": 101,
@@ -121,8 +116,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819,
-   "_unres_until": 1796579270.4083319
+   "until": 1796670403.2483819
   },
   {
    "id": 103,
@@ -134,8 +128,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670538.5298982,
-   "_unres_until": 1796579320.5449884
+   "until": 1796670538.5298982
   },
   {
    "id": 105,
@@ -166,8 +159,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990135",
    "status": "alive",
    "admin_only": true,
-   "until": 1796672335.334809,
-   "_unres_until": 1796579260.3686032
+   "until": 1796672335.334809
   },
   {
    "id": 109,
@@ -179,8 +171,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990304",
    "status": "alive",
    "admin_only": true,
-   "until": 1796673722.9681482,
-   "_unres_until": 1796579918.665267
+   "until": 1796673722.9681482
   },
   {
    "id": 111,
@@ -229,8 +220,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796675480.5172296,
-   "_unres_until": 1796579209.868163
+   "until": 1796675480.5172296
   },
   {
    "id": 117,
@@ -260,8 +250,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344,
-   "_unres_until": 1796579260.5873299
+   "until": 1796676365.5308344
   },
   {
    "id": 124,
@@ -273,8 +262,7 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243,
-   "_unres_until": 1796579261.874151
+   "until": 1796676948.093243
   },
   {
    "id": 127,
@@ -456,8 +444,7 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683180.051076,
-   "_unres_until": 1796579266.4392684
+   "until": 1796683180.051076
   },
   {
    "id": 145,
@@ -469,8 +456,7 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683603.3568606,
-   "_unres_until": 1796579267.3531396
+   "until": 1796683603.3568606
   },
   {
    "id": 146,
@@ -501,8 +487,7 @@
    "origin": "https://t.me/Trip_skanq/766500",
    "status": "alive",
    "admin_only": true,
-   "until": 1796688488.3060222,
-   "_unres_until": 1796579268.486819
+   "until": 1796688488.3060222
   },
   {
    "id": 149,
@@ -551,8 +536,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/992823",
    "status": "alive",
    "admin_only": true,
-   "until": 1796714811.5460286,
-   "_unres_until": 1796579271.559589
+   "until": 1796714811.5460286
   },
   {
    "id": 153,
@@ -564,8 +548,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008,
-   "_unres_until": 1796579323.5260897
+   "until": 1796717116.78008
   },
   {
    "id": 154,
@@ -630,8 +613,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/994436",
    "status": "alive",
    "admin_only": true,
-   "until": 1796731737.1733944,
-   "_unres_until": 1796579272.5151043
+   "until": 1796731737.1733944
   },
   {
    "id": 173,
@@ -771,8 +753,7 @@
    "origin": "https://t.me/Trip_skanq/766638",
    "status": "alive",
    "admin_only": true,
-   "until": 1796749621.9264512,
-   "_unres_until": 1796579275.3108277
+   "until": 1796749621.9264512
   },
   {
    "id": 187,
@@ -916,8 +897,7 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150752",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765431.8473203,
-   "_unres_until": 1796579339.4048538
+   "until": 1796765431.8473203
   },
   {
    "id": 209,
@@ -929,8 +909,7 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150761",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765862.0499344,
-   "_unres_until": 1796579280.746683
+   "until": 1796765862.0499344
   },
   {
    "id": 210,
@@ -961,8 +940,7 @@
    "origin": "https://t.me/Trip_skanq/766700",
    "status": "alive",
    "admin_only": true,
-   "until": 1796766808.443941,
-   "_unres_until": 1796579333.1206565
+   "until": 1796766808.443941
   },
   {
    "id": 216,
@@ -1031,8 +1009,7 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2152294",
    "status": "alive",
    "admin_only": true,
-   "until": 1796803285.3732665,
-   "_unres_until": 1796579336.400416
+   "until": 1796803285.3732665
   },
   {
    "id": 226,
@@ -1062,8 +1039,7 @@
    "origin": "https://t.me/dkpaatvaers/434",
    "status": "alive",
    "admin_only": true,
-   "until": 1796804426.9533668,
-   "_unres_until": 1796579336.6900592
+   "until": 1796804426.9533668
   },
   {
    "id": 229,
@@ -1075,8 +1051,7 @@
    "origin": "https://t.me/Trip_skanq/766765",
    "status": "alive",
    "admin_only": true,
-   "until": 1796807255.6069508,
-   "_unres_until": 1796580003.9245644
+   "until": 1796807255.6069508
   },
   {
    "id": 231,
@@ -1088,8 +1063,7 @@
    "origin": "https://t.me/Trip_skanq/766780",
    "status": "alive",
    "admin_only": true,
-   "until": 1796812911.666156,
-   "_unres_until": 1796579335.576645
+   "until": 1796812911.666156
   },
   {
    "id": 232,
@@ -1138,8 +1112,7 @@
    "origin": "https://t.me/Trip_skanq/766782",
    "status": "alive",
    "admin_only": true,
-   "until": 1796816231.8753324,
-   "_unres_until": 1796579338.5124066
+   "until": 1796816231.8753324
   },
   {
    "id": 237,
@@ -1151,8 +1124,7 @@
    "origin": "https://t.me/Trip_skanq/766784",
    "status": "alive",
    "admin_only": true,
-   "until": 1796817670.4447918,
-   "_unres_until": 1796579337.8911867
+   "until": 1796817670.4447918
   },
   {
    "id": 238,
@@ -1164,8 +1136,7 @@
    "origin": "https://t.me/znakomstva_doneck_1ugansk/1162740",
    "status": "alive",
    "admin_only": true,
-   "until": 1796818348.1343176,
-   "_unres_until": 1796579340.012817
+   "until": 1796818348.1343176
   },
   {
    "id": 239,
@@ -1177,8 +1148,7 @@
    "origin": "https://t.me/Trip_skanq/766786",
    "status": "alive",
    "admin_only": true,
-   "until": 1796819195.545979,
-   "_unres_until": 1796579337.8685627
+   "until": 1796819195.545979
   },
   {
    "id": 241,
@@ -1370,8 +1340,7 @@
    "origin": "https://t.me/znakomstva1_Ldnr/4497428",
    "status": "alive",
    "admin_only": true,
-   "until": 1796834344.0918736,
-   "_unres_until": 1796579290.4988968
+   "until": 1796834344.0918736
   },
   {
    "id": 258,
@@ -1383,8 +1352,7 @@
    "origin": "https://t.me/Trip_skanq/766791",
    "status": "alive",
    "admin_only": true,
-   "until": 1796835413.2859042,
-   "_unres_until": 1796579874.9426239
+   "until": 1796835413.2859042
   },
   {
    "id": 259,
