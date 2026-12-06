@@ -260,7 +260,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344
+   "until": 1796676365.5308344,
+   "_unres_until": 1796562623.3046298
   },
   {
    "id": 124,
@@ -290,7 +291,7 @@
     "username": "pricekamsky",
     "title": "прайс"
    },
-   "last_ping": 1796555205.8080695,
+   "last_ping": 1796559019.207809,
    "strikes": 0
   },
   {
@@ -308,7 +309,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796555325.8170233,
+   "last_ping": 1796559019.207809,
    "strikes": 0
   },
   {
