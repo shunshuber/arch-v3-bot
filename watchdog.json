@@ -1,5 +1,5 @@
 {
- "seq": 231,
+ "seq": 232,
  "items": [
   {
    "id": 68,
@@ -1087,6 +1087,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796812911.666156
+  },
+  {
+   "id": 232,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "pvx_group",
+   "msg_id": 597497,
+   "raw": "https://t.me/pvx_group/597497",
+   "status": "alive",
+   "until": 1796813005.2960756
   }
  ],
  "dead": {
