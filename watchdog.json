@@ -1240,7 +1240,8 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796563230.9410574
+   "last_ping": 1796563332.5961206,
+   "silent": true
   }
  ],
  "dead": {
