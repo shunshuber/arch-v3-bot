@@ -673,5 +673,10 @@
   "ok": 62,
   "fail": 11,
   "last": 1796560513
+ },
+ "standstillpallubot": {
+  "ok": 17,
+  "fail": 19,
+  "last": 1796561652
  }
 }
