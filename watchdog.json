@@ -1,5 +1,5 @@
 {
- "seq": 251,
+ "seq": 252,
  "items": [
   {
    "id": 68,
@@ -1336,6 +1336,16 @@
     "title": "лудосы"
    },
    "last_ping": 1796568732.5092065
+  },
+  {
+   "id": 252,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "sherlocksearchhuesis_bot",
+   "msg_id": null,
+   "raw": "@sherlocksearchhuesis_bot",
+   "status": "alive",
+   "until": 1796828554.3656397
   }
  ],
  "dead": {
