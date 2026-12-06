@@ -1,5 +1,5 @@
 {
- "seq": 247,
+ "seq": 248,
  "items": [
   {
    "id": 68,
@@ -1277,6 +1277,16 @@
    "raw": "https://t.me/saddasd234/2",
    "status": "alive",
    "until": 1796825060.5269873
+  },
+  {
+   "id": 248,
+   "uid": 7132376484,
+   "kind": "entity",
+   "entity": "testingfgdsbot",
+   "msg_id": null,
+   "raw": "@testingfgdsbot",
+   "status": "alive",
+   "until": 1796826086.4063563
   }
  ],
  "dead": {
