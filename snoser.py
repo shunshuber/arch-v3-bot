@@ -11465,14 +11465,25 @@ METHOD_CAP_SEC = int(os.getenv("METHOD_CAP_SEC") or "900")
 SNOS_CAP_SEC = int(os.getenv("SNOS_CAP_SEC") or "900")
 # mail walks every inbox in chunks (190 letters, 8 sockets), it legitimately
 # needs longer than a session blast
-METHOD_CAPS = {"mail": 1800, "web": 1500, "telegraph": 1200, "dsa": 110,
-               "message": 120, "bot": 120, "account": 240,
-               "channel": 150, "combined": 180, "auto": 180,
+METHOD_CAPS = {"mail": 1800, "web": 1500, "telegraph": 1200, "dsa": 180,
+               "message": 360, "bot": 360, "account": 420,
+               "channel": 300, "combined": 360, "auto": 360,
                "universal": 1800}
 
 
 def method_cap(method: str) -> int:
     return int(METHOD_CAPS.get(method) or METHOD_CAP_SEC)
+
+
+class MethodTimeout(asyncio.TimeoutError):
+    """Wall clock hit: the screen and the log show a human line, not a
+    traceback. The old bare TimeoutError surfaced as
+    'TimeoutError: message: 120s cap' in the report details."""
+
+    def __init__(self, method: str, cap: int):
+        super().__init__(f"остановлено по таймауту {cap} с · {method}")
+        self.method = method
+        self.cap = cap
 
 
 async def _capped(method: str, coro, cap: int):
@@ -11492,7 +11503,7 @@ async def _capped(method: str, coro, cap: int):
             f"через {cap} сек — сессии или прокси не отвечают"])
     except Exception:
         pass
-    raise asyncio.TimeoutError(f"{method}: {cap}s cap")
+    raise MethodTimeout(method, cap)
 
 
 async def _stats_wrap(method: str, coro, cap: int, target: str):
@@ -11694,7 +11705,8 @@ async def _account_log_after(msg: Message, target: dict, task) -> None:
     except Exception as e:
         res = {"ok": 0, "fail": 1, "total": 1,
                "details": [{"name": "worker", "proxy": "-", "ok": False,
-                            "err": f"{type(e).__name__}: {e}"}]}
+                            "err": (str(e) if isinstance(e, asyncio.TimeoutError)
+                                    else f"{type(e).__name__}: {e}")}]}
     ok = int(res.get("ok") or 0)
     total = int(res.get("total") or 0)
     LOGS_DIR.mkdir(exist_ok=True)
@@ -12421,12 +12433,13 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
         log.error("report task cancelled by the wall clock")
         res = {"ok": 0, "fail": 1, "total": 1,
                "details": [{"name": "worker", "proxy": "-", "ok": False,
-                            "err": "остановлено по таймауту"}]}
+                            "err": f"остановлено по таймауту "
+                                   f"{method_cap(data['method'])} с"}]}
     except Exception as e:
         log.error("report task crashed: %s", e)
         res = {"ok": 0, "fail": 1, "total": 1,
                "details": [{"name": "worker", "proxy": "-",
-                            "ok": False, "err": f"{type(e).__name__}: {e}"}]}
+                            "ok": False, "err": str(e)}]}
     res.setdefault("details", [])
     ok = int(res.get("ok") or res.get("sent") or 0)
     total = int(res.get("total") or 1)
