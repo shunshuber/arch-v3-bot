@@ -30901,9 +30901,7 @@
   "first_seen": "2026-12-06T16:47:18",
   "last_seen": "2026-12-06T16:47:18",
   "ref_by": null,
-  "refs": [
-   6207449947
-  ],
+  "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
  },
@@ -30924,7 +30922,7 @@
   "name": "ant3s!",
   "first_seen": "2026-12-06T16:48:38",
   "last_seen": "2026-12-06T16:48:38",
-  "ref_by": 8406492501,
+  "ref_by": null,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
