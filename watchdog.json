@@ -739,7 +739,7 @@
     "type": "group",
     "title": "чат онлифанс"
    },
-   "last_ping": 1796524211.7362442
+   "last_ping": 1796540520.6595683
   },
   {
    "id": 182,
@@ -994,24 +994,6 @@
    "strikes": 0
   },
   {
-   "id": 220,
-   "uid": 8864452428,
-   "kind": "entity",
-   "entity": "znakomstva_vseyaNR",
-   "msg_id": 2150952,
-   "raw": "https://t.me/znakomstva_vseyaNR/2150952",
-   "status": "alive",
-   "until": 1796769401.404595,
-   "meta": {
-    "type": "group",
-    "id": 2406937554,
-    "username": "znakomstva_vseyaNR",
-    "title": "❤️‍🔥 ЗНАКОМСТВА 18+ ДОНЕЦК | ШАХТЕРСК | ГОРЛОВКА❤️‍🔥"
-   },
-   "last_ping": 1796525162.2012064,
-   "strikes": 1
-  },
-  {
    "id": 222,
    "uid": 8211945957,
    "kind": "entity",
@@ -1092,6 +1074,7 @@
   "entity:znakomstva_vseyanr:2150761": 1796506742.9847152,
   "entity:trip_skanq:766700": 1796508999.120778,
   "entity:znakomstva_doneck_1ugansk:1160988": 1796510308.243331,
-  "entity:trip_skanq:766707": 1796525342.2092423
+  "entity:trip_skanq:766707": 1796525342.2092423,
+  "entity:znakomstva_vseyanr:2150952": 1796540520.6595683
  }
 }
