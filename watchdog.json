@@ -37,7 +37,8 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657481.169819
+   "until": 1796657481.169819,
+   "_unres_until": 1796582191.9377015
   },
   {
    "id": 83,
@@ -120,7 +121,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819
+   "until": 1796670403.2483819,
+   "_unres_until": 1796582194.8583267
   },
   {
    "id": 103,
@@ -246,7 +248,7 @@
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
    "last_ping": 1796577756.8789334,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 119,
@@ -258,7 +260,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344
+   "until": 1796676365.5308344,
+   "_unres_until": 1796582191.8409507
   },
   {
    "id": 124,
@@ -627,7 +630,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/994436",
    "status": "alive",
    "admin_only": true,
-   "until": 1796731737.1733944
+   "until": 1796731737.1733944,
+   "_unres_until": 1796582197.2894228
   },
   {
    "id": 173,
@@ -912,7 +916,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150752",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765431.8473203
+   "until": 1796765431.8473203,
+   "_unres_until": 1796582201.9875386
   },
   {
    "id": 209,
@@ -956,7 +961,8 @@
    "origin": "https://t.me/Trip_skanq/766700",
    "status": "alive",
    "admin_only": true,
-   "until": 1796766808.443941
+   "until": 1796766808.443941,
+   "_unres_until": 1796582202.7918992
   },
   {
    "id": 216,
@@ -1025,7 +1031,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2152294",
    "status": "alive",
    "admin_only": true,
-   "until": 1796803285.3732665
+   "until": 1796803285.3732665,
+   "_unres_until": 1796582203.7759147
   },
   {
    "id": 226,
@@ -1055,7 +1062,8 @@
    "origin": "https://t.me/dkpaatvaers/434",
    "status": "alive",
    "admin_only": true,
-   "until": 1796804426.9533668
+   "until": 1796804426.9533668,
+   "_unres_until": 1796582205.4555485
   },
   {
    "id": 229,
@@ -1067,7 +1075,8 @@
    "origin": "https://t.me/Trip_skanq/766765",
    "status": "alive",
    "admin_only": true,
-   "until": 1796807255.6069508
+   "until": 1796807255.6069508,
+   "_unres_until": 1796582204.5620296
   },
   {
    "id": 231,
@@ -1079,7 +1088,8 @@
    "origin": "https://t.me/Trip_skanq/766780",
    "status": "alive",
    "admin_only": true,
-   "until": 1796812911.666156
+   "until": 1796812911.666156,
+   "_unres_until": 1796582206.6987607
   },
   {
    "id": 232,
@@ -1128,7 +1138,8 @@
    "origin": "https://t.me/Trip_skanq/766782",
    "status": "alive",
    "admin_only": true,
-   "until": 1796816231.8753324
+   "until": 1796816231.8753324,
+   "_unres_until": 1796582205.4546173
   },
   {
    "id": 237,
@@ -1140,7 +1151,8 @@
    "origin": "https://t.me/Trip_skanq/766784",
    "status": "alive",
    "admin_only": true,
-   "until": 1796817670.4447918
+   "until": 1796817670.4447918,
+   "_unres_until": 1796582205.5972319
   },
   {
    "id": 238,
@@ -1152,7 +1164,8 @@
    "origin": "https://t.me/znakomstva_doneck_1ugansk/1162740",
    "status": "alive",
    "admin_only": true,
-   "until": 1796818348.1343176
+   "until": 1796818348.1343176,
+   "_unres_until": 1796582206.132284
   },
   {
    "id": 239,
@@ -1164,7 +1177,8 @@
    "origin": "https://t.me/Trip_skanq/766786",
    "status": "alive",
    "admin_only": true,
-   "until": 1796819195.545979
+   "until": 1796819195.545979,
+   "_unres_until": 1796582206.2058802
   },
   {
    "id": 241,
@@ -1272,7 +1286,7 @@
     "username": "testingfgdsbot",
     "title": "Arch V3"
    },
-   "last_ping": 1796574590.80163
+   "last_ping": 1796578591.0296423
   },
   {
    "id": 249,
@@ -1356,7 +1370,8 @@
    "origin": "https://t.me/znakomstva1_Ldnr/4497428",
    "status": "alive",
    "admin_only": true,
-   "until": 1796834344.0918736
+   "until": 1796834344.0918736,
+   "_unres_until": 1796582207.8735318
   },
   {
    "id": 258,
@@ -1368,25 +1383,8 @@
    "origin": "https://t.me/Trip_skanq/766791",
    "status": "alive",
    "admin_only": true,
-   "until": 1796835413.2859042
-  },
-  {
-   "id": 259,
-   "uid": 6783917438,
-   "kind": "entity",
-   "entity": "Glaz_fsb7_bot",
-   "msg_id": null,
-   "raw": "@Glaz_fsb7_bot",
-   "status": "alive",
-   "until": 1796835492.2333891,
-   "meta": {
-    "type": "bot",
-    "id": 8315410834,
-    "username": "Glaz_fsb7_bot",
-    "title": "Glaz_fsb7"
-   },
-   "last_ping": 1796576317.087105,
-   "strikes": 1
+   "until": 1796835413.2859042,
+   "_unres_until": 1796582207.9495037
   },
   {
    "id": 260,
@@ -1396,7 +1394,14 @@
    "msg_id": 1003654,
    "raw": "https://t.me/chatik_dnr_lnr/1003654",
    "status": "alive",
-   "until": 1796837400.9555223
+   "until": 1796837400.9555223,
+   "meta": {
+    "type": "group",
+    "id": 4435385204,
+    "username": "chatik_dnr_lnr",
+    "title": "Знакомства Донецк Луганск Мариуполь"
+   },
+   "last_ping": 1796578591.0296423
   },
   {
    "id": 261,
@@ -1406,7 +1411,14 @@
    "msg_id": 766792,
    "raw": "https://t.me/Trip_skanq/766792",
    "status": "alive",
-   "until": 1796837603.008363
+   "until": 1796837603.008363,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796578591.0296423
   },
   {
    "id": 262,
@@ -1418,7 +1430,14 @@
    "origin": "https://t.me/Trip_skanq/766792",
    "status": "alive",
    "admin_only": true,
-   "until": 1796837650.941955
+   "until": 1796837650.941955,
+   "meta": {
+    "type": "account",
+    "id": 6422505097,
+    "username": "kiss_mypussy",
+    "title": "Кисуня"
+   },
+   "last_ping": 1796578591.0296423
   },
   {
    "id": 263,
@@ -1428,7 +1447,8 @@
    "msg_id": null,
    "raw": "@sigma737889899187_bot",
    "status": "alive",
-   "until": 1796837702.5983922
+   "until": 1796837702.5983922,
+   "strikes": 1
   }
  ],
  "dead": {
@@ -1504,6 +1524,7 @@
   "entity:sherlocksearchhuesis_bot:": 1796573930.7683523,
   "entity:znakomstva1_ldnr:4497428": 1796576317.087105,
   "entity:chatik_dnr_lnr:1003407": 1796577173.8134148,
-  "entity:trip_skanq:766791": 1796577816.8852856
+  "entity:trip_skanq:766791": 1796577816.8852856,
+  "entity:glaz_fsb7_bot:": 1796578591.0296423
  }
 }
