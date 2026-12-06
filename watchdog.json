@@ -615,8 +615,7 @@
    "until": 1796727667.4460692,
    "meta": {
     "type": "channel",
-    "title": "Avero Snos – работы",
-    "id": 5660878724
+    "title": "Avero Snos – работы"
    },
    "last_ping": 1796468567.651396,
    "silent": true
@@ -999,7 +998,7 @@
    },
    "last_ping": 1796515747.956261,
    "silent": true,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 224,
@@ -1191,7 +1190,8 @@
    "origin": "https://t.me/Trip_skanq/766786",
    "status": "alive",
    "admin_only": true,
-   "until": 1796819195.545979
+   "until": 1796819195.545979,
+   "_unres_until": 1796563719.0235777
   }
  ],
  "dead": {
