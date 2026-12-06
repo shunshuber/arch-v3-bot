@@ -1,5 +1,5 @@
 {
- "seq": 242,
+ "seq": 243,
  "items": [
   {
    "id": 68,
@@ -1211,6 +1211,16 @@
     "title": "𝘫𝘦𝘸³³³"
    },
    "last_ping": 1796561668.100429
+  },
+  {
+   "id": 243,
+   "uid": 6981088241,
+   "kind": "entity",
+   "entity": "phantomxfiles",
+   "msg_id": 25,
+   "raw": "https://t.me/phantomxfiles/25",
+   "status": "alive",
+   "until": 1796822199.1891549
   }
  ],
  "dead": {
