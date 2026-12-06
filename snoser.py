@@ -13571,20 +13571,25 @@ def set_referral(invitee, referrer_id: int) -> str | None:
     return "added"
 
 
-def grant_ref_bonus(referrer_id: int, days: int) -> tuple[str, str]:
-    """Add `days` to referrer subscription. Returns (state, until_str)."""
+def grant_sub_days(user_id: int, days: int, note: str = "") -> tuple[str, str]:
+    """Add `days` to a user's subscription. Returns (state, until_str)."""
     subs = load_subs()
-    rec = subs.setdefault(str(referrer_id), {})
+    rec = subs.setdefault(str(user_id), {})
     if rec.get("forever"):
         save_subs(subs)
-        return "forever", "\u043d\u0430\u0432\u0441\u0435\u0433\u0434\u0430"
+        return "forever", "навсегда"
     base = rec.get("until", 0)
     start = max(base, time.time())
     rec["until"] = start + days * 86400
     save_subs(subs)
-    persist_now("subs", f"ref bonus +{days}d for {referrer_id}")
+    persist_now("subs", f"{note or 'grant'} +{days}d for {user_id}")
     d = datetime.fromtimestamp(rec["until"]).strftime("%d.%m.%Y %H:%M")
     return "active", d
+
+
+def grant_ref_bonus(referrer_id: int, days: int) -> tuple[str, str]:
+    """Add `days` to referrer subscription. Returns (state, until_str)."""
+    return grant_sub_days(referrer_id, days, "ref bonus")
 
 
 def count_valid_refs(user_id: int) -> int:
@@ -16563,6 +16568,79 @@ async def fb_confirm(cb: CallbackQuery, state: FSMContext):
     await got_confirm(cb, state)
 
 
+# ── chat milestones: every 100th written message wins a day ──
+MILESTONE_CHAT_ID = int(os.getenv("MILESTONE_CHAT_ID") or "-1003978469714")
+MILESTONE_EVERY = int(os.getenv("MILESTONE_EVERY") or "100")
+MILESTONE_DAYS = int(os.getenv("MILESTONE_DAYS") or "1")
+MILESTONE_FILE = Path(__file__).parent / "milestones.json"
+
+
+def _milestones_load() -> dict:
+    try:
+        return json.loads(MILESTONE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _milestones_save(data: dict) -> None:
+    try:
+        tmp = MILESTONE_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                       encoding="utf-8")
+        tmp.replace(MILESTONE_FILE)
+    except Exception as e:
+        log.warning("milestones save: %s", e)
+
+
+def milestone_text(count: int, user, until: str) -> str:
+    name = html_mod.escape(user.full_name or user.username or str(user.id))
+    who = f'<a href="tg://user?id={user.id}">{name}</a>'
+    return (bq(f"<b>{NAME}</b>  🎉 юбилей чата")
+            + f"\n\n🏆 <b>Сообщение #{count}</b>\n"
+            + f"👤 Автор: {who}\n"
+            + f"🎁 Приз: подписка на <b>{MILESTONE_DAYS} день</b>\n"
+            + f"⏳ Активна до: <b>{until}</b>")
+
+
+async def _milestone_tick(msg: Message) -> None:
+    """Count one written message; grant and announce on every 100th."""
+    user = msg.from_user
+    if not user or user.is_bot or not (msg.text or msg.caption):
+        return
+    data = _milestones_load()
+    rec = data.setdefault(str(msg.chat.id), {"count": 0})
+    rec["count"] = int(rec.get("count") or 0) + 1
+    n = rec["count"]
+    _milestones_save(data)
+    if n % MILESTONE_EVERY:
+        return
+    state, until = grant_sub_days(user.id, MILESTONE_DAYS, "chat milestone")
+    if state == "forever":
+        until = "навсегда"
+    log.info("milestone %s in %s: %s", n, msg.chat.id, user.id)
+    try:
+        await msg.bot.send_message(
+            msg.chat.id, _cx(milestone_text(n, user, until)),
+            parse_mode=ParseMode.HTML)
+    except Exception as e:
+        log.warning("milestone announce: %s", e)
+    # a restart resumes from the boundary: no double grant, no drift
+    commit_file_to_repo("milestones.json", "milestones update")
+
+
+class _Milestones:
+    """Watches one chat and rewards every 100th written message."""
+
+    async def __call__(self, handler, event, data):
+        try:
+            msg = getattr(event, "message", None)
+            if msg and msg.chat and msg.chat.id == MILESTONE_CHAT_ID:
+                await _milestone_tick(msg)
+        except Exception as e:
+            log.warning("milestone: %s", e)
+        return await handler(event, data)
+
+
 class _SlowUpdate:
     """Log any update that holds the (sequential) update queue too long."""
 
@@ -16629,6 +16707,7 @@ async def main():
     # ── maintenance gate: boss only, everyone else gets the notice ──────
     dp.update.outer_middleware(_make_maintenance_gate())
     dp.update.outer_middleware(_SlowUpdate())
+    dp.update.outer_middleware(_Milestones())
     global _GHOST_ALIVE, _PAID_ALIVE
     _GHOST_ALIVE = await ghost_probe()
     if not _GHOST_ALIVE:
