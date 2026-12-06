@@ -1,5 +1,5 @@
 {
- "seq": 252,
+ "seq": 251,
  "items": [
   {
    "id": 68,
@@ -1328,19 +1328,14 @@
    "msg_id": 770405,
    "raw": "https://t.me/ludobudka_cc/770405",
    "status": "alive",
-   "until": 1796827896.9147024
-  },
-  {
-   "id": 252,
-   "uid": 6783917438,
-   "kind": "entity",
-   "entity": "IMrkt1",
-   "msg_id": null,
-   "raw": "@IMrkt1",
-   "origin": "https://t.me/ludobudka_cc/770405",
-   "status": "alive",
-   "admin_only": true,
-   "until": 1796827945.2835057
+   "until": 1796827896.9147024,
+   "meta": {
+    "type": "group",
+    "id": 2417567823,
+    "username": "ludobudka_cc",
+    "title": "лудосы"
+   },
+   "last_ping": 1796568732.5092065
   }
  ],
  "dead": {
