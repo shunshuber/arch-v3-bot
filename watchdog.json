@@ -976,24 +976,6 @@
    "strikes": 0
   },
   {
-   "id": 217,
-   "uid": 6783917438,
-   "kind": "entity",
-   "entity": "quengIC",
-   "msg_id": 1003276,
-   "raw": "https://t.me/quengIC/1003276",
-   "status": "alive",
-   "until": 1796767444.9312806,
-   "meta": {
-    "type": "group",
-    "id": 1079542871,
-    "username": "quengIC",
-    "title": "QUENG.ORG | I.C"
-   },
-   "last_ping": 1796523176.2901194,
-   "strikes": 1
-  },
-  {
    "id": 222,
    "uid": 8211945957,
    "kind": "entity",
@@ -1075,6 +1057,7 @@
   "entity:trip_skanq:766700": 1796508999.120778,
   "entity:znakomstva_doneck_1ugansk:1160988": 1796510308.243331,
   "entity:trip_skanq:766707": 1796525342.2092423,
-  "entity:znakomstva_vseyanr:2150952": 1796540520.6595683
+  "entity:znakomstva_vseyanr:2150952": 1796540520.6595683,
+  "entity:quengic:1003276": 1796541073.5636826
  }
 }
