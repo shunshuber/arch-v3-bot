@@ -309,7 +309,7 @@
     "username": "tyva_2",
     "title": "Тывалар бис🤙"
    },
-   "last_ping": 1796551693.275598,
+   "last_ping": 1796555325.8170233,
    "strikes": 0
   },
   {
@@ -903,7 +903,7 @@
     "username": "figpro_bot",
     "title": "pro bif"
    },
-   "last_ping": 1796551615.2619867
+   "last_ping": 1796555325.8170233
   },
   {
    "id": 207,
@@ -961,7 +961,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796766808.443941,
-   "_unres_until": 1796555278.3521078
+   "_unres_until": 1796558936.284999
   },
   {
    "id": 216,
@@ -1060,8 +1060,7 @@
    "origin": "https://t.me/dkpaatvaers/434",
    "status": "alive",
    "admin_only": true,
-   "until": 1796804426.9533668,
-   "_unres_until": 1796555269.881013
+   "until": 1796804426.9533668
   },
   {
    "id": 229,
