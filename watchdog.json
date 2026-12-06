@@ -444,7 +444,7 @@
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
    "last_ping": 1796547713.2989993,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 143,
@@ -1067,7 +1067,8 @@
    "origin": "https://t.me/Trip_skanq/766765",
    "status": "alive",
    "admin_only": true,
-   "until": 1796807255.6069508
+   "until": 1796807255.6069508,
+   "_unres_until": 1796551760.8529854
   }
  ],
  "dead": {
