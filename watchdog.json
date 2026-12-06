@@ -1223,7 +1223,14 @@
    "origin": "https://t.me/phantomxfiles/25",
    "status": "alive",
    "admin_only": true,
-   "until": 1796822368.3209736
+   "until": 1796822368.3209736,
+   "meta": {
+    "type": "channel",
+    "id": 4367739391,
+    "username": "phantomxfiles",
+    "title": "🚩 𝐏𝐇𝐀𝐍𝐓𝐎𝐌 𝐗 𝐅𝐈𝐋𝐄𝐒"
+   },
+   "last_ping": 1796563437.9561346
   },
   {
    "id": 244,
