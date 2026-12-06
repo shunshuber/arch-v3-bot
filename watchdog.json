@@ -848,7 +848,7 @@
     "title": "Jsjs"
    },
    "last_ping": 1796551475.8147538,
-   "strikes": 1,
+   "strikes": 0,
    "silent": true
   },
   {
@@ -949,7 +949,7 @@
    },
    "last_ping": 1796551473.6773179,
    "silent": true,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 213,
@@ -1341,7 +1341,7 @@
    },
    "last_ping": 1796572389.2877016,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 253,
