@@ -1414,28 +1414,46 @@ def _next_live_proxy(current) -> tuple | None:
     return random.choice(pool) if pool else None
 
 
+async def _swap_client_proxy(client, current=None) -> bool:
+    """Move this already-connected client to another live exit. set_proxy()
+    alone is not enough for Telethon: the transport must be rebuilt, or the
+    next request still rides the dark IP."""
+    cur = current if current is not None else getattr(client, "_proxy", None)
+    alt = _next_live_proxy(cur)
+    if alt is None:
+        return False
+    _px_punish(cur)
+    try:
+        await client.disconnect()
+    except Exception:
+        pass
+    try:
+        client.set_proxy(alt)
+        await _connect_safe(client, timeout=6)
+        ok = bool(await client.is_user_authorized())
+        log.info("client moved to another proxy: %s",
+                 proxy_to_url(alt).rsplit("@", 1)[-1])
+        return ok
+    except Exception as e:
+        log.debug("proxy swap failed: %s", e)
+        return False
+
+
 async def _resolve_entity(client, target, tries: int = 2):
-    """get_entity with a deadline and one proxy switch: a slow IP must not
-    read as a missing target or eat the method's wall clock."""
+    """get_entity with a deadline. A timeout OR a failed lookup moves the
+    client to another live proxy and reconnects before the next try — a dark
+    pin must not read as 'target not found' for a whole session."""
     last = None
     for i in range(tries):
         try:
             return await asyncio.wait_for(client.get_entity(target),
                                           timeout=REPORT_ENTITY_SEC)
-        except asyncio.TimeoutError as e:
+        except (asyncio.TimeoutError, ValueError) as e:
             last = e
             if i + 1 >= tries:
                 break
-            cur = getattr(client, "_proxy", None)
-            _px_punish(cur)
-            alt = _next_live_proxy(cur)
-            if alt is not None:
-                try:
-                    client.set_proxy(alt)
-                    log.info("entity timeout, retry on another proxy")
-                except Exception:
-                    pass
-            await asyncio.sleep(0.5)
+            if not await _swap_client_proxy(client):
+                await asyncio.sleep(0.4)
     raise last
 
 
@@ -1654,7 +1672,8 @@ async def push_send_log(title: str, lines: list[str],
         return
     head = (bq(f"<b>{NAME}</b>  \u2014  \U0001f4e4 {html_mod.escape(title)}")
             + f"\n\U0001f465 {html_mod.escape(get_current_user())}\n")
-    # tally real result rows and pin the summary to the very end of the log
+    # tally per target, not across the whole log: one global "successful"
+    # number cannot be tied to a specific goal in a multi-target log
     lines = list(lines)
     ok_n = sum(1 for ln in lines if str(ln).startswith("\u2705 "))
     bad_n = sum(1 for ln in lines if str(ln).startswith("\u274c "))
@@ -1663,9 +1682,30 @@ async def push_send_log(title: str, lines: list[str],
         # letters, so the caller passes the real send counts instead
         lines += ["", f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {tally[0]}",
                   f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {tally[1]}"]
-    elif ok_n or bad_n:
-        lines += ["", f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok_n}",
-                  f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {bad_n}"]
+    else:
+        blocks, cur = [], None
+        for ln in lines:
+            if str(ln).startswith("\U0001f3af"):
+                if cur is not None:
+                    blocks.append(cur)
+                cur = [ln, 0, 0]
+            elif cur is not None:
+                if str(ln).startswith("\u2705 "):
+                    cur[1] += 1
+                elif str(ln).startswith("\u274c "):
+                    cur[2] += 1
+        if cur is not None:
+            blocks.append(cur)
+        if len(blocks) == 1:
+            lines += ["", f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {blocks[0][1]}",
+                      f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {blocks[0][2]}"]
+        elif blocks:
+            lines += [""]
+            for head_line, okc, badc in blocks:
+                lines.append(f"{head_line} → \U0001f7e2 {okc} · \U0001f534 {badc}")
+        elif ok_n or bad_n:
+            lines += ["", f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok_n}",
+                      f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {bad_n}"]
     # pack rows into <=4000-char messages, header carried by the first chunk
     safe = [ln if len(ln) <= 3990 else ln[:3990] + "\u2026" for ln in lines]
     chunks, cur = [], head
@@ -1974,15 +2014,46 @@ async def _walk_report(
 async def _walk_bounded(client, peer, msg_ids: list[int],
                         reason_key: str, body: str,
                         timeout: float = REPORT_WALK_SEC) -> tuple[bool, str]:
-    """One report walk with a hard deadline. A dead proxy could burn six
-    12s request timeouts inside a single session and hold its batch open
-    for a minute; the method only needs the first two or three fast steps."""
+    """Hard deadline with one proxy swap. A timed-out session used to be
+    written off; now it moves to another exit, reconnects and sends again."""
     try:
         return await asyncio.wait_for(
             _walk_report(client, peer, msg_ids, reason_key, body),
             timeout=timeout)
     except asyncio.TimeoutError:
-        return False, f"walk timeout {int(timeout)}s"
+        cur = getattr(client, "_proxy", None)
+        if not await _swap_client_proxy(client, cur):
+            return False, f"walk timeout {int(timeout)}s"
+        try:
+            return await asyncio.wait_for(
+                _walk_report(client, peer, msg_ids, reason_key, body),
+                timeout=timeout)
+        except asyncio.TimeoutError:
+            return False, f"walk timeout {int(timeout)}s (2nd proxy)"
+        except Exception as e:
+            return False, f"walk retry {type(e).__name__}: {str(e)[:80]}"
+
+
+async def _report_peer_request(client, peer, reason_cls, body: str,
+                               target, timeout: float = REPORT_WALK_SEC,
+                               proxy=None) -> tuple[bool, str]:
+    """One reportPeer call with a proxy-swap retry on timeout."""
+    try:
+        await asyncio.wait_for(client(ReportPeerRequest(
+            peer=peer, reason=reason_cls(), message=body)), timeout)
+        return True, ""
+    except asyncio.TimeoutError:
+        if not await _swap_client_proxy(client, proxy):
+            return False, f"report timeout {int(timeout)}s"
+        try:
+            fresh = await _resolve_entity(client, target, tries=1)
+            await asyncio.wait_for(client(ReportPeerRequest(
+                peer=fresh, reason=reason_cls(), message=body)), timeout)
+            return True, ""
+        except asyncio.TimeoutError:
+            return False, f"report timeout {int(timeout)}s (2nd proxy)"
+        except Exception as e:
+            return False, f"report retry {type(e).__name__}: {str(e)[:80]}"
 
 
 # backward-compat alias used by callers that haven't been updated yet
@@ -3763,24 +3834,15 @@ async def fire_bot_reports(target_entity: str, reason_key: str,
                 except asyncio.TimeoutError:
                     return (name, px_name, False,
                             f"entity timeout {REPORT_ENTITY_SEC}s")
-                try:
-                    await asyncio.wait_for(
-                        client(ReportPeerRequest(
-                            peer=entity,
-                            reason=reason_cls(),
-                            message=payload,
-                        )),
-                        timeout=REPORT_WALK_SEC)
-                    ok, err = True, ""
-                except asyncio.TimeoutError:
-                    ok, err = False, f"report timeout {REPORT_WALK_SEC}s"
-                except Exception as e:
+                ok, err = await _report_peer_request(
+                    client, entity, reason_cls, payload, target_entity,
+                    proxy=proxy)
+                if not ok and "timeout" not in err:
                     ok, err = await _walk_bounded(
                         client, entity, [], rk, payload)
                     if not ok:
-                        err = f"{type(e).__name__}: {e}"
-                        if _classify_report_error(e) == "flood":
-                            _session_punish(name, str(e), "flood")
+                        if "flood" in err.lower():
+                            _session_punish(name, err, "flood")
                 # account strike: official client pairs the complaint with a
                 # block — the signal is weaker without it
                 try:
@@ -4601,9 +4663,17 @@ async def fire_account_strike(
                         if not await client.is_user_authorized():
                             return "not authorized"
                         peer = await _resolve_entity(client, target_entity)
-                        await client(ReportPeerRequest(
-                            peer=peer, reason=reason_cls(), message=body))
-                        await client(BlockRequest(id=peer))
+                        sent, why = await _report_peer_request(
+                            client, peer, reason_cls, body, target_entity,
+                            proxy=proxy)
+                        if not sent:
+                            return why
+                        try:
+                            await asyncio.wait_for(
+                                client(BlockRequest(id=peer)),
+                                timeout=REPORT_BLOCK_SEC)
+                        except Exception:
+                            pass
                         return ""
 
                     try:
@@ -4806,7 +4876,17 @@ async def fire_auto(
     tasks = []
     chosen = []
 
-    if tgt_type in ("channel", "group"):
+    if msg_id:
+        # A link to a single post is a report on THAT post, not on the whole
+        # group. The scout still sees a channel — it must not override the
+        # explicit /<msg> in the link.
+        tasks.append(fire_message_reports(
+            target_entity, comment, msg_id, variants, rk))
+        chosen.append("message")
+        msg_ids = []
+        tgt_type = f"{tgt_type}:post"
+
+    elif tgt_type in ("channel", "group"):
         if msg_ids:
             tasks.append(fire_combined(
                 target_entity, comment, rk,
@@ -4814,7 +4894,7 @@ async def fire_auto(
             chosen.append("combined")
         else:
             tasks.append(fire_channel_reports(
-                target_entity, rk, comment, msg_id, variants))
+                target_entity, rk, comment, None, variants))
             chosen.append("channel")
 
     elif tgt_type == "user":
@@ -5040,14 +5120,12 @@ async def fire_combined(
                     last = err1
 
                 # сигнал 2: account.reportPeer (аккаунт)
-                try:
-                    await asyncio.wait_for(
-                        client(ReportPeerRequest(
-                            peer=peer, reason=acct_cls(), message=body)),
-                        timeout=REPORT_WALK_SEC)
+                ok2, err2 = await _report_peer_request(
+                    client, peer, acct_cls, body, target_entity, proxy=proxy)
+                if ok2:
                     signals += 1
-                except Exception as e2:
-                    last = last or f"acct: {type(e2).__name__}"
+                else:
+                    last = last or f"acct: {err2}"
 
                 # сигнал 3: contacts.block
                 try:
@@ -11916,29 +11994,21 @@ async def got_target(msg: Message, state: FSMContext):
         return
     if _m == "bot":
         rk = (await state.get_data()).get("reason") or "personal"
-        if rk == "other":
-            await state.update_data(target=target, variants=None)
-            await msg.answer(_cx(
-                bq(f"<b>{NAME}</b>  —  ✍️ Свой текст")
-                + "\n\nПришли текст жалобы на бота одним сообщением — "
-                  "он уйдёт как есть, без шаблона."
-                + "\n\nИли оставь стандартный текст кнопкой ниже."),
-                parse_mode=ParseMode.HTML,
-                reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                    [_btn(text="Оставить шаблон",
-                                          callback_data="skip_comment")],
-                    [_btn(
-                        text="⬅️ Назад", callback_data="back:reasons")],
-                ]))
-            await state.set_state(Report.comment)
-            return
-        text = bot_reason_text(rk)
-        await state.update_data(target=target, comment=text,
-                                variants=[text])
-        data = await state.get_data()
-        await msg.answer(_cx(summary_text(data)), parse_mode=ParseMode.HTML,
-                         reply_markup=kb_confirm())
-        await state.set_state(Report.confirm)
+        tpl = bot_reason_text(rk)
+        # the choice is offered for EVERY reason, not only "other"
+        await state.update_data(target=target, comment=tpl, variants=[tpl])
+        await msg.answer(_cx(
+            bq(f"<b>{NAME}</b>  —  \U0001f916 Bot")
+            + f"\n\n\U0001f4c4 <b>Шаблон:</b> <i>{html_mod.escape(tpl[:180])}</i>"
+            + "\n\n✍️ Свой текст — напиши жалобу сам, "
+              "или оставь готовый шаблон кнопкой ниже."),
+            parse_mode=ParseMode.HTML,
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+                [_btn(text="\U0001f4c4 Шаблон", callback_data="bot:tpl"),
+                 _btn(text="\u270d️ Свой текст", callback_data="cmt:custom")],
+                [_btn(text="\u2b05️ Назад", callback_data="back:reasons")],
+            ]))
+        await state.set_state(Report.comment)
         return
     if _m == "universal":
         if not (msg.from_user and user_is_admin(msg.from_user.id)):
@@ -12230,6 +12300,20 @@ async def cmt_custom(cb: CallbackQuery, state: FSMContext):
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [_btn(text="⬅️ Назад", callback_data="cmt:menu")],
         ]))
+    await cb.answer()
+
+
+@router.callback_query(Report.comment, F.data == "bot:tpl")
+async def bot_template(cb: CallbackQuery, state: FSMContext):
+    """Bot method: keep the reason's template instead of writing own text."""
+    data = await state.get_data()
+    rk = data.get("reason") or "personal"
+    tpl = bot_reason_text(rk)
+    await state.update_data(comment=tpl, variants=[tpl])
+    data = await state.get_data()
+    await safe_edit(cb.message, _cx(summary_text(data)),
+                    parse_mode=ParseMode.HTML, reply_markup=kb_confirm())
+    await state.set_state(Report.confirm)
     await cb.answer()
 
 
@@ -14916,7 +15000,7 @@ async def menu_subs(cb: CallbackQuery, state: FSMContext):
     await sub_shop(cb, state)
 # ── stale ───────────────────────────────────────────────
 _REPORT_CB_RE = re.compile(
-    r"^(method:[a-z]+|reason:[a-z_]+|cmt:(auto|custom|back)|skip_comment|confirm:(yes|no))$")
+    r"^(method:[a-z]+|reason:[a-z_]+|cmt:(auto|custom|back)|bot:tpl|skip_comment|confirm:(yes|no))$")
 
 
 def _fsm_state_str(v) -> str:
@@ -15857,11 +15941,54 @@ def _load_mono() -> dict:
 
 
 _MONO_EMOJI = _load_mono()
+
+# Only our own artwork may reach a screen. The legacy tgmacicons ids were
+# harvested from someone else's pack; legacy glyphs get an id from the mono
+# neighbour below so no button or line silently renders foreign artwork.
+# Flags are deliberately absent: they stay plain Unicode.
+_ALIAS_GLYPH = {
+    "🪞": "👻", "🔐": "🔒", "✍": "✏️", "📨": "✉️", "🔍": "🔎",
+    "🧬": "🧾", "🏦": "💳", "👥": "👤", "📋": "🧾", "📥": "📦",
+    "📲": "📱", "🎉": "🏅", "💀": "👻", "📡": "📣", "🔌": "⚙️",
+    "🧷": "🔗", "⏱": "⏳", "❎": "❌", "🔪": "⛔", "🛠": "⚙️",
+    "🩺": "💊", "©": "📄", "№": "🧾", "☀": "⭐️", "☁": "⚪",
+    "✓": "✅", "❓": "❗", "❤": "💋", "⬆": "↗️", "⬇": "↗️",
+    "🎖": "🏅", "🎭": "👤", "💡": "⭐️", "💥": "💢", "💸": "💰",
+    "📈": "📊", "📎": "🔗", "📤": "📦", "📧": "✉️", "🔔": "📣",
+    "🔞": "⛔", "🔥": "💢", "🖼": "📄", "🚨": "⚠️", "🛰": "📣",
+    "🥇": "🏅", "🥈": "🏅", "🥉": "🏅", "⌛": "⏳", "⏰": "⏳",
+    "⏸": "⏭", "▶": "➡️", "◀": "⬅️", "☄": "🚀", "⚰": "👻",
+    "✗": "❌", "✨": "⭐️", "❄": "⚪", "🆒": "✅", "🆓": "✅",
+    "🆔": "🧾", "🆕": "➕", "🌈": "🌍", "🌙": "⏳", "🌟": "⭐️",
+    "🎊": "🏅", "🎙": "📣", "🎤": "📣", "🎮": "🎲", "🎵": "🎲",
+    "🎶": "🎲", "🏛": "🌍", "🏠": "🌍", "👍": "✅", "👎": "❌",
+    "💕": "💋", "💣": "💢", "💭": "💬", "💯": "🏅", "💱": "💰",
+    "💲": "💰", "💵": "💰", "💶": "💰", "💷": "💰", "📉": "📊",
+    "📌": "🔖", "📍": "🔖", "📕": "📄", "📖": "📄", "📚": "📄",
+    "📟": "📱", "📩": "✉️", "📫": "✉️", "🔈": "📣", "🔊": "📣",
+    "🔑": "🔒", "🔘": "⚪", "🔜": "⏭", "🔝": "↗️", "🔧": "⚙️",
+    "🔻": "⛔", "🕐": "🕒", "🕯": "⏳", "🖇": "🔗", "🖊": "✏️",
+    "🖥": "💻", "🗜": "⚙️", "🗣": "📣", "🗺": "🌍", "🙂": "👤",
+    "🙃": "👤", "🚩": "🚫", "🛍": "🎁", "🤡": "🤖", "🤫": "🤖",
+    "🥸": "🤖", "🧝": "👤", "🧰": "⚙️", "🧿": "🛡", "ℹ": "🧾",
+    "↔": "🔁", "⏲": "⏳", "⚽": "🎲", "⛓": "🔗", "✈": "🚀",
+    "✋": "👤", "🎟": "🎟", "⚡️": "⚡", "⛔️": "⛔", "❗️": "❗",
+}
+
+# rebuild: a foreign id never survives, whatever the old pack had
+_CUSTOM_EMOJI = {}
+for _glyph, _target in _ALIAS_GLYPH.items():
+    _id = (_MONO_EMOJI.get(_target)
+           or _MONO_EMOJI.get(_target.replace("\ufe0f", "")))
+    if not _id:
+        continue
+    _CUSTOM_EMOJI[_glyph] = _id
+    _CUSTOM_EMOJI.setdefault(_glyph + "\ufe0f", _id)
 for _k, _v in _MONO_EMOJI.items():
     _CUSTOM_EMOJI[_k] = _v
     _bare = _k.replace("\ufe0f", "")
     if _bare:
-        _CUSTOM_EMOJI[_bare] = _v
+        _CUSTOM_EMOJI.setdefault(_bare, _v)
 
 
 def _cx(text: str, html: bool = True) -> str:
