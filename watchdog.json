@@ -1123,7 +1123,8 @@
     "username": "rasko_vasa",
     "title": "🐾 Vasyl"
    },
-   "last_ping": 1796565391.1202774
+   "last_ping": 1796565391.1202774,
+   "strikes": 1
   },
   {
    "id": 235,
@@ -1230,7 +1231,7 @@
     "username": "phantomxfiles",
     "title": "🚩 𝐏𝐇𝐀𝐍𝐓𝐎𝐌 𝐗 𝐅𝐈𝐋𝐄𝐒"
    },
-   "last_ping": 1796563437.9561346
+   "last_ping": 1796567748.7400444
   },
   {
    "id": 244,
@@ -1268,17 +1269,6 @@
    "last_ping": 1796564398.0100076
   },
   {
-   "id": 247,
-   "uid": 6981088241,
-   "kind": "entity",
-   "entity": "saddasd234",
-   "msg_id": 2,
-   "raw": "https://t.me/saddasd234/2",
-   "status": "alive",
-   "until": 1796825060.5269873,
-   "strikes": 1
-  },
-  {
    "id": 248,
    "uid": 7132376484,
    "kind": "entity",
@@ -1303,7 +1293,14 @@
    "msg_id": null,
    "raw": "@bezopasnosnos_bot",
    "status": "alive",
-   "until": 1796826768.2207003
+   "until": 1796826768.2207003,
+   "meta": {
+    "type": "bot",
+    "id": 8675207849,
+    "username": "bezopasnosnos_bot",
+    "title": "snoser"
+   },
+   "last_ping": 1796567748.7400444
   }
  ],
  "dead": {
@@ -1374,6 +1371,7 @@
   "entity:ttyoumirors_robot:": 1796546070.7357886,
   "entity:trip_skanq:766782": 1796559759.9548104,
   "entity:trip_skanq:766787": 1796561728.1014395,
-  "entity:trip_skanq:766784": 1796561788.1043873
+  "entity:trip_skanq:766784": 1796561788.1043873,
+  "entity:saddasd234:2": 1796567748.7400444
  }
 }
