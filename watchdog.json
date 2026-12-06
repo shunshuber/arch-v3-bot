@@ -993,23 +993,6 @@
    },
    "last_ping": 1796515747.956261,
    "silent": true
-  },
-  {
-   "id": 223,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "chatdemas",
-   "msg_id": 3959314,
-   "raw": "https://t.me/chatdemas/3959314",
-   "status": "alive",
-   "until": 1796802670.6859798,
-   "meta": {
-    "type": "group",
-    "id": 2423627521,
-    "username": "chatdemas",
-    "title": "Чат 💬 The Strongest Battlegrounds"
-   },
-   "last_ping": 1796543473.649036
   }
  ],
  "dead": {
