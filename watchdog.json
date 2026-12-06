@@ -1,5 +1,5 @@
 {
- "seq": 253,
+ "seq": 254,
  "items": [
   {
    "id": 68,
@@ -1357,6 +1357,16 @@
     "title": "Семен"
    },
    "last_ping": 1796573267.016882
+  },
+  {
+   "id": 254,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "znakomstva1_Ldnr",
+   "msg_id": 4497428,
+   "raw": "https://t.me/znakomstva1_Ldnr/4497428",
+   "status": "alive",
+   "until": 1796834056.1666462
   }
  ],
  "dead": {
