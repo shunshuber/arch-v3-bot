@@ -16592,13 +16592,12 @@ def _milestones_save(data: dict) -> None:
         log.warning("milestones save: %s", e)
 
 
-def milestone_text(count: int, user, until: str) -> str:
+def milestone_text(user, until: str) -> str:
     name = html_mod.escape(user.full_name or user.username or str(user.id))
     who = f'<a href="tg://user?id={user.id}">{name}</a>'
-    return (bq(f"<b>{NAME}</b>  🎉 юбилей чата")
-            + f"\n\n🏆 <b>Сообщение #{count}</b>\n"
-            + f"👤 Автор: {who}\n"
-            + f"🎁 Приз: подписка на <b>{MILESTONE_DAYS} день</b>\n"
+    return (bq(f"<b>{NAME}</b>  🎉")
+            + f"\n\n🎉 {who}, у тебя теперь есть подписка "
+            + f"на <b>{MILESTONE_DAYS} день</b>!\n"
             + f"⏳ Активна до: <b>{until}</b>")
 
 
@@ -16620,7 +16619,7 @@ async def _milestone_tick(msg: Message) -> None:
     log.info("milestone %s in %s: %s", n, msg.chat.id, user.id)
     try:
         await msg.bot.send_message(
-            msg.chat.id, _cx(milestone_text(n, user, until)),
+            msg.chat.id, _cx(milestone_text(user, until)),
             parse_mode=ParseMode.HTML)
     except Exception as e:
         log.warning("milestone announce: %s", e)
