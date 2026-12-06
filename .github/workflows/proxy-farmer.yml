@@ -55,4 +55,12 @@ jobs:
           git add proxies.txt
           git diff --cached --quiet && { echo "pool unchanged"; exit 0; }
           git commit -m "pool: refresh free proxies"
-          git push
+          # the live bot commits to main every few minutes: rebase and retry,
+          # keeping the freshly harvested pool on a proxies.txt conflict
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs origin main || { git rebase --abort || true; sleep 10; continue; }
+            git push && exit 0
+            sleep 10
+          done
+          echo "pool push lost the race; the file stays as the bot has it"
+          exit 0
