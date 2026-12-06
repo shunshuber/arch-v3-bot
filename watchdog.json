@@ -1449,7 +1449,14 @@
    "raw": "@sigma737889899187_bot",
    "status": "alive",
    "until": 1796837702.5983922,
-   "strikes": 1
+   "strikes": 0,
+   "meta": {
+    "type": "bot",
+    "id": 8004436966,
+    "username": "sigma737889899187_bot",
+    "title": "ПРОБИВ"
+   },
+   "last_ping": 1796578651.031686
   }
  ],
  "dead": {
