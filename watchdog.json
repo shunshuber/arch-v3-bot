@@ -166,7 +166,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990135",
    "status": "alive",
    "admin_only": true,
-   "until": 1796672335.334809
+   "until": 1796672335.334809,
+   "_unres_until": 1796555168.800571
   },
   {
    "id": 109,
@@ -228,7 +229,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796675480.5172296
+   "until": 1796675480.5172296,
+   "_unres_until": 1796555157.466814
   },
   {
    "id": 117,
@@ -245,7 +247,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796547713.2989993,
+   "last_ping": 1796551555.261276,
    "strikes": 0
   },
   {
@@ -258,7 +260,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344
+   "until": 1796676365.5308344,
+   "_unres_until": 1796555160.3481734
   },
   {
    "id": 124,
@@ -270,7 +273,8 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243
+   "until": 1796676948.093243,
+   "_unres_until": 1796555172.7389824
   },
   {
    "id": 127,
@@ -287,7 +291,7 @@
     "username": "pricekamsky",
     "title": "прайс"
    },
-   "last_ping": 1796547713.2989993,
+   "last_ping": 1796551555.261276,
    "strikes": 0
   },
   {
