@@ -11,7 +11,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2144149",
    "status": "alive",
    "admin_only": true,
-   "until": 1796649138.273339
+   "until": 1796649138.273339,
+   "_unres_until": 1796562410.6729894
   },
   {
    "id": 75,
@@ -133,7 +134,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670538.5298982
+   "until": 1796670538.5298982,
+   "_unres_until": 1796562399.9349658
   },
   {
    "id": 105,
@@ -164,7 +166,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990135",
    "status": "alive",
    "admin_only": true,
-   "until": 1796672335.334809
+   "until": 1796672335.334809,
+   "_unres_until": 1796562377.3625684
   },
   {
    "id": 109,
@@ -194,7 +197,7 @@
     "username": "MKTTHETRIGGER",
     "title": "МКТ (THE TRIGGER)"
    },
-   "last_ping": 1796555145.8046794,
+   "last_ping": 1796558771.469507,
    "strikes": 0
   },
   {
