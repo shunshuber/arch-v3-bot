@@ -670,7 +670,7 @@
     "title": "Liquidation"
    },
    "last_ping": 1796570134.8658655,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 175,
@@ -1019,7 +1019,7 @@
    },
    "last_ping": 1796544123.317269,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 225,
