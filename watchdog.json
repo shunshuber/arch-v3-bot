@@ -329,7 +329,7 @@
     "username": "Ebalo_ofni_pensia1",
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -368,7 +368,7 @@
     "username": "Akana_47",
     "title": "Aƙαɳα 47 "
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -386,7 +386,7 @@
     "username": "parliament2033",
     "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -406,7 +406,7 @@
     "username": "triperdix",
     "title": "ᴩᴇᴧиᴦионный || ᴨᴄихоз"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -456,7 +456,8 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683180.051076
+   "until": 1796683180.051076,
+   "_unres_until": 1796562822.7778358
   },
   {
    "id": 145,
@@ -550,7 +551,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/992823",
    "status": "alive",
    "admin_only": true,
-   "until": 1796714811.5460286
+   "until": 1796714811.5460286,
+   "_unres_until": 1796562822.0916185
   },
   {
    "id": 153,
@@ -562,7 +564,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008
+   "until": 1796717116.78008,
+   "_unres_until": 1796562810.9018602
   },
   {
    "id": 154,
@@ -598,7 +601,7 @@
     "username": "Vaszjdoep_bot",
     "title": "Вася"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -628,7 +631,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/994436",
    "status": "alive",
    "admin_only": true,
-   "until": 1796731737.1733944
+   "until": 1796731737.1733944,
+   "_unres_until": 1796562818.7836976
   },
   {
    "id": 173,
@@ -703,7 +707,7 @@
     "username": "shop_otretsalowa",
     "title": "Shop otretsalowa"
    },
-   "last_ping": 1796555265.8113081
+   "last_ping": 1796559199.2148433
   },
   {
    "id": 179,
@@ -720,7 +724,7 @@
     "username": "ppprooobbiiivvv877_bot",
     "title": "probivvv"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -754,7 +758,7 @@
     "username": "Jdigeuefru3_bot",
     "title": "Sherlokik"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -767,7 +771,8 @@
    "origin": "https://t.me/Trip_skanq/766638",
    "status": "alive",
    "admin_only": true,
-   "until": 1796749621.9264512
+   "until": 1796749621.9264512,
+   "_unres_until": 1796562823.2723162
   },
   {
    "id": 187,
@@ -880,7 +885,7 @@
     "username": "spletnimur1",
     "title": "сплетни МУРОМА"
    },
-   "last_ping": 1796555265.8113081,
+   "last_ping": 1796559199.2148433,
    "strikes": 0
   },
   {
@@ -898,7 +903,7 @@
     "username": "figpro_bot",
     "title": "pro bif"
    },
-   "last_ping": 1796555325.8170233
+   "last_ping": 1796559199.2148433
   },
   {
    "id": 207,
@@ -923,7 +928,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150761",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765862.0499344
+   "until": 1796765862.0499344,
+   "_unres_until": 1796562830.2788336
   },
   {
    "id": 210,
@@ -954,7 +960,8 @@
    "origin": "https://t.me/Trip_skanq/766700",
    "status": "alive",
    "admin_only": true,
-   "until": 1796766808.443941
+   "until": 1796766808.443941,
+   "_unres_until": 1796562837.1248453
   },
   {
    "id": 216,
@@ -1022,7 +1029,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2152294",
    "status": "alive",
    "admin_only": true,
-   "until": 1796803285.3732665
+   "until": 1796803285.3732665,
+   "_unres_until": 1796562836.5085633
   },
   {
    "id": 226,
@@ -1052,7 +1060,8 @@
    "origin": "https://t.me/dkpaatvaers/434",
    "status": "alive",
    "admin_only": true,
-   "until": 1796804426.9533668
+   "until": 1796804426.9533668,
+   "_unres_until": 1796562838.2544205
   },
   {
    "id": 229,
@@ -1143,7 +1152,8 @@
    "origin": "https://t.me/Trip_skanq/766782",
    "status": "alive",
    "admin_only": true,
-   "until": 1796816231.8753324
+   "until": 1796816231.8753324,
+   "_unres_until": 1796562839.7096841
   },
   {
    "id": 236,
@@ -1172,7 +1182,8 @@
    "origin": "https://t.me/Trip_skanq/766784",
    "status": "alive",
    "admin_only": true,
-   "until": 1796817670.4447918
+   "until": 1796817670.4447918,
+   "_unres_until": 1796562841.4079447
   },
   {
    "id": 238,
@@ -1184,7 +1195,8 @@
    "origin": "https://t.me/znakomstva_doneck_1ugansk/1162740",
    "status": "alive",
    "admin_only": true,
-   "until": 1796818348.1343176
+   "until": 1796818348.1343176,
+   "_unres_until": 1796562843.4997132
   }
  ],
  "dead": {
