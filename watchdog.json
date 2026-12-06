@@ -1,5 +1,5 @@
 {
- "seq": 254,
+ "seq": 255,
  "items": [
   {
    "id": 68,
@@ -1374,6 +1374,18 @@
     "title": "💯 Енакиево | ZnakOmstvа💥"
    },
    "last_ping": 1796574937.0395072
+  },
+  {
+   "id": 255,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "9213369398",
+   "msg_id": null,
+   "raw": "9213369398",
+   "origin": "https://t.me/znakomstva1_Ldnr/4497428",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796834344.0918736
   }
  ],
  "dead": {
