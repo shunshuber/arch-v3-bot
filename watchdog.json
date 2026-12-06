@@ -1374,7 +1374,8 @@
     "username": "znakomstva1_Ldnr",
     "title": "💯 Енакиево | ZnakOmstvа💥"
    },
-   "last_ping": 1796574937.0395072
+   "last_ping": 1796574937.0395072,
+   "strikes": 1
   },
   {
    "id": 255,
@@ -1414,7 +1415,14 @@
    "msg_id": 766791,
    "raw": "https://t.me/Trip_skanq/766791",
    "status": "alive",
-   "until": 1796835393.6890526
+   "until": 1796835393.6890526,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796576257.0867705
   },
   {
    "id": 258,
@@ -1426,7 +1434,8 @@
    "origin": "https://t.me/Trip_skanq/766791",
    "status": "alive",
    "admin_only": true,
-   "until": 1796835413.2859042
+   "until": 1796835413.2859042,
+   "_unres_until": 1796579874.9426239
   }
  ],
  "dead": {
