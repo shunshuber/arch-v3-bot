@@ -1374,24 +1374,6 @@
    "_unres_until": 1796579290.4988968
   },
   {
-   "id": 256,
-   "uid": 8905108383,
-   "kind": "entity",
-   "entity": "chatik_dnr_lnr",
-   "msg_id": 1003407,
-   "raw": "https://t.me/chatik_dnr_lnr/1003407",
-   "status": "alive",
-   "until": 1796835064.0209093,
-   "meta": {
-    "type": "group",
-    "id": 4435385204,
-    "username": "chatik_dnr_lnr",
-    "title": "Знакомства Донецк Луганск Мариуполь"
-   },
-   "last_ping": 1796575957.0734942,
-   "strikes": 1
-  },
-  {
    "id": 257,
    "uid": 8661362112,
    "kind": "entity",
@@ -1512,6 +1494,7 @@
   "entity:trip_skanq:766784": 1796561788.1043873,
   "entity:saddasd234:2": 1796567748.7400444,
   "entity:sherlocksearchhuesis_bot:": 1796573930.7683523,
-  "entity:znakomstva1_ldnr:4497428": 1796576317.087105
+  "entity:znakomstva1_ldnr:4497428": 1796576317.087105,
+  "entity:chatik_dnr_lnr:1003407": 1796577173.8134148
  }
 }
