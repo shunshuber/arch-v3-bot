@@ -18,7 +18,7 @@ import threading
 import time
 import uuid
 from contextlib import asynccontextmanager, contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -11652,11 +11652,16 @@ def _user_stat_add(ok: int) -> None:
     if rec.get("week") != week:
         rec = {k: v for k, v in rec.items() if k == "best"}
         rec["week"], rec["week_blasts"], rec["week_wins"] = week, 0, 0
+    day = _msk_day()
+    if rec.get("day") != day:
+        rec["day"], rec["day_blasts"], rec["day_wins"] = day, 0, 0
     rec["blasts"] = int(rec.get("blasts") or 0) + 1
     rec["week_blasts"] = int(rec.get("week_blasts") or 0) + 1
+    rec["day_blasts"] = int(rec.get("day_blasts") or 0) + 1
     if int(ok or 0) > 0:
         rec["wins"] = int(rec.get("wins") or 0) + 1
         rec["week_wins"] = int(rec.get("week_wins") or 0) + 1
+        rec["day_wins"] = int(rec.get("day_wins") or 0) + 1
         rec["streak"] = int(rec.get("streak") or 0) + 1
         rec["best"] = max(int(rec.get("best") or 0), rec["streak"])
     else:
@@ -12733,6 +12738,17 @@ PLAN_EMOJI = {
     "prem": "\U0001f451",
 }
 
+# subscription renewal nudge: one DM a day before expiry, with the same
+# XTR invoice links the tariff menu uses (stars land on @ArchV3Bot)
+SUB_REMIND_WINDOW = int(os.getenv("SUB_REMIND_WINDOW") or str(24 * 3600))
+SUB_REMIND_STEP = int(os.getenv("SUB_REMIND_STEP") or "1800")
+_MSK = timezone(timedelta(hours=3))
+
+
+def _msk_day(offset: int = 0) -> str:
+    return datetime.fromtimestamp(time.time() + offset * 86400,
+                                  _MSK).strftime("%Y-%m-%d")
+
 # ── Cloudtips (RU cards / SBP) ───────────────────────────
 CLOUDTIPS_PAGE = "https://pay.cloudtips.ru/p/a5139821"
 CLOUDTIPS_RATE = float(os.getenv("CLOUDTIPS_RATE", "100"))   # rub per USDT
@@ -13332,6 +13348,15 @@ async def cmd_starbalance(msg: Message):
     await msg.answer(
         _cx(f"⭐ Баланс @{ARCH_BOT_USERNAME}: <b>{bal}</b>"),
         parse_mode=ParseMode.HTML)
+
+
+@router.message(Command("digest"))
+async def cmd_digest(msg: Message):
+    """Admin-only: the same scoreboard the nightly DM sends, on demand."""
+    if not (msg.from_user and user_is_admin(msg.from_user.id)):
+        return
+    await msg.answer(_cx(_admin_digest_text(_msk_day(0))),
+                     parse_mode=ParseMode.HTML)
 
 
 # ── /setlogs — bind the real-logs destination ────────────
@@ -16709,6 +16734,153 @@ async def _mirror_child_loop(dp) -> None:
         await asyncio.sleep(5)
 
 
+# ── renewal nudge + daily boss digest ────────────────────
+DIGEST_STATE_FILE = Path(__file__).parent / "digest_state.json"
+_DEAD_HINTS = ("deactivated", "userdeactivated", "sessionrevoked",
+               "sessionexpired", "authkeyunregistered")
+
+
+async def _sub_reminder_pass() -> None:
+    """One sweep of subs.json. Marker lives in the file, so a restart cannot
+    repeat a nudge, and a new deadline resets it."""
+    now = time.time()
+    subs = load_subs()
+    changed = False
+    for uid_s, rec in subs.items():
+        if not str(uid_s).isdigit() or not isinstance(rec, dict):
+            continue
+        if rec.get("forever") or rec.get("premium"):
+            continue
+        until = float(rec.get("until") or 0)
+        left = until - now
+        if left <= 0 or left > SUB_REMIND_WINDOW:
+            continue
+        if rec.get("remind_key") != until:
+            rec["remind_key"] = until
+            rec["remind_tries"] = 0
+            changed = True
+        if (rec.get("reminded_for") == until
+                or int(rec.get("remind_tries") or 0) >= 3):
+            continue
+        uid = int(uid_s)
+        rows = []
+        for pk in ("d7", "d1"):
+            pl = SUB_PLANS[pk]
+            link = await arch_star_link(pk, uid)
+            if link:
+                rows.append([_btn(
+                    text=f"{PLAN_EMOJI[pk]} {pl['label']} — "
+                         f"{STARS_PRICES[pk]} ⭐",
+                    url=link)])
+        if not rows:
+            continue
+        until_txt = datetime.fromtimestamp(until, _MSK).strftime("%d.%m.%Y %H:%M")
+        text = (bq(f"<b>{NAME}</b>  ·  ⏳ Подписка заканчивается")
+                + f"\n\nАктивна до <b>{until_txt}</b> (МСК)."
+                + "\nПродли звёздами — доступ не прервётся:")
+        ok = await send_main(uid, _cx(text), parse_mode=ParseMode.HTML,
+                             reply_markup=InlineKeyboardMarkup(
+                                 inline_keyboard=rows))
+        if ok:
+            rec["reminded_for"] = until
+        else:
+            rec["remind_tries"] = int(rec.get("remind_tries") or 0) + 1
+        changed = True
+    if changed:
+        save_subs(subs)
+
+
+async def sub_reminder_loop() -> None:
+    """One DM a day before expiry with the same XTR invoices the menu uses."""
+    await asyncio.sleep(30)
+    while True:
+        try:
+            await _sub_reminder_pass()
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            log.warning("sub reminder loop: %s", e)
+        await asyncio.sleep(SUB_REMIND_STEP)
+
+
+def _admin_digest_text(day: str) -> str:
+    """Yesterday's scoreboard from the stats we actually record: blasts,
+    wins, number of people, banned sessions, live subscriptions."""
+    try:
+        stats = json.loads(USER_STATS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        stats = {}
+    blasts = wins = users = 0
+    for uid_s, rec in stats.items():
+        if not str(uid_s).isdigit() or not isinstance(rec, dict):
+            continue
+        if rec.get("day") != day:
+            continue
+        n = int(rec.get("day_blasts") or 0)
+        if not n:
+            continue
+        blasts += n
+        wins += int(rec.get("day_wins") or 0)
+        users += 1
+    try:
+        led = json.loads(REPORT_LEDGER_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        led = {}
+    dead = 0
+    for rec in led.values():
+        why = str((rec or {}).get("last_rest_reason") or "").lower()
+        if any(h in why for h in _DEAD_HINTS):
+            dead += 1
+    live = 0
+    for uid_s, rec in load_subs().items():
+        if not str(uid_s).isdigit() or not isinstance(rec, dict):
+            continue
+        try:
+            if rec.get("forever") or float(rec.get("until") or 0) > time.time():
+                live += 1
+        except (TypeError, ValueError):
+            pass
+    return (bq(f"<b>{NAME}</b>  ·  \U0001f4ca Сводка за {day}")
+            + f"\n\n\U0001f4e4 Жалоб запущено: <b>{blasts}</b>"
+            + f"\n\U0001f7e2 Доставлено: <b>{wins}</b>"
+            + f"\n\U0001f534 Не зашло: <b>{blasts - wins}</b>"
+            + f"\n\U0001f465 Жалобщиков: <b>{users}</b>"
+            + f"\n\U0001f6a8 Сессий в бане: <b>{dead}</b>"
+            + f"\n\U0001f4c5 Подписок активно: <b>{live}</b>")
+
+
+async def _admin_digest_pass() -> None:
+    """00:00–00:30 MSK only: yesterday's scoreboard to the boss, once."""
+    now = datetime.now(_MSK)
+    if not (now.hour == 0 and now.minute < 30 and ADMIN_ID):
+        return
+    day = _msk_day(-1)
+    try:
+        state = json.loads(DIGEST_STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        state = {}
+    if state.get("last") == day:
+        return
+    ok = await send_main(int(ADMIN_ID), _cx(_admin_digest_text(day)),
+                         parse_mode=ParseMode.HTML)
+    if ok:
+        _atomic_write_text(DIGEST_STATE_FILE, json.dumps({"last": day}))
+        commit_file_to_repo("digest_state.json", f"digest {day}", cooldown=0)
+
+
+async def admin_digest_loop() -> None:
+    """Checks every 5 minutes, sends only in the midnight MSK window."""
+    await asyncio.sleep(20)
+    while True:
+        try:
+            await _admin_digest_pass()
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            log.warning("admin digest loop: %s", e)
+        await asyncio.sleep(300)
+
+
 async def main():
     if not BOT_TOKEN:
         log.error("BOT_TOKEN missing")
@@ -16817,6 +16989,12 @@ async def main():
             if not globals().get("_ghost_hc_started"):
                 globals()["_ghost_hc_started"] = True
                 asyncio.create_task(ghost_health_loop())
+            if not globals().get("_sub_remind_started"):
+                globals()["_sub_remind_started"] = True
+                asyncio.create_task(sub_reminder_loop())
+            if not globals().get("_digest_started"):
+                globals()["_digest_started"] = True
+                asyncio.create_task(admin_digest_loop())
             # one-time bridge: v32-era flow states live in the store
             # doc; the carrier is the repo file now — pull the doc
             # (read-only fetch, no chat writes) when the file is missing
