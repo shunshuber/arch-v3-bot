@@ -1,5 +1,5 @@
 {
- "seq": 262,
+ "seq": 263,
  "items": [
   {
    "id": 68,
@@ -1419,6 +1419,16 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796837650.941955
+  },
+  {
+   "id": 263,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "sigma737889899187_bot",
+   "msg_id": null,
+   "raw": "@sigma737889899187_bot",
+   "status": "alive",
+   "until": 1796837702.5983922
   }
  ],
  "dead": {
