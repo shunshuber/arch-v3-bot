@@ -252,7 +252,9 @@
  },
  "9166744145": {
   "free_reports": 1,
-  "until": 11396536972.137468
+  "until": 11396536972.137468,
+  "forever": true,
+  "premium": true
  },
  "8700251322": {
   "free_reports": 1,
