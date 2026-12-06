@@ -23,7 +23,7 @@
   "until": 1796590861.573808,
   "free_reports": 1,
   "remind_key": 1796590861.573808,
-  "remind_tries": 1
+  "remind_tries": 2
  },
  "8025978731": {
   "until": 1794743222.819742,
@@ -456,11 +456,17 @@
  "__channel2_title": "Arch V3",
  "1295737356": {
   "until": 1796664157.907755,
-  "free_reports": 0
+  "free_reports": 0,
+  "remind_key": 1796664157.907755,
+  "remind_tries": 0,
+  "reminded_for": 1796664157.907755
  },
  "7770325877": {
   "until": 1796664372.914986,
-  "free_reports": 0
+  "free_reports": 0,
+  "remind_key": 1796664372.914986,
+  "remind_tries": 0,
+  "reminded_for": 1796664372.914986
  },
  "6783917438": {
   "until": 10436409192.428308,
@@ -480,7 +486,7 @@
   "until": 1796601953.9052784,
   "free_reports": 0,
   "remind_key": 1796601953.9052784,
-  "remind_tries": 1
+  "remind_tries": 2
  },
  "1155608928": {
   "until": 1796722655.2750366,
