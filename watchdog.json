@@ -1,5 +1,5 @@
 {
- "seq": 246,
+ "seq": 247,
  "items": [
   {
    "id": 68,
@@ -1267,6 +1267,16 @@
     "title": "Shop otretsalowa 2.0"
    },
    "last_ping": 1796564398.0100076
+  },
+  {
+   "id": 247,
+   "uid": 6981088241,
+   "kind": "entity",
+   "entity": "saddasd234",
+   "msg_id": 2,
+   "raw": "https://t.me/saddasd234/2",
+   "status": "alive",
+   "until": 1796825060.5269873
   }
  ],
  "dead": {
