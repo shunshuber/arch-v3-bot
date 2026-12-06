@@ -829,8 +829,9 @@
     "username": "Skalppppp_bot",
     "title": "Jsjs"
    },
-   "last_ping": 1796547713.2989993,
-   "strikes": 0
+   "last_ping": 1796551475.8147538,
+   "strikes": 0,
+   "silent": true
   },
   {
    "id": 199,
