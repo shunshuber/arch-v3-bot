@@ -1076,7 +1076,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796807255.6069508,
-   "_unres_until": 1796576345.5955608
+   "_unres_until": 1796580003.9245644
   },
   {
    "id": 231,
@@ -1215,7 +1215,7 @@
     "username": "jasty333",
     "title": "𝘫𝘦𝘸³³³"
    },
-   "last_ping": 1796572666.9961505
+   "last_ping": 1796576391.2931802
   },
   {
    "id": 243,
@@ -1341,7 +1341,7 @@
    },
    "last_ping": 1796572389.2877016,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 253,
