@@ -1033,7 +1033,14 @@
    "msg_id": 434,
    "raw": "https://t.me/dkpaatvaers/434",
    "status": "alive",
-   "until": 1796804385.9058344
+   "until": 1796804385.9058344,
+   "meta": {
+    "type": "group",
+    "id": 3900903518,
+    "username": "dkpaatvaers",
+    "title": "Dk På Tværs"
+   },
+   "last_ping": 1796545230.7035966
   },
   {
    "id": 227,
@@ -1045,7 +1052,8 @@
    "origin": "https://t.me/dkpaatvaers/434",
    "status": "alive",
    "admin_only": true,
-   "until": 1796804426.9533668
+   "until": 1796804426.9533668,
+   "_unres_until": 1796548843.7182424
   }
  ],
  "dead": {
