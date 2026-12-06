@@ -180,7 +180,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796576269.1553464
+   "_unres_until": 1796579918.665267
   },
   {
    "id": 111,
@@ -1195,7 +1195,7 @@
     "username": "STANDSTILLpallubot",
     "title": "STAND STILL 💢"
    },
-   "last_ping": 1796572666.9961505,
+   "last_ping": 1796576317.087105,
    "strikes": 0
   },
   {
@@ -1340,7 +1340,8 @@
     "title": "лудосы"
    },
    "last_ping": 1796572389.2877016,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 253,
@@ -1358,24 +1359,6 @@
     "title": "Семен"
    },
    "last_ping": 1796573267.016882
-  },
-  {
-   "id": 254,
-   "uid": 8661362112,
-   "kind": "entity",
-   "entity": "znakomstva1_Ldnr",
-   "msg_id": 4497428,
-   "raw": "https://t.me/znakomstva1_Ldnr/4497428",
-   "status": "alive",
-   "until": 1796834056.1666462,
-   "meta": {
-    "type": "group",
-    "id": 2448807224,
-    "username": "znakomstva1_Ldnr",
-    "title": "💯 Енакиево | ZnakOmstvа💥"
-   },
-   "last_ping": 1796574937.0395072,
-   "strikes": 1
   },
   {
    "id": 255,
@@ -1445,7 +1428,14 @@
    "msg_id": null,
    "raw": "@Glaz_fsb7_bot",
    "status": "alive",
-   "until": 1796835492.2333891
+   "until": 1796835492.2333891,
+   "meta": {
+    "type": "bot",
+    "id": 8315410834,
+    "username": "Glaz_fsb7_bot",
+    "title": "Glaz_fsb7"
+   },
+   "last_ping": 1796576317.087105
   }
  ],
  "dead": {
@@ -1518,6 +1508,7 @@
   "entity:trip_skanq:766787": 1796561728.1014395,
   "entity:trip_skanq:766784": 1796561788.1043873,
   "entity:saddasd234:2": 1796567748.7400444,
-  "entity:sherlocksearchhuesis_bot:": 1796573930.7683523
+  "entity:sherlocksearchhuesis_bot:": 1796573930.7683523,
+  "entity:znakomstva1_ldnr:4497428": 1796576317.087105
  }
 }
