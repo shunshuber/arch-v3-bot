@@ -82,7 +82,7 @@
     "title": "Q"
    },
    "last_ping": 1796459817.754239,
-   "strikes": 1,
+   "strikes": 0,
    "silent": true
   },
   {
@@ -95,7 +95,8 @@
    "origin": "https://t.me/Trip_skanq/766271",
    "status": "alive",
    "admin_only": true,
-   "until": 1796664475.9126809
+   "until": 1796664475.9126809,
+   "_unres_until": 1796571981.0923147
   },
   {
    "id": 99,
@@ -107,7 +108,8 @@
    "origin": "https://t.me/Trip_skanq/766319",
    "status": "alive",
    "admin_only": true,
-   "until": 1796669021.9409451
+   "until": 1796669021.9409451,
+   "_unres_until": 1796571974.6294224
   },
   {
    "id": 101,
@@ -119,7 +121,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819
+   "until": 1796670403.2483819,
+   "_unres_until": 1796571975.7174425
   },
   {
    "id": 103,
@@ -131,7 +134,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670538.5298982
+   "until": 1796670538.5298982,
+   "_unres_until": 1796571976.4683528
   },
   {
    "id": 105,
@@ -162,7 +166,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990135",
    "status": "alive",
    "admin_only": true,
-   "until": 1796672335.334809
+   "until": 1796672335.334809,
+   "_unres_until": 1796571979.9167542
   },
   {
    "id": 109,
@@ -224,7 +229,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796675480.5172296
+   "until": 1796675480.5172296,
+   "_unres_until": 1796571973.9143133
   },
   {
    "id": 117,
@@ -254,7 +260,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676365.5308344
+   "until": 1796676365.5308344,
+   "_unres_until": 1796571975.3127983
   },
   {
    "id": 124,
@@ -266,7 +273,8 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243
+   "until": 1796676948.093243,
+   "_unres_until": 1796571979.2780426
   },
   {
    "id": 127,
@@ -449,7 +457,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683180.051076,
-   "_unres_until": 1796568313.0991168
+   "_unres_until": 1796571979.9262133
   },
   {
    "id": 145,
@@ -462,7 +470,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683603.3568606,
-   "_unres_until": 1796568312.724284
+   "_unres_until": 1796571981.687522
   },
   {
    "id": 146,
@@ -494,7 +502,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796688488.3060222,
-   "_unres_until": 1796568315.0756557
+   "_unres_until": 1796571980.5418997
   },
   {
    "id": 149,
@@ -544,7 +552,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796568313.5788653
+   "_unres_until": 1796571982.0838568
   },
   {
    "id": 153,
@@ -557,7 +565,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796717116.78008,
-   "_unres_until": 1796568313.6131496
+   "_unres_until": 1796571984.331863
   },
   {
    "id": 154,
@@ -623,7 +631,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796731737.1733944,
-   "_unres_until": 1796568315.3971627
+   "_unres_until": 1796571987.173803
   },
   {
    "id": 173,
@@ -763,7 +771,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796749621.9264512,
-   "_unres_until": 1796568316.4998763
+   "_unres_until": 1796571990.2062356
   },
   {
    "id": 187,
@@ -908,7 +916,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765431.8473203,
-   "_unres_until": 1796568320.9560502
+   "_unres_until": 1796571997.1783984
   },
   {
    "id": 209,
@@ -921,7 +929,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765862.0499344,
-   "_unres_until": 1796568320.502385
+   "_unres_until": 1796571993.8379436
   },
   {
    "id": 210,
@@ -953,7 +961,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796766808.443941,
-   "_unres_until": 1796568320.7723835
+   "_unres_until": 1796571997.4921715
   },
   {
    "id": 216,
@@ -1022,7 +1030,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796803285.3732665,
-   "_unres_until": 1796568320.859135
+   "_unres_until": 1796571998.993486
   },
   {
    "id": 226,
@@ -1053,7 +1061,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796804426.9533668,
-   "_unres_until": 1796568320.9931521
+   "_unres_until": 1796571999.375919
   },
   {
    "id": 229,
@@ -1079,7 +1087,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796812911.666156,
-   "_unres_until": 1796568339.2289972
+   "_unres_until": 1796572000.763636
   },
   {
    "id": 232,
@@ -1129,7 +1137,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796816231.8753324,
-   "_unres_until": 1796568323.2581918
+   "_unres_until": 1796572007.666209
   },
   {
    "id": 237,
@@ -1142,7 +1150,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796817670.4447918,
-   "_unres_until": 1796568322.8960621
+   "_unres_until": 1796572001.8183773
   },
   {
    "id": 238,
@@ -1155,7 +1163,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796818348.1343176,
-   "_unres_until": 1796568323.8879437
+   "_unres_until": 1796572006.6969228
   },
   {
    "id": 239,
@@ -1168,7 +1176,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796819195.545979,
-   "_unres_until": 1796568323.3690343
+   "_unres_until": 1796572001.2206564
   },
   {
    "id": 241,
@@ -1303,7 +1311,14 @@
    "msg_id": null,
    "raw": "@xomi812",
    "status": "alive",
-   "until": 1796827425.4906218
+   "until": 1796827425.4906218,
+   "meta": {
+    "type": "account",
+    "id": 8141272048,
+    "username": "xomi812",
+    "title": "🥀"
+   },
+   "last_ping": 1796568372.491115
   }
  ],
  "dead": {
