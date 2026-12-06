@@ -1104,7 +1104,7 @@
     "username": "pvx_group",
     "title": "чат котят"
    },
-   "last_ping": 1796557475.1485245
+   "last_ping": 1796561668.100429
   },
   {
    "id": 233,
@@ -1153,7 +1153,8 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796558675.975865
+   "last_ping": 1796558675.975865,
+   "strikes": 1
   },
   {
    "id": 237,
@@ -1210,7 +1211,8 @@
     "title": "Наша Москва Трипскан"
    },
    "last_ping": 1796561009.7823734,
-   "silent": true
+   "silent": true,
+   "strikes": 1
   },
   {
    "id": 241,
@@ -1220,7 +1222,14 @@
    "msg_id": 387234,
    "raw": "https://t.me/STANDSTILLpallubot/387234",
    "status": "alive",
-   "until": 1796820804.4942548
+   "until": 1796820804.4942548,
+   "meta": {
+    "type": "group",
+    "id": 3843406104,
+    "username": "STANDSTILLpallubot",
+    "title": "STAND STILL 💢"
+   },
+   "last_ping": 1796561668.100429
   },
   {
    "id": 242,
@@ -1232,7 +1241,14 @@
    "origin": "https://t.me/STANDSTILLpallubot/387234",
    "status": "alive",
    "admin_only": true,
-   "until": 1796820857.1162922
+   "until": 1796820857.1162922,
+   "meta": {
+    "type": "account",
+    "id": 5022472719,
+    "username": "jasty333",
+    "title": "𝘫𝘦𝘸³³³"
+   },
+   "last_ping": 1796561668.100429
   }
  ],
  "dead": {
