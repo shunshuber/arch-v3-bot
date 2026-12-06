@@ -330,7 +330,7 @@
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
    "last_ping": 1796559199.2148433,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 133,
@@ -1126,24 +1126,6 @@
    "last_ping": 1796557595.1662793
   },
   {
-   "id": 234,
-   "uid": 9203838258,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766782,
-   "raw": "https://t.me/Trip_skanq/766782",
-   "status": "alive",
-   "until": 1796816180.609307,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796557234.073107,
-   "strikes": 1
-  },
-  {
    "id": 235,
    "uid": 9203838258,
    "kind": "entity",
@@ -1265,6 +1247,7 @@
   "entity:trip_skanq:766707": 1796525342.2092423,
   "entity:znakomstva_vseyanr:2150952": 1796540520.6595683,
   "entity:quengic:1003276": 1796541073.5636826,
-  "entity:ttyoumirors_robot:": 1796546070.7357886
+  "entity:ttyoumirors_robot:": 1796546070.7357886,
+  "entity:trip_skanq:766782": 1796559759.9548104
  }
 }
