@@ -1,5 +1,5 @@
 {
- "seq": 250,
+ "seq": 251,
  "items": [
   {
    "id": 68,
@@ -1319,6 +1319,16 @@
     "title": "🥀"
    },
    "last_ping": 1796568372.491115
+  },
+  {
+   "id": 251,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "ludobudka_cc",
+   "msg_id": 770405,
+   "raw": "https://t.me/ludobudka_cc/770405",
+   "status": "alive",
+   "until": 1796827896.9147024
   }
  ],
  "dead": {
