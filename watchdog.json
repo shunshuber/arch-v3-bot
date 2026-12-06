@@ -615,7 +615,8 @@
    "until": 1796727667.4460692,
    "meta": {
     "type": "channel",
-    "title": "Avero Snos – работы"
+    "title": "Avero Snos – работы",
+    "id": 5660878724
    },
    "last_ping": 1796468567.651396,
    "silent": true
@@ -1139,24 +1140,6 @@
    "_unres_until": 1796562839.7096841
   },
   {
-   "id": 236,
-   "uid": 8612893320,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766784,
-   "raw": "https://t.me/Trip_skanq/766784",
-   "status": "alive",
-   "until": 1796817577.4839869,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796558675.975865,
-   "strikes": 1
-  },
-  {
    "id": 237,
    "uid": 8612893320,
    "kind": "entity",
@@ -1299,6 +1282,7 @@
   "entity:quengic:1003276": 1796541073.5636826,
   "entity:ttyoumirors_robot:": 1796546070.7357886,
   "entity:trip_skanq:766782": 1796559759.9548104,
-  "entity:trip_skanq:766787": 1796561728.1014395
+  "entity:trip_skanq:766787": 1796561728.1014395,
+  "entity:trip_skanq:766784": 1796561788.1043873
  }
 }
