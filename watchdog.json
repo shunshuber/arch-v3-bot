@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796551949.4226608
+   "_unres_until": 1796551996.9585848
   },
   {
    "id": 75,
@@ -25,7 +25,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796654348.1629798,
-   "_unres_until": 1796551937.3177068
+   "_unres_until": 1796551997.8903484
   },
   {
    "id": 81,
@@ -38,7 +38,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657481.169819,
-   "_unres_until": 1796551938.4080014
+   "_unres_until": 1796551998.9565146
   },
   {
    "id": 83,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796551938.2634218
+   "_unres_until": 1796552001.7215924
   },
   {
    "id": 85,
@@ -64,7 +64,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796659650.959225,
-   "_unres_until": 1796551940.23886
+   "_unres_until": 1796552009.7928905
   },
   {
    "id": 86,
@@ -96,7 +96,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796664475.9126809,
-   "_unres_until": 1796551940.1196816
+   "_unres_until": 1796552000.572182
   },
   {
    "id": 99,
@@ -109,7 +109,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796669021.9409451,
-   "_unres_until": 1796551941.5808873
+   "_unres_until": 1796552001.9560895
   },
   {
    "id": 101,
@@ -122,7 +122,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670403.2483819,
-   "_unres_until": 1796551943.0463254
+   "_unres_until": 1796552001.5335379
   },
   {
    "id": 103,
@@ -135,7 +135,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670538.5298982,
-   "_unres_until": 1796551942.0692046
+   "_unres_until": 1796552007.56996
   },
   {
    "id": 105,
@@ -167,7 +167,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796672335.334809,
-   "_unres_until": 1796551949.334176
+   "_unres_until": 1796552003.211451
   },
   {
    "id": 109,
@@ -180,7 +180,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796551944.2334034
+   "_unres_until": 1796552003.9741132
   },
   {
    "id": 111,
@@ -230,7 +230,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796675480.5172296,
-   "_unres_until": 1796551945.0205476
+   "_unres_until": 1796552005.3918016
   },
   {
    "id": 117,
@@ -261,7 +261,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676365.5308344,
-   "_unres_until": 1796551950.3780925
+   "_unres_until": 1796552006.0194285
   },
   {
    "id": 124,
@@ -274,7 +274,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676948.093243,
-   "_unres_until": 1796551947.407247
+   "_unres_until": 1796552006.7332919
   },
   {
    "id": 127,
@@ -387,7 +387,7 @@
     "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
    },
    "last_ping": 1796547713.2989993,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 137,
@@ -457,7 +457,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683180.051076,
-   "_unres_until": 1796551953.1782649
+   "_unres_until": 1796552011.4011126
   },
   {
    "id": 145,
@@ -470,7 +470,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683603.3568606,
-   "_unres_until": 1796551954.2177408
+   "_unres_until": 1796552014.1186624
   },
   {
    "id": 146,
@@ -502,7 +502,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796688488.3060222,
-   "_unres_until": 1796551954.4435418
+   "_unres_until": 1796552013.0408008
   },
   {
    "id": 149,
@@ -552,7 +552,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796714811.5460286,
-   "_unres_until": 1796551956.4848673
+   "_unres_until": 1796552016.3919713
   },
   {
    "id": 153,
@@ -565,7 +565,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796717116.78008,
-   "_unres_until": 1796551956.4819832
+   "_unres_until": 1796552018.9648829
   },
   {
    "id": 154,
@@ -631,7 +631,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796731737.1733944,
-   "_unres_until": 1796551958.0934536
+   "_unres_until": 1796552016.47959
   },
   {
    "id": 173,
@@ -771,7 +771,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796749621.9264512,
-   "_unres_until": 1796551961.761784
+   "_unres_until": 1796552023.1163652
   },
   {
    "id": 187,
@@ -913,7 +913,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765431.8473203,
-   "_unres_until": 1796551968.059477
+   "_unres_until": 1796552027.2109292
   },
   {
    "id": 209,
@@ -926,7 +926,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765862.0499344,
-   "_unres_until": 1796551969.1425724
+   "_unres_until": 1796552043.762835
   },
   {
    "id": 210,
@@ -956,7 +956,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796766808.443941,
-   "_unres_until": 1796551970.3654175
+   "_unres_until": 1796552029.2791183
   },
   {
    "id": 216,
@@ -1025,7 +1025,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796803285.3732665,
-   "_unres_until": 1796551972.5599906
+   "_unres_until": 1796552031.3845956
   },
   {
    "id": 226,
@@ -1055,7 +1055,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796804426.9533668,
-   "_unres_until": 1796551974.7054694
+   "_unres_until": 1796552034.8616621
   },
   {
    "id": 229,
@@ -1068,7 +1068,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796807255.6069508,
-   "_unres_until": 1796551975.4293513
+   "_unres_until": 1796552033.0026362
   }
  ],
  "dead": {
