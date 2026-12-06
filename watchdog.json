@@ -179,7 +179,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990304",
    "status": "alive",
    "admin_only": true,
-   "until": 1796673722.9681482
+   "until": 1796673722.9681482,
+   "_unres_until": 1796568992.94248
   },
   {
    "id": 111,
@@ -368,7 +369,7 @@
     "title": "Aƙαɳα 47 "
    },
    "last_ping": 1796562910.754583,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 136,
@@ -1073,7 +1074,8 @@
    "origin": "https://t.me/Trip_skanq/766765",
    "status": "alive",
    "admin_only": true,
-   "until": 1796807255.6069508
+   "until": 1796807255.6069508,
+   "_unres_until": 1796569013.959647
   },
   {
    "id": 231,
@@ -1122,7 +1124,7 @@
     "username": "rasko_vasa",
     "title": "🐾 Vasyl"
    },
-   "last_ping": 1796561608.0986135
+   "last_ping": 1796565391.1202774
   },
   {
    "id": 235,
@@ -1191,7 +1193,7 @@
     "username": "STANDSTILLpallubot",
     "title": "STAND STILL 💢"
    },
-   "last_ping": 1796561668.100429
+   "last_ping": 1796565391.1202774
   },
   {
    "id": 242,
@@ -1210,7 +1212,7 @@
     "username": "jasty333",
     "title": "𝘫𝘦𝘸³³³"
    },
-   "last_ping": 1796561668.100429
+   "last_ping": 1796565391.1202774
   },
   {
    "id": 243,
