@@ -1,0 +1,273 @@
+{
+  "size": 512,
+  "color": "white",
+  "color_value": "#ededed",
+  "font": "seguiemj.ttf",
+  "glyphs": {
+    "👻": {
+      "file": "png/1f47b.png",
+      "name": "GHOST"
+    },
+    "🟢": {
+      "file": "png/1f7e2.png",
+      "name": "LARGE GREEN CIRCLE"
+    },
+    "🔴": {
+      "file": "png/1f534.png",
+      "name": "LARGE RED CIRCLE"
+    },
+    "⚪": {
+      "file": "png/26aa.png",
+      "name": "MEDIUM WHITE CIRCLE"
+    },
+    "✅": {
+      "file": "png/2705.png",
+      "name": "WHITE HEAVY CHECK MARK"
+    },
+    "❌": {
+      "file": "png/274c.png",
+      "name": "CROSS MARK"
+    },
+    "⚠️": {
+      "file": "png/26a0.png",
+      "name": "WARNING SIGN"
+    },
+    "⛔": {
+      "file": "png/26d4.png",
+      "name": "NO ENTRY"
+    },
+    "🚫": {
+      "file": "png/1f6ab.png",
+      "name": "NO ENTRY SIGN"
+    },
+    "❗": {
+      "file": "png/2757.png",
+      "name": "HEAVY EXCLAMATION MARK SYMBOL"
+    },
+    "➕": {
+      "file": "png/2795.png",
+      "name": "HEAVY PLUS SIGN"
+    },
+    "🏅": {
+      "file": "png/1f3c5.png",
+      "name": "SPORTS MEDAL"
+    },
+    "⭐️": {
+      "file": "png/2b50.png",
+      "name": "WHITE MEDIUM STAR"
+    },
+    "👑": {
+      "file": "png/1f451.png",
+      "name": "CROWN"
+    },
+    "⚡": {
+      "file": "png/26a1.png",
+      "name": "HIGH VOLTAGE SIGN"
+    },
+    "♾": {
+      "file": "png/267e.png",
+      "name": "PERMANENT PAPER SIGN"
+    },
+    "🗳": {
+      "file": "png/1f5f3.png",
+      "name": "BALLOT BOX WITH BALLOT"
+    },
+    "💻": {
+      "file": "png/1f4bb.png",
+      "name": "PERSONAL COMPUTER"
+    },
+    "📝": {
+      "file": "png/1f4dd.png",
+      "name": "MEMO"
+    },
+    "✉️": {
+      "file": "png/2709.png",
+      "name": "ENVELOPE"
+    },
+    "💰": {
+      "file": "png/1f4b0.png",
+      "name": "MONEY BAG"
+    },
+    "🤖": {
+      "file": "png/1f916.png",
+      "name": "ROBOT FACE"
+    },
+    "📣": {
+      "file": "png/1f4e3.png",
+      "name": "CHEERING MEGAPHONE"
+    },
+    "💬": {
+      "file": "png/1f4ac.png",
+      "name": "SPEECH BALLOON"
+    },
+    "📄": {
+      "file": "png/1f4c4.png",
+      "name": "PAGE FACING UP"
+    },
+    "🔄": {
+      "file": "png/1f504.png",
+      "name": "ANTICLOCKWISE DOWNWARDS AND UPWARDS OPEN CIRCLE ARROWS"
+    },
+    "🔁": {
+      "file": "png/1f501.png",
+      "name": "CLOCKWISE RIGHTWARDS AND LEFTWARDS OPEN CIRCLE ARROWS"
+    },
+    "👁️": {
+      "file": "png/1f441.png",
+      "name": "EYE"
+    },
+    "👀": {
+      "file": "png/1f440.png",
+      "name": "EYES"
+    },
+    "⚙️": {
+      "file": "png/2699.png",
+      "name": "GEAR"
+    },
+    "🎟": {
+      "file": "png/1f39f.png",
+      "name": "ADMISSION TICKETS"
+    },
+    "💳": {
+      "file": "png/1f4b3.png",
+      "name": "CREDIT CARD"
+    },
+    "🚀": {
+      "file": "png/1f680.png",
+      "name": "ROCKET"
+    },
+    "📅": {
+      "file": "png/1f4c5.png",
+      "name": "CALENDAR"
+    },
+    "🗓️": {
+      "file": "png/1f5d3.png",
+      "name": "SPIRAL CALENDAR PAD"
+    },
+    "📆": {
+      "file": "png/1f4c6.png",
+      "name": "TEAR-OFF CALENDAR"
+    },
+    "✏️": {
+      "file": "png/270f.png",
+      "name": "PENCIL"
+    },
+    "⏳": {
+      "file": "png/23f3.png",
+      "name": "HOURGLASS WITH FLOWING SAND"
+    },
+    "🎯": {
+      "file": "png/1f3af.png",
+      "name": "DIRECT HIT"
+    },
+    "👤": {
+      "file": "png/1f464.png",
+      "name": "BUST IN SILHOUETTE"
+    },
+    "📱": {
+      "file": "png/1f4f1.png",
+      "name": "MOBILE PHONE"
+    },
+    "📦": {
+      "file": "png/1f4e6.png",
+      "name": "PACKAGE"
+    },
+    "💎": {
+      "file": "png/1f48e.png",
+      "name": "GEM STONE"
+    },
+    "🗑": {
+      "file": "png/1f5d1.png",
+      "name": "WASTEBASKET"
+    },
+    "🔒": {
+      "file": "png/1f512.png",
+      "name": "LOCK"
+    },
+    "🔖": {
+      "file": "png/1f516.png",
+      "name": "BOOKMARK"
+    },
+    "🌐": {
+      "file": "png/1f310.png",
+      "name": "GLOBE WITH MERIDIANS"
+    },
+    "🌍": {
+      "file": "png/1f30d.png",
+      "name": "EARTH GLOBE EUROPE-AFRICA"
+    },
+    "🔗": {
+      "file": "png/1f517.png",
+      "name": "LINK SYMBOL"
+    },
+    "⏭": {
+      "file": "png/23ed.png",
+      "name": "BLACK RIGHT-POINTING DOUBLE TRIANGLE WITH VERTICAL BAR"
+    },
+    "➡️": {
+      "file": "png/27a1.png",
+      "name": "BLACK RIGHTWARDS ARROW"
+    },
+    "↗️": {
+      "file": "png/2197.png",
+      "name": "NORTH EAST ARROW"
+    },
+    "⬅️": {
+      "file": "png/2b05.png",
+      "name": "LEFTWARDS BLACK ARROW"
+    },
+    "📊": {
+      "file": "png/1f4ca.png",
+      "name": "BAR CHART"
+    },
+    "🕒": {
+      "file": "png/1f552.png",
+      "name": "CLOCK FACE THREE OCLOCK"
+    },
+    "🧾": {
+      "file": "png/1f9fe.png",
+      "name": "RECEIPT"
+    },
+    "🔎": {
+      "file": "png/1f50e.png",
+      "name": "RIGHT-POINTING MAGNIFYING GLASS"
+    },
+    "🛡": {
+      "file": "png/1f6e1.png",
+      "name": "SHIELD"
+    },
+    "🔕": {
+      "file": "png/1f515.png",
+      "name": "BELL WITH CANCELLATION STROKE"
+    },
+    "🎁": {
+      "file": "png/1f381.png",
+      "name": "WRAPPED PRESENT"
+    },
+    "🎲": {
+      "file": "png/1f3b2.png",
+      "name": "GAME DIE"
+    },
+    "👶": {
+      "file": "png/1f476.png",
+      "name": "BABY"
+    },
+    "💊": {
+      "file": "png/1f48a.png",
+      "name": "PILL"
+    },
+    "💋": {
+      "file": "png/1f48b.png",
+      "name": "KISS MARK"
+    },
+    "💢": {
+      "file": "png/1f4a2.png",
+      "name": "ANGER SYMBOL"
+    },
+    "📢": {
+      "file": "png/1f4e2.png",
+      "name": "PUBLIC ADDRESS LOUDSPEAKER"
+    }
+  },
+  "missing": []
+}

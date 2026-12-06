@@ -47,6 +47,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.storage.memory import MemoryStorage
 
+
 import store
 import report_texts
 import monitor
@@ -112,7 +113,7 @@ XROCKET_TOKEN = os.getenv("XROCKET_TOKEN", "").strip()
 SUB_CHANNEL_USERNAME = (os.getenv("SUB_CHANNEL_USERNAME")
                         or "Arch_Logs").strip().lstrip("@")
 SUB_CHANNEL_LINK = f"https://t.me/{SUB_CHANNEL_USERNAME}"
-BANNER = Path(__file__).parent / "banner.png"
+BANNER = Path(__file__).parent / "banner.jpg"
 SESSIONS_DIR = Path(__file__).parent / "sessions"
 PROXIES_FILE = Path(__file__).parent / "proxies.txt"
 LOGS_DIR = Path(__file__).parent / "logs"
@@ -246,22 +247,25 @@ GIF_URL = ("https://huggingface.co/datasets/Eraserr/erase-media"
 GIF_FILE_ID = ("CgACAgQAAxkDAAIFSGr32lSWJ9NZz-HVi8Mo7a9dCE-"
                "tAAJ0CwACwlYNU_ez2iv_Eu5oPQQ")
 
+# file_id of the local banner once uploaded by this bot
+BANNER_FILE_ID = ""
+
 
 async def send_hero(obj, **kw):
-    """Hero gif: cached file_id first, URL fallback, refresh id."""
-    global GIF_FILE_ID
-    ref = GIF_FILE_ID or GIF_URL
+    """Hero banner: cached file_id first, local upload fallback, refresh id."""
+    global BANNER_FILE_ID
     try:
-        m = await obj.answer_animation(animation=ref, **kw)
+        if BANNER_FILE_ID:
+            m = await obj.answer_photo(photo=BANNER_FILE_ID, **kw)
+        else:
+            m = await obj.answer_photo(photo=FSInputFile(BANNER), **kw)
+        photos = getattr(m, "photo", None)
+        if photos:
+            BANNER_FILE_ID = photos[-1].file_id
+        return m
     except Exception:
-        if ref == GIF_URL:
-            raise
-        GIF_FILE_ID = ""
-        m = await obj.answer_animation(animation=GIF_URL, **kw)
-    anim = getattr(m, "animation", None)
-    if anim and anim.file_id:
-        GIF_FILE_ID = anim.file_id
-    return m
+        BANNER_FILE_ID = ""
+        raise
 
 
 async def send_log_file(bot, path: Path, caption: str, chat_id: int,
@@ -347,7 +351,7 @@ async def ui_edit(msg, text: str, markup=None) -> None:
 
 
 def hero_caption(user_id: int = 0) -> str:
-    return bq("\u041c\u0435\u043d\u044e:")
+    return bq(f"<b>Вас приветствует {NAME} 👻:</b>")
 
 
 # ── states ──────────────────────────────────────────────
@@ -1036,12 +1040,13 @@ METHODS = {
     "dsa":       {"e": "\U0001f1e6\U0001f1fa", "l": "DSA",
                   "hint": "Отправка жалобы через DSA (премиум)."},
     "reg":       {"e": "🗳", "l": "Регуляторы",
-                  "hint": "Жалоба уйдёт напрямую в государственный регулятор:\n"
-                          "• LfM NRW, jugendschutz.net, FSM — Германия\n"
-                          "• Stopline — Австрия\n"
-                          "• clickandstop.ch — Швейцария\n"
-                          "• IWF — Великобритания (CSAM)\n"
-                          "• Point de Contact — Франция"},
+                  "hint": "Жалоба уйдёт напрямую в государственный регулятор.\n"
+                          "Страну и площадку бот выберет сам по причине:\n"
+                          "• CSAM — IWF (Великобритания), затем Германия\n"
+                          "• порно, насилие, наркотики — LfM NRW (Германия)\n"
+                          "• мошенничество — jugendschutz.net (Германия)\n"
+                          "• персональные данные — Point de Contact (Франция)\n\n"
+                          "Пришли цель: <code>https://…</code>, @username или t.me/…"},
     "reg_de":    {"e": "🇩🇪", "l": "LfM NRW",
                   "hint": "Жалоба уйдёт в медиарегулятор земли Северный Рейн-Вестфалия."},
     "reg_ju":    {"e": "🇩🇪", "l": "jugendschutz.net",
@@ -1092,8 +1097,13 @@ def _has_base_sub(subs: dict, user_id: int) -> bool:
 
 
 def _visible_plans(user_id: int, subs: dict) -> list[tuple[str, dict]]:
-    """SUB_PLANS.items() с фильтром prem для _PREM_REQUIRES_BASE без базовой."""
-    plans = list(SUB_PLANS.items())
+    """Only the shop's own five plans, in fixed order.
+
+    Custom day packs a person bought earlier are kept in SUB_PLANS for their
+    invoice callbacks, but they must never leak into everyone's price list —
+    that is how the menu grew duplicates like 2 дн. / 13 дн.
+    """
+    plans = [(k, SUB_PLANS[k]) for k in BASE_PLAN_KEYS if k in SUB_PLANS]
     if user_id in _PREM_REQUIRES_BASE and not _has_base_sub(subs, user_id):
         plans = [(k, v) for k, v in plans if k != "prem"]
     return plans
@@ -5184,6 +5194,29 @@ async def fire_regulator(code: str, target_raw: str, reason_key: str,
           else f"❌ {reg['l']} | {html_mod.escape(str(err))}")])
     return results
 
+async def fire_regulator_best(reason_key: str, target_raw: str, comment: str,
+                              chain: list[str] | None = None) -> dict:
+    """Walk the curated chain until one official form accepts the report.
+
+    The first code is the destination shown on the confirm card; the rest are
+    the fallback when that portal is down or rejects the category."""
+    codes = [c for c in (chain or reg_candidates(reason_key)) if c in REGULATORS]
+    if not codes:
+        codes = reg_candidates(reason_key) or ["de"]
+    merged = {"ok": 0, "fail": 0, "total": 0, "details": []}
+    for code in codes:
+        res = await fire_regulator(code, target_raw, reason_key, comment)
+        merged["details"] += res.get("details") or []
+        if res.get("ok"):
+            merged["ok"] = 1
+            merged["total"] = len(merged["details"])
+            merged["fail"] = len(merged["details"]) - 1
+            return merged
+    merged["total"] = len(merged["details"]) or 1
+    merged["fail"] = merged["total"]
+    return merged
+
+
 # ── session snos (SendCode + OAuth + support flood) ─────
 MONITOR_INTERVAL = 10 * 60
 SNOS_SYSTEM_VERSION = "4.16.30-vxCUSTOM"
@@ -5845,14 +5878,14 @@ def _snos_bars(progress: dict) -> str:
 # ── snos: UI state bits ─────────────────────────────────
 def kb_snos_back() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+        [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:home")],
     ])
 
 
 def kb_snos_confirm() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c", icon_custom_emoji_id=_ico("⛔️"), style="danger", callback_data="snosrun:yes"),
-         InlineKeyboardButton(text="\u041e\u0442\u043c\u0435\u043d\u0430", icon_custom_emoji_id=_ico("⛔️"), callback_data="snosrun:no")],
+        [_btn(text="⛔️ \u0417\u0430\u043f\u0443\u0441\u0442\u0438\u0442\u044c", style="danger", callback_data="snosrun:yes"),
+         _btn(text="⛔️ \u041e\u0442\u043c\u0435\u043d\u0430", callback_data="snosrun:no")],
     ])
 
 
@@ -5914,21 +5947,21 @@ def report_target_html(raw, msg_id: int | None = None, label: str | None = None)
 
 def kb_main(user_id: int = 0) -> InlineKeyboardMarkup:
     rows = [
-        [InlineKeyboardButton(text="\u0417\u0430\u043f\u0443\u0441\u043a", icon_custom_emoji_id=_ico("⚡"), style="danger", callback_data="menu:launch")],
-        [InlineKeyboardButton(text="\u041f\u0440\u043e\u0444\u0438\u043b\u044c", icon_custom_emoji_id=_ico("👤"), callback_data="menu:profile"),
-         InlineKeyboardButton(text="\u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0430", icon_custom_emoji_id=_ico("💰"), callback_data="menu:subs")],
-        [InlineKeyboardButton(text="\u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044b", icon_custom_emoji_id=_ico("💎"), callback_data="menu:refs"),
-         InlineKeyboardButton(text="\u0417\u0435\u0440\u043a\u0430\u043b\u0430", icon_custom_emoji_id=_ico("🔄"), callback_data="menu:mirror_list")],
+        [_btn(text="⚡ \u0417\u0430\u043f\u0443\u0441\u043a", style="danger", callback_data="menu:launch")],
+        [_btn(text="👤 \u041f\u0440\u043e\u0444\u0438\u043b\u044c", callback_data="menu:profile"),
+         _btn(text="💰 \u041f\u043e\u0434\u043f\u0438\u0441\u043a\u0430", callback_data="menu:subs")],
+        [_btn(text="💎 \u0420\u0435\u0444\u0435\u0440\u0430\u043b\u044b", callback_data="menu:refs"),
+         _btn(text="🔄 \u0417\u0435\u0440\u043a\u0430\u043b\u0430", callback_data="menu:mirror_list")],
     ]
 
     if ADMIN_ID and user_id == int(ADMIN_ID):
-        rows.append([InlineKeyboardButton(text="\u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", icon_custom_emoji_id=_ico("📈"), callback_data="menu:telemetry"),
-                     InlineKeyboardButton(text="\u0412\u044b\u0434\u0430\u0442\u044c", icon_custom_emoji_id=_ico("🔒"), callback_data="menu:grant")])
-        rows.append([InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", icon_custom_emoji_id=_ico("🔖"), callback_data="promo:admin"),
-                     InlineKeyboardButton(text="СБП счёт", icon_custom_emoji_id=_ico("💰"), callback_data="admin:bill")])
+        rows.append([_btn(text="📈 \u0422\u0435\u043b\u0435\u043c\u0435\u0442\u0440\u0438\u044f", callback_data="menu:telemetry"),
+                     _btn(text="🔒 \u0412\u044b\u0434\u0430\u0442\u044c", callback_data="menu:grant")])
+        rows.append([_btn(text="🔖 \u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u044b", callback_data="promo:admin"),
+                     _btn(text="💰 СБП счёт", callback_data="admin:bill")])
         if not NO_SESSIONS:
-            rows.append([InlineKeyboardButton(text="Сессия", icon_custom_emoji_id=_ico("⚙"), callback_data="menu:addsess"),
-                         InlineKeyboardButton(text="Мульти", icon_custom_emoji_id=_ico("🎯"), callback_data="menu:multi")])
+            rows.append([_btn(text="⚙ Сессия", callback_data="menu:addsess"),
+                         _btn(text="🎯 Мульти", callback_data="menu:multi")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -5963,41 +5996,37 @@ def kb_methods(tier: str = "normal", uid: int = 0) -> InlineKeyboardMarkup:
             keys.append(k)
     rows, row = [], []
     for k in keys:
-        btn = InlineKeyboardButton(
-            text=METHODS[k]["l"], callback_data=f"method:{k}")
-        if k in icons:
-            btn = InlineKeyboardButton(
-                text=METHODS[k]["l"], icon_custom_emoji_id=_ico(icons[k]),
-                callback_data=f"method:{k}")
+        glyph = icons.get(k) or METHODS[k]["e"]
+        btn = _btn(
+            text=f"{glyph} {METHODS[k]['l']}", callback_data=f"method:{k}")
         row.append(btn)
         if len(row) == 2:
             rows.append(row)
             row = []
     if row:
         rows.append(row)
-    rows.append([InlineKeyboardButton(
-        text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id=_ico("⬅️"),
+    rows.append([_btn(
+        text="⬅️ \u041d\u0430\u0437\u0430\u0434",
         callback_data="back:tiers")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def kb_tiers(premium: bool = False) -> InlineKeyboardMarkup:
-    rows = [[InlineKeyboardButton(
-        text="\U0001f3c5 \u041e\u0431\u044b\u0447\u043d\u044b\u0435",
-        callback_data="tier:normal")]]
+    top = [_btn(
+        text="\U0001f3c5 \u041e\u0431\u044b\u0447\u043d\u044b\u0439",
+        callback_data="tier:normal")]
     if premium:
-        rows.append([InlineKeyboardButton(
-            text="\u041f\u0440\u0435\u043c\u0438\u0443\u043c",
-            icon_custom_emoji_id=_ico("⭐️"),
-            callback_data="tier:premium")])
-    rows.append([InlineKeyboardButton(
-        text="Регуляторы",
-        icon_custom_emoji_id=_ico("🗳"),
+        top.append(_btn(
+            text="⭐️ \u041f\u0440\u0435\u043c\u0438\u0443\u043c",
+            callback_data="tier:premium"))
+    rows = [top]
+    # Bot API style="primary" = blue button (danger/success exist too)
+    rows.append([_btn(
+        text="🗳 Регуляторы",
+        style="primary",
         callback_data="tier:reg")])
-    rows.append([InlineKeyboardButton(
-        text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id=_ico("⬅️"),
+    rows.append([_btn(
+        text="⬅️ \u041d\u0430\u0437\u0430\u0434",
         callback_data="back:home")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -6005,99 +6034,175 @@ def kb_tiers(premium: bool = False) -> InlineKeyboardMarkup:
 def kb_reasons(method: str = "") -> InlineKeyboardMarkup:
     rows = []
     if method == "bot":
-        items = [(k, {"l": v["e"] + " " + v["l"]})
-                 for k, v in BOT_REASONS.items()]
+        items = list(BOT_REASONS.items())
     elif method == "channel":
-        items = [(k, {"l": v["e"] + " " + v["l"]})
-                 for k, v in CHANNEL_REASONS.items()]
+        items = list(CHANNEL_REASONS.items())
     else:
         items = list(REASONS.items())
     for i in range(0, len(items), 2):
         row = []
         for k, v in items[i:i + 2]:
-            row.append(InlineKeyboardButton(
-                text=v['l'], callback_data=f"reason:{k}"))
+            glyph = (v.get("e") or "").strip()
+            label = f"{glyph} {v['l']}".strip()
+            row.append(_btn(
+                text=label, callback_data=f"reason:{k}"))
         rows.append(row)
-    rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")])
+    rows.append([_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:methods")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def kb_reg_list() -> InlineKeyboardMarkup:
-    rows = []
+# ── regulators: country first, then reason ───────────────
+# The person picks the country that should receive the complaint; the reason
+# picks the hotline inside it. The chain is the fallback order when a form
+# refuses the report.
+REG_FALLBACK = {
+    "child":    ("uk", "de", "ch", "at", "fr"),
+    "porn":     ("de", "fr", "at", "ch", "ju", "fs"),
+    "violence": ("de", "fr", "at", "ch"),
+    "drugs":    ("de", "at", "fr"),
+    "fraud":    ("ju", "at", "fr"),
+    "personal": ("fr",),
+    "other":    ("de", "ju", "fs", "at", "ch", "fr"),
+}
+
+COUNTRY_FLAG = {
+    "Германия": "🇩🇪",
+    "Австрия": "🇦🇹",
+    "Швейцария": "🇨🇭",
+    "Великобритания": "🇬🇧",
+    "Франция": "🇫🇷",
+}
+
+
+def reg_countries() -> list[tuple[str, list[str]]]:
+    """Country -> its regulator codes, in REG_ORDER."""
+    groups: dict[str, list[str]] = {}
     for code in REG_ORDER:
-        r = REGULATORS[code]
-        rows.append([InlineKeyboardButton(
-            text=f"{r['e']} {r['l']} — {r['country']}",
-            callback_data=f"reg:pick:{code}")])
-    rows.append([InlineKeyboardButton(
-        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-        callback_data="back:tiers")])
+        c = REGULATORS[code]["country"]
+        groups.setdefault(c, []).append(code)
+    return list(groups.items())
+
+
+def reg_country_of(code: str) -> str:
+    return (REGULATORS.get(code) or REGULATORS["de"])["country"]
+
+
+def reg_candidates(reason_key: str) -> list[str]:
+    """Regulators that accept this reason, best first."""
+    order = REG_FALLBACK.get(reason_key) or tuple(REG_ORDER)
+    out = [c for c in order
+           if c in REGULATORS and reason_key in REGULATORS[c]["reasons"]]
+    if not out:
+        out = [c for c in REG_ORDER if reason_key in REGULATORS[c]["reasons"]]
+    return out
+
+
+def reg_chain(reason_key: str, country: str = "") -> list[str]:
+    """Chosen country first, then the rest of the curated fallback."""
+    base = reg_candidates(reason_key)
+    if not country:
+        return base
+    inside = [c for c in base if reg_country_of(c) == country]
+    if not inside:
+        # country has no hotline for this reason: still show it first
+        inside = [c for c in REG_ORDER
+                  if reg_country_of(c) == country
+                  and reason_key in REGULATORS[c]["reasons"]]
+    return inside + [c for c in base if c not in inside]
+
+
+def reg_reason_keys(country: str = "") -> list[str]:
+    codes = [c for c, name in ((c, reg_country_of(c)) for c in REG_ORDER)
+             if not country or name == country]
+    have = {k for c in codes for k in REGULATORS[c]["reasons"]}
+    ordered = [k for k in REASONS if k in have]
+    return ordered + sorted(have - set(ordered))
+
+
+def kb_reg_countries() -> InlineKeyboardMarkup:
+    rows = []
+    for country, codes in reg_countries():
+        rows.append([_btn(
+            text=f"{COUNTRY_FLAG.get(country, '🌍')} {country}",
+            callback_data=f"regc:{codes[0]}")])
+    rows.append([_btn(
+        text="⬅️ Назад", callback_data="back:tiers")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def kb_reg_reasons(code: str) -> InlineKeyboardMarkup:
-    r = REGULATORS[code]
-    items = []
-    for key, meta in r["reasons"].items():
-        rm = reason_meta(key)
-        items.append((key, {"l": f"{rm['e']} {meta.get('label') or rm['l']}"}))
+def kb_reg_reasons_country(country: str) -> InlineKeyboardMarkup:
     rows, row = [], []
-    for k, v in items:
-        row.append(InlineKeyboardButton(text=v["l"],
-                                        callback_data=f"reason:{k}"))
+    for key in reg_reason_keys(country):
+        rm = reason_meta(key)
+        row.append(_btn(text=f"{rm['e']} {rm['l']}",
+                                        callback_data=f"reason:{key}"))
         if len(row) == 2:
             rows.append(row)
             row = []
     if row:
         rows.append(row)
-    rows.append([InlineKeyboardButton(
-        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-        callback_data="reg:back")])
+    rows.append([_btn(
+        text="⬅️ К странам", callback_data="regc:back")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def kb_reg_text() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Оставить", icon_custom_emoji_id=_ico("✅"),
-                              callback_data="regtxt:keep")],
-        [InlineKeyboardButton(text="Свой текст", icon_custom_emoji_id=_ico("✍️"),
-                              callback_data="regtxt:own")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                              callback_data="back:reasons")],
-    ])
-
-
-def reg_text_step(data: dict) -> str:
-    code = str(data.get("method") or "reg_de")[4:]
-    r = REGULATORS.get(code) or REGULATORS["de"]
-    t = data["target"]
-    cmt = data.get("comment") or ""
-    native = reg_reason(code, data.get("reason") or "other").get("native") or ""
-    note = ""
-    if code == "uk":
-        note = ("\n\n<i>IWF принимает URL + описание до 250 символов — "
-                "в форму уйдёт сокращённая версия.</i>")
+def reg_country_card() -> str:
     return (
-        bq(f"<b>{NAME}</b>  —  {r['e']} {r['l']}")
-        + f"\n\n🎯 <b>Цель:</b> <code>{html_mod.escape(str(t['raw']))}</code>"
-        + f"\n⚠️ <b>Категория:</b> {html_mod.escape(str(native))}"
-        + f"\n\n📝 <b>Текст жалобы:</b>\n<pre>{html_mod.escape(cmt[:1200])}</pre>"
-        + note
+        bq(f"<b>{NAME}</b>  —  🗳 Регуляторы")
+        + "\n\nЖалоба уйдёт в государственный регулятор выбранной страны."
+        + "\n\n🌍 Выбери страну:"
+    )
+
+
+def reg_reason_card(country: str) -> str:
+    flag = COUNTRY_FLAG.get(country, "🌍")
+    return (
+        bq(f"<b>{NAME}</b>  —  🗳 Регуляторы")
+        + f"\n\n{flag} <b>Страна:</b> {country}"
+        + "\n\n⚠️ Выбери причину обращения:"
+    )
+
+
+def reg_route_card(reason_key: str, chain: list[str] | None = None) -> str:
+    """After the reason: name the country and hotline that will receive it."""
+    rm = reason_meta(reason_key)
+    codes = chain or reg_candidates(reason_key) or ["de"]
+    r = REGULATORS.get(codes[0]) or REGULATORS["de"]
+    flag = COUNTRY_FLAG.get(r["country"], "🌍")
+    extra = ""
+    if len(codes) > 1:
+        extra = ("\n<i>Если форма откажет — запасной: "
+                 + ", ".join(REGULATORS[c]["l"] for c in codes[1:3]) + ".</i>")
+    return (
+        bq(f"<b>{NAME}</b>  —  🗳 Регуляторы")
+        + f"\n\n⚠️ <b>Причина:</b> {rm['e']} {rm['l']}"
+        + f"\n{flag} <b>Страна:</b> {r['country']}"
+        + f"\n🏛 <b>Регулятор:</b> {r['l']}"
+        + extra
+        + "\n\n🎯 Пришли цель: <code>https://…</code>, @username или t.me/…"
+    )
+
+
+def reg_text_card(target_raw: str) -> str:
+    return (
+        bq(f"<b>{NAME}</b>  —  ✍️ Текст жалобы")
+        + f"\n\n🎯 <b>Цель:</b> <code>{html_mod.escape(str(target_raw))}</code>"
+        + "\n\nПришли текст одним сообщением — он уйдёт в форму как есть."
     )
 
 
 def kb_skip() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", icon_custom_emoji_id=_ico("➡️"), callback_data="skip_comment")],
-        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+        [_btn(text="➡️ \u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c", callback_data="skip_comment")],
+        [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:home")],
     ])
 
 
 def kb_comment_step() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="✍️ Свой текст жалобы", callback_data="cmt:custom"),
-         InlineKeyboardButton(text="🎲 Авто-шаблон", callback_data="cmt:auto")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="cmt:back")],
+        [_btn(text="✍️ Свой текст жалобы", callback_data="cmt:custom"),
+         _btn(text="🎲 Авто-шаблон", callback_data="cmt:auto")],
+        [_btn(text="⬅️ Назад", callback_data="cmt:back")],
     ])
 
 
@@ -6116,8 +6221,8 @@ def comment_step_text(data: dict) -> str:
 
 def kb_confirm() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="\u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c", icon_custom_emoji_id=_ico("✅"), callback_data="confirm:yes"),
-         InlineKeyboardButton(text="\u041e\u0442\u043c\u0435\u043d\u0430", icon_custom_emoji_id=_ico("⛔️"), callback_data="confirm:no")],
+        [_btn(text="✅ \u041e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c", callback_data="confirm:yes"),
+         _btn(text="⛔️ \u041e\u0442\u043c\u0435\u043d\u0430", callback_data="confirm:no")],
     ])
 
 
@@ -6165,6 +6270,13 @@ def summary_text(data: dict) -> str:
         lines.append("♾ <b>Методы:</b> Авто + Отчёты + Web + Mail + DSA + Регуляторы")
         lines.append(f"⚠️ <b>Причина:</b>  {r['e']} {r['l']}")
         lines.append("💬 <b>Текст:</b>  авто-шаблоны по причине")
+    elif str(data.get("method") or "").startswith("reg_"):
+        _r = REGULATORS.get(str(data["method"])[4:])
+        if _r:
+            lines.append(f"⚠️ <b>Причина:</b>  {r['e']} {r['l']}")
+            lines.append(f"🌍 <b>Страна:</b>  {_r['country']}")
+            lines.append(f"🔗 <b>Портал:</b>  {_r['site']}")
+        lines.append(f"💬 <b>Текст:</b>  {c}")
     else:
         lines += [
             f"\u26a0\ufe0f <b>\u041f\u0440\u0438\u0447\u0438\u043d\u0430:</b>  {r['e']} {r['l']}",
@@ -6199,13 +6311,13 @@ async def cmd_start(msg: Message, state: FSMContext):
             png, meta, _ch = generate_captcha(uid)
             CAPTCHA_PENDING[uid] = {"meta": meta, "ts": time.time()}
             kb = InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(text="1️⃣", callback_data="cap:0"),
-                InlineKeyboardButton(text="2️⃣", callback_data="cap:1"),
-                InlineKeyboardButton(text="3️⃣", callback_data="cap:2"),
+                _btn(text="1️⃣", callback_data="cap:0"),
+                _btn(text="2️⃣", callback_data="cap:1"),
+                _btn(text="3️⃣", callback_data="cap:2"),
             ], [
-                InlineKeyboardButton(text="4️⃣", callback_data="cap:3"),
-                InlineKeyboardButton(text="5️⃣", callback_data="cap:4"),
-                InlineKeyboardButton(text="6️⃣", callback_data="cap:5"),
+                _btn(text="4️⃣", callback_data="cap:3"),
+                _btn(text="5️⃣", callback_data="cap:4"),
+                _btn(text="6️⃣", callback_data="cap:5"),
             ]])
             await state.set_state(Captcha.solve)
             await msg.answer_photo(
@@ -6388,13 +6500,9 @@ async def menu_launch(cb: CallbackQuery, state: FSMContext):
 async def got_tier(cb: CallbackQuery, state: FSMContext):
     tier = cb.data.split(":", 1)[1]
     if tier == "reg":
-        await ui_edit(cb.message, _cx((
-                bq(f"<b>{NAME}</b>")
-                + "\n\n🗳 <b>Регуляторы</b>\n\n"
-                + "Жалоба уйдёт напрямую в государственный регулятор. "
-                  "Выбери площадку:"
-            )), kb_reg_list())
-        await state.set_state(Report.reg)
+        await state.update_data(method="reg", tier=tier)
+        await ui_edit(cb.message, _cx(reg_country_card()), kb_reg_countries())
+        await state.set_state(Report.reason)
         await cb.answer()
         return
     if tier == "premium" and not has_premium(load_subs(), cb.from_user.id):
@@ -6450,12 +6558,11 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                 + f"💳 Цена: <b>{MANUAL_STARS} ⭐</b> "
                   f"(≈ <b>{usd:.2f} $</b> / <b>{rub} ₽</b>)"
             )), InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(
+                [_btn(
                     text="@eraser_support",
                     url="https://t.me/eraser_support")],
-                [InlineKeyboardButton(
-                    text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                    callback_data="back:methods")],
+                [_btn(
+                    text="⬅️ Назад", callback_data="back:methods")],
             ]))
         await state.clear()
         await cb.answer()
@@ -6466,7 +6573,7 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                 + f"\n\n{m['e']} <b>{m['l']}</b>\n\n"
                 + "\U0001f50d " + m["hint"]
             )), InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")],
+                [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:methods")],
             ]))
         await state.set_state(Report.target)
         await cb.answer()
@@ -6477,23 +6584,19 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
                 + "\n\n\U0001f3e6 <b>\u0411\u0430\u043d\u043a (115-\u0424\u0417)</b>\n\n"
                 + "\u0412\u044b\u0431\u0435\u0440\u0438 \u0431\u0430\u043d\u043a \u0434\u043b\u044f \u0437\u0430\u044f\u0432\u043a\u0438 \u043d\u0430 \u0431\u043b\u043e\u043a\u0438\u0440\u043e\u0432\u043A\u0443 \u043A\u0430\u0440\u0442\u044B:"
             )), InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="\u0422-\u0411\u0430\u043D\u043A", callback_data="bank:tbank"),
-                 InlineKeyboardButton(text="\u0410\u043B\u044C\u0444\u0430", callback_data="bank:alfa")],
-                [InlineKeyboardButton(text="\u0421\u0431\u0435\u0440", callback_data="bank:sber"),
-                 InlineKeyboardButton(text="\u041E\u0437\u043E\u043D", callback_data="bank:ozon")],
-                [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")],
+                [_btn(text="\u0422-\u0411\u0430\u043D\u043A", callback_data="bank:tbank"),
+                 _btn(text="\u0410\u043B\u044C\u0444\u0430", callback_data="bank:alfa")],
+                [_btn(text="\u0421\u0431\u0435\u0440", callback_data="bank:sber"),
+                 _btn(text="\u041E\u0437\u043E\u043D", callback_data="bank:ozon")],
+                [_btn(text="⬅️ \u041D\u0430\u0437\u0430\u0434", callback_data="back:methods")],
             ]))
         await state.set_state(Report.bank)
         await cb.answer()
         return
     if key == "reg":
-        await ui_edit(cb.message, _cx((
-                bq(f"<b>{NAME}</b>")
-                + "\n\n🗳 <b>Регуляторы</b>\n\n"
-                + "Жалоба уйдёт напрямую в государственный регулятор. "
-                  "Выбери площадку:"
-            )), kb_reg_list())
-        await state.set_state(Report.reg)
+        await state.update_data(method="reg")
+        await ui_edit(cb.message, _cx(reg_country_card()), kb_reg_countries())
+        await state.set_state(Report.reason)
         await cb.answer()
         return
     await ui_edit(cb.message, _cx((
@@ -6505,42 +6608,36 @@ async def got_method(cb: CallbackQuery, state: FSMContext):
     await cb.answer()
 
 
-@router.callback_query(Report.reg, F.data.startswith("reg:pick:"))
-async def got_reg_pick(cb: CallbackQuery, state: FSMContext):
-    code = cb.data.rsplit(":", 1)[-1]
-    if code not in REGULATORS:
-        await cb.answer("❌", show_alert=True)
-        return
-    r = REGULATORS[code]
-    await state.update_data(method=f"reg_{code}")
-    await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>")
-            + f"\n\n{r['e']} <b>{r['l']}</b> — {r['country']}"
-            + f"\n🌐 {r['site']}\n\n"
-            + "⚠️ Выберите категорию обращения:"
-        )), kb_reg_reasons(code))
-    await state.set_state(Report.reason)
-    await cb.answer()
-
-
-@router.callback_query(F.data == "reg:back")
-async def reg_back(cb: CallbackQuery, state: FSMContext):
-    await ui_edit(cb.message, _cx((
-            bq(f"<b>{NAME}</b>")
-            + "\n\n🗳 <b>Регуляторы</b>\n\n"
-            + "Жалоба уйдёт напрямую в государственный регулятор. "
-              "Выбери площадку:"
-        )), kb_reg_list())
-    await state.set_state(Report.reg)
-    await cb.answer()
-
-
 @router.callback_query(F.data == "back:methods")
 async def back_methods(cb: CallbackQuery, state: FSMContext):
     tier = (await state.get_data()).get("tier") or "normal"
     await state.set_state(Report.method)
     await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>") + "\n\n\U0001f3af <b>\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u043c\u0435\u0442\u043e\u0434:</b>"), kb_methods(tier, cb.from_user.id))
     await cb.answer()
+
+
+def refs_card(total: int, valid: int, grants: int, link: str) -> str:
+    """Referral screen: stats, rules, and the invite link itself.
+
+    The old card listed four metrics as a flat dump and never printed the
+    link it told the person to share.
+    """
+    rules = (
+        "• Реферал засчитывается, когда приглашённый подписан на канал\n"
+        f"• <b>{REF_BONUS}</b> засчитанных = <b>+1 день</b> подписки\n"
+        "• Бонус начисляется автоматически при проверке"
+    )
+    left = REF_BONUS - (valid % REF_BONUS) if valid else REF_BONUS
+    rules_block = bqe("📋 <b>Правила</b>\n" + rules)
+    return (
+        bq(f"<b>{NAME}</b>  ·  💎 Рефералы")
+        + f"\n\n👥 <b>Приглашено</b> — {total}"
+        + f"\n✅ <b>Засчитано</b> — {valid}"
+        + f"\n🎁 <b>Дней получено</b> — {grants}"
+        + f"\n⏳ <b>До бонуса</b> — {left} чел."
+        + f"\n\n{rules_block}"
+        + f"\n\n<b>Твоя ссылка</b>\n<code>{link}</code>"
+    )
 
 
 @router.callback_query(F.data == "menu:refs")
@@ -6561,29 +6658,14 @@ async def menu_refs(cb: CallbackQuery, state: FSMContext):
     # ссылка всегда с реферальным кодом приглашающего
     link = f"https://t.me/{bot_uname}?start=ref_{cb.from_user.id}"
 
-    rules = (
-        f"• Каждый брат по твоей ссылке попадёт в бот с меткой твоего кода <code>ref_{cb.from_user.id}</code>"
-        + f"\n• Реферал зачитывается <b>только</b> если он подписан"
-          f"\n  на канал"
-        + f"\n• <b>{REF_BONUS}</b> подписавшихся по твоей ссылке = "
-          f"<b>+1 день подписки</b>"
-        + "\n• Бонус начисляется автоматически при проверке"
-    )
-    text = (
-        bq(f"<b>{NAME}</b>  ·  Рефералы")
-        + f"\n\n👥 <b>Приглашено:</b> {total}"
-        + f"\n✅ <b>Зачитано (подписаны):</b> {valid}"
-        + f"\n🎁 <b>Начислено дней:</b> {grants}"
-        + f"\n⏳ <b>До следующего дня:</b> {max(0, REF_BONUS - (valid % REF_BONUS)) if valid else REF_BONUS} чел."
-        + "\n\n" + bqe(rules)
-        + "\n\n<i>Твоя ссылка:</i>"
-    )
+    text = refs_card(total, valid, grants, link)
     kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="Поделиться ссылкой", icon_custom_emoji_id=_ico("↗️"),
+        _btn(text="↗️ Поделиться ссылкой",
+                             style="primary",
                              url=f"https://t.me/share/url?url={link}&text=Arch%20V3%20-%20жалобы%20и%20сброс%20сессий"),
     ], [
-        InlineKeyboardButton(text="Проверить заново", icon_custom_emoji_id=_ico("🔄"), callback_data="menu:refs"),
-        InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home"),
+        _btn(text="🔄 Проверить заново", callback_data="menu:refs"),
+        _btn(text="⬅️ Назад", callback_data="back:home"),
     ]])
     await ui_edit(cb.message, _cx(text), kb)
     await cb.answer()
@@ -6688,30 +6770,38 @@ async def cmd_refinfo(msg: Message):
         + "\n".join(rows))
 
 
+def profile_card(u) -> str:
+    """Clean profile card: identity above, subscription status as a banner.
+
+    No numeric Telegram ID — it means nothing to the person reading the card
+    and made the old screen look like a debug dump.
+    """
+    subs = load_subs()
+    s, until = sub_quality(subs, u.id)
+    if s == "admin":
+        status = "\U0001f7e2 <b>\u0410\u0434\u043c\u0438\u043d</b> \u00b7 \u0431\u0435\u0437 \u043b\u0438\u043c\u0438\u0442\u043e\u0432"
+    elif s == "forever":
+        status = "\U0001f7e2 <b>\u041d\u0430\u0432\u0441\u0435\u0433\u0434\u0430</b> \u00b7 \u0431\u0435\u0437 \u0441\u0440\u043e\u043a\u0430"
+    elif s == "active":
+        status = f"\U0001f7e2 <b>\u0410\u043a\u0442\u0438\u0432\u043d\u0430</b> \u00b7 \u0434\u043e {html_mod.escape(str(until))}"
+    else:
+        status = "\U0001f534 <b>\u041d\u0435\u0442 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438</b>"
+    ident = f"<b>{html_mod.escape(u.full_name)}</b>"
+    if u.username:
+        ident += f"\n<code>@{html_mod.escape(u.username)}</code>"
+    return (
+        bq(f"<b>{NAME}</b>  \u00b7  \U0001f464 \u041f\u0440\u043e\u0444\u0438\u043b\u044c")
+        + f"\n\n{ident}"
+        + f"\n\n{bq(status)}"
+    )
+
+
 @router.callback_query(F.data == "menu:profile")
 async def menu_profile(cb: CallbackQuery):
-    u = cb.from_user
-    username = u.username or "\u2014"
-    subs = load_subs()
-    s, until = sub_quality(subs, cb.from_user.id)
-    if s == "admin":
-        sub_line = "\U0001f7e2 \u0430\u0434\u043c\u0438\u043d \u00b7 \u0431\u0435\u0437 \u043b\u0438\u043c\u0438\u0442\u043e\u0432"
-    elif s == "forever":
-        sub_line = "\U0001f7e2 \u043d\u0430\u0432\u0441\u0435\u0433\u0434\u0430"
-    elif s == "active":
-        sub_line = f"\U0001f7e2 \u0434\u043e {until}"
-    else:
-        sub_line = "\U0001f734 \u043d\u0435\u0442 \u043f\u043e\u0434\u043f\u0438\u0441\u043a\u0438"
-    text = (
-        bq(f"<b>{NAME}</b>  ·  Профиль")
-        + f"\n\n👤 <b>{html_mod.escape(u.full_name)}</b>"
-        + (f" (@{html_mod.escape(username)})" if username != "\u2014" else "")
-        + f"\n🆔 <code>{u.id}</code>"
-        + f"\n🔑 <b>Подписка:</b> {sub_line}"
-    )
-    await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", icon_custom_emoji_id=_ico("🔖"), callback_data="menu:promo")],
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+    await ui_edit(cb.message, _cx(profile_card(cb.from_user)),
+                  InlineKeyboardMarkup(inline_keyboard=[
+            [_btn(text="\U0001f39f \u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434", style="primary", callback_data="menu:promo")],
+            [_btn(text="\u2b05\ufe0f \u041d\u0430\u0437\u0430\u0434", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -6732,7 +6822,7 @@ async def menu_info(cb: CallbackQuery):
         + "\n\n<i>v3.1 \u00b7 \u043c\u0438\u043d\u0438\u043c\u0430\u043b</i>"
     )
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+            [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -6749,8 +6839,7 @@ async def admin_bill_start(cb: CallbackQuery, state: FSMContext):
         + "\n\nВведи сумму в рублях, на которую создать счёт:"
         + "\n<i>например: 500 или 1500.50</i>"),
         InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                  callback_data="back:home")],
+            [_btn(text="⬅️ Назад", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -6792,10 +6881,9 @@ async def admin_bill_amount(msg: Message, state: FSMContext):
         + f"\n🧾 ID: <code>{html_mod.escape(str(txn or sid or '—'))}</code>"
         + f"\n\n🔗 <a href=\"{html_mod.escape(url, quote=True)}\">Ссылка на оплату</a>"
     )
-    rows = [[InlineKeyboardButton(text=f"Оплатить {amount:g} ₽",
-                                  icon_custom_emoji_id=_ico("💰"), url=url)],
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                  callback_data="back:home")]]
+    rows = [[_btn(text=f"💰 Оплатить {amount:g} ₽",
+                                  url=url)],
+            [_btn(text="⬅️ Назад", callback_data="back:home")]]
     try:
         await wait.edit_text(_cx(text), parse_mode=ParseMode.HTML,
                              reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
@@ -6825,12 +6913,11 @@ async def menu_grant(cb: CallbackQuery, state: FSMContext):
             + "\n\n(kwargs): отправь цифру, а следующим сообщением — кол-во дней.\n"
             + "Если вместо числа пришлёшь слово <code>forever</code> сроками — подпишу навсегда."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="💎 Премиум (навсегда)",
+            [_btn(text="💎 Премиум (навсегда)",
                                   callback_data="grant:premium")],
-            [InlineKeyboardButton(text="Отозвать подписку", style="danger",
-                                  icon_custom_emoji_id=_ico("⛔️"),
+            [_btn(text="⛔️ Отозвать подписку", style="danger",
                                   callback_data="grant:revoke")],
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+            [_btn(text="⬅️ Назад", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -6847,8 +6934,7 @@ async def grant_premium_start(cb: CallbackQuery, state: FSMContext):
             + "\n\nПришли <b>ID</b> или <code>@username</code>, "
               "кому выдать премиум навсегда."
             + "\n\nПодтверди следующим сообщением <code>yes</code>."), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id=_ico("⬅️"),
+            [_btn(text="⬅️ Назад",
                                   callback_data="back:home")]]))
     await cb.answer()
 
@@ -6981,7 +7067,7 @@ async def grant_revoke_menu(cb: CallbackQuery, state: FSMContext):
             bq(f"<b>{NAME}</b>  ·  \U0001f6ab Отзыв подписки")
             + "\n\nПришли <b>ID</b> или <code>@username</code> — покажу, что снимаю."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+            [_btn(text="⬅️ Назад", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -7010,11 +7096,9 @@ async def grant_revoke_uid(msg: Message, state: FSMContext):
         + f"Сейчас: <b>{s}</b> ({until})"),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
-            InlineKeyboardButton(text="Отозвать", style="danger",
-                                 icon_custom_emoji_id=_ico("⛔️"),
+            _btn(text="⛔️ Отозвать", style="danger",
                                  callback_data=f"grant:revoke:yes:{uid}"),
-            InlineKeyboardButton(text="Отмена", icon_custom_emoji_id=_ico("⬅️"),
-                                 callback_data="back:home")]]))
+            _btn(text="⬅️ Отмена", callback_data="back:home")]]))
 
 
 @router.callback_query(F.data.startswith("grant:revoke:yes:"))
@@ -7396,15 +7480,13 @@ async def menu_addsess(cb: CallbackQuery, state: FSMContext):
             + "\nКаждая уйдёт на пересадку, ребёнок сам встанет в пул."),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="📦 Файлы (.session / .zip)",
+            [_btn(text="📦 Файлы (.session / .zip)",
                                   callback_data="addsess:file")],
-            [InlineKeyboardButton(text="⚡ Сразу в пул (без пересадки)",
+            [_btn(text="⚡ Сразу в пул (без пересадки)",
                                   callback_data="addsess:raw")],
-            [InlineKeyboardButton(text="📱 Через код",
-                                  icon_custom_emoji_id=_ico("💬"),
+            [_btn(text="💬 📱 Через код",
                                   callback_data="addsess:code")],
-            [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id=_ico("⬅️"),
+            [_btn(text="⬅️ Назад",
                                   callback_data="back:home")],
         ]))
     await cb.answer()
@@ -7422,8 +7504,7 @@ async def addsess_file(cb: CallbackQuery, state: FSMContext):
             + "\n🗜 .zip распакую, возьму все <code>.session</code>."),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id=_ico("⬅️"),
+            [_btn(text="⬅️ Назад",
                                   callback_data="back:home")],
         ]))
     await cb.answer()
@@ -7444,8 +7525,7 @@ async def addsess_raw(cb: CallbackQuery, state: FSMContext):
             + "\nМёртвые сессии тоже останутся в пуле."),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id=_ico("⬅️"),
+            [_btn(text="⬅️ Назад",
                                   callback_data="back:home")]]))
     await cb.answer()
 
@@ -7677,8 +7757,7 @@ async def addsess_code(cb: CallbackQuery, state: FSMContext):
             + "Бот запросит код входа — пришли его следующим сообщением, "
             + "затем 2FA-пароль, если включён."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                  callback_data="back:home")],
+            [_btn(text="⬅️ Назад", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -7763,9 +7842,8 @@ async def _login_send_step(target, state: FSMContext, attempt: int,
                     "Сдохнувшие IP стоят на кулдауне 10 мин; "
                     "кнопка ниже перезапустит подбор.")
             kb = InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(
-                    text="🔄 Не пришёл — другой IP",
-                    icon_custom_emoji_id=_ico("💬"),
+                _btn(
+                    text="💬 🔄 Не пришёл — другой IP",
                     callback_data="addsess:code_retry")]])
         else:
             log.info("login send OK phone=%s pin=%s attempt=%s",
@@ -7782,9 +7860,8 @@ async def _login_send_step(target, state: FSMContext, attempt: int,
                     + "\nКод придёт в Telegram (или от 777000). "
                     "Пришли его цифры.")
             kb = InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(
-                    text="🔄 Не пришёл — другой IP",
-                    icon_custom_emoji_id=_ico("💬"),
+                _btn(
+                    text="💬 🔄 Не пришёл — другой IP",
                     callback_data="addsess:code_retry")]])
     if edit:
         try:
@@ -7898,7 +7975,7 @@ async def addsess_trans(cb: CallbackQuery, state: FSMContext):
             + "\n\u043F\u0435\u0440\u0435\u0441\u0430\u0436\u0443 \u043D\u0430 \u0447\u0438\u0441\u0442\u044B\u0439 \u0444\u0438\u043D\u0433\u0435\u0440\u043F\u0440\u0438\u043D\u0442 + \u043F\u0438\u043D \u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u043B\u044E 2FA."
             + "\n\n\u0421\u044B\u0440\u043E\u0439 \u0444\u0430\u0439\u043B \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u0446\u0435\u043B \u043F\u0440\u0438 \u043B\u044E\u0431\u043E\u0439 \u043E\u0448\u0438\u0431\u043A\u0435."
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+            [_btn(text="⬅️ \u041D\u0430\u0437\u0430\u0434", callback_data="back:home")],
         ]))
     await cb.answer()
 
@@ -8304,17 +8381,17 @@ async def captcha_solve(cb: CallbackQuery, state: FSMContext):
     CAPTCHA_PENDING.pop(uid, None)
     await cb.answer("\u2705 \u043f\u043e\u0434\u0442\u0432\u0435\u0440\u0436\u0434\u0435\u043d\u043e")
     await state.clear()
-    # hmm - render the hero card fresh right after pass
+    # render the hero banner fresh right after pass
     try:
         await cb.message.edit_media(
-            media=InputMediaAnimation(media=GIF_FILE_ID or GIF_URL),
+            media=InputMediaPhoto(media=BANNER_FILE_ID or FSInputFile(BANNER)),
             reply_markup=kb_main(uid),
         )
     except Exception:
         # a mirror bot cannot reuse the main bot's file_id: Telegram scopes
         # file ids per bot, so the cached id is a guaranteed 400 there
         await cb.message.edit_media(
-            media=InputMediaAnimation(media=GIF_URL),
+            media=InputMediaPhoto(media=FSInputFile(BANNER)),
             reply_markup=kb_main(uid),
         )
     await cb.message.edit_caption(
@@ -8374,22 +8451,16 @@ def _mirror_allowed(cb, mirror, mid: str) -> dict | None:
 
 def _mirror_card_kb(mid: str, running: bool, username: str) -> InlineKeyboardMarkup:
     if running:
-        row1 = [InlineKeyboardButton(text="Перезапустить", icon_custom_emoji_id=_ico("🔄"),
-                                     callback_data=f"mirror:restart:{mid}"),
-                InlineKeyboardButton(text="Остановить", icon_custom_emoji_id=_ico("⛔️"),
-                                     callback_data=f"mirror:stop:{mid}")]
+        row1 = [_btn(text="🔄 Перезапустить", callback_data=f"mirror:restart:{mid}"),
+                _btn(text="⛔️ Остановить", callback_data=f"mirror:stop:{mid}")]
     else:
-        row1 = [InlineKeyboardButton(text="Запустить", icon_custom_emoji_id=_ico("⚡"),
-                                     callback_data=f"mirror:start:{mid}")]
+        row1 = [_btn(text="⚡ Запустить", callback_data=f"mirror:start:{mid}")]
     return InlineKeyboardMarkup(inline_keyboard=[
         row1,
-        [InlineKeyboardButton(text="Открыть", url=f"https://t.me/{username}"),
-         InlineKeyboardButton(text="Логи", icon_custom_emoji_id=_ico("📄"),
-                              callback_data=f"mirror:logs:{mid}")],
-        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id=_ico("🗑"),
-                              callback_data=f"mirror:del:{mid}"),
-         InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                              callback_data="menu:mirror_list")],
+        [_btn(text="Открыть", url=f"https://t.me/{username}"),
+         _btn(text="📄 Логи", callback_data=f"mirror:logs:{mid}")],
+        [_btn(text="🗑 Удалить", callback_data=f"mirror:del:{mid}"),
+         _btn(text="⬅️ Назад", callback_data="menu:mirror_list")],
     ])
 
 
@@ -8432,16 +8503,13 @@ async def menu_mirror_list(cb: CallbackQuery, state: FSMContext):
     mirrors = mirror.for_owner(cb.from_user.id)
     states = [mirror.status(m["id"]) for m in mirrors]
     alive = sum(1 for s in states if s["running"])
-    rows = [[InlineKeyboardButton(
+    rows = [[_btn(
         text=f"🪞 @{s['username']} · {_MIRROR_ICON.get(s['state'], '⚪')}",
         callback_data=f"mirror:card:{s['id']}")] for s in states]
     if str(cb.from_user.id) == str(ADMIN_ID):
-        rows.append([InlineKeyboardButton(text="Все зеркала", icon_custom_emoji_id=_ico("🔄"),
-                                          callback_data="mirror:all")])
-    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id=_ico("⚙"),
-                                      callback_data="menu:mirror_add")])
-    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                      callback_data="back:home")])
+        rows.append([_btn(text="🔄 Все зеркала", callback_data="mirror:all")])
+    rows.append([_btn(text="⚙ Добавить", callback_data="menu:mirror_add")])
+    rows.append([_btn(text="⬅️ Назад", callback_data="back:home")])
     text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
             + f"\n\nВаших зеркал: <b>{len(mirrors)}</b> / {mirror.MIRROR_MAX}"
             + f" · работают: <b>{alive}</b>")
@@ -8461,11 +8529,10 @@ async def mirror_all(cb: CallbackQuery):
     for s in mirror.all_mirrors():
         st = mirror.status(s["id"])
         owner = f"<code>{s.get('owner')}</code>"
-        rows.append([InlineKeyboardButton(
+        rows.append([_btn(
             text=f"🪞 @{st['username']} · {_MIRROR_ICON.get(st['state'], '⚪')} · {owner}",
             callback_data=f"mirror:card:{s['id']}")])
-    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                      callback_data="menu:mirror_list")])
+    rows.append([_btn(text="⬅️ Назад", callback_data="menu:mirror_list")])
     alive = sum(1 for s in mirror.all_mirrors() if mirror.status(s["id"])["running"])
     text = (bq(f"<b>{NAME}</b>  ·  🪞 Все зеркала")
             + f"\n\nвсего: <b>{len(mirror.all_mirrors())}</b> · работают: <b>{alive}</b>")
@@ -8539,10 +8606,8 @@ async def mirror_logs(cb: CallbackQuery):
             + f"\n{_mirror_state_text(m)}"
             + f"\n\n<pre>{body[-1800:]}</pre>")
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Обновить", icon_custom_emoji_id=_ico("📄"),
-                              callback_data=f"mirror:logs:{mid}")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                              callback_data=f"mirror:card:{mid}")],
+        [_btn(text="📄 Обновить", callback_data=f"mirror:logs:{mid}")],
+        [_btn(text="⬅️ Назад", callback_data=f"mirror:card:{mid}")],
     ]))
     await cb.answer()
 
@@ -8563,10 +8628,8 @@ async def mirror_del(cb: CallbackQuery):
             + "\n<i>процесс будет остановлен, токен удалён из реестра. "
               "Сам бот в BotFather останется.</i>")
     await ui_edit(cb.message, _cx(text), InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Удалить", icon_custom_emoji_id=_ico("🗑"),
-                              callback_data=f"mirror:del2:{mid}")],
-        [InlineKeyboardButton(text="Отмена", icon_custom_emoji_id=_ico("⬅️"),
-                              callback_data=f"mirror:card:{mid}")],
+        [_btn(text="🗑 Удалить", callback_data=f"mirror:del2:{mid}")],
+        [_btn(text="⬅️ Отмена", callback_data=f"mirror:card:{mid}")],
     ]))
     await cb.answer()
 
@@ -8586,14 +8649,12 @@ async def mirror_del2(cb: CallbackQuery):
     mirror.remove(mid)
     await cb.answer("удалено")
     mirrors = mirror.for_owner(cb.from_user.id)
-    rows = [[InlineKeyboardButton(
+    rows = [[_btn(
         text=f"🪞 @{mirror.status(m['id'])['username']} · "
              f"{_MIRROR_ICON.get(mirror.status(m['id'])['state'], '⚪')}",
         callback_data=f"mirror:card:{m['id']}")] for m in mirrors]
-    rows.append([InlineKeyboardButton(text="Добавить", icon_custom_emoji_id=_ico("⚙"),
-                                      callback_data="menu:mirror_add")])
-    rows.append([InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                      callback_data="back:home")])
+    rows.append([_btn(text="⚙ Добавить", callback_data="menu:mirror_add")])
+    rows.append([_btn(text="⬅️ Назад", callback_data="back:home")])
     text = (bq(f"<b>{NAME}</b>  ·  🪞 Зеркала")
             + f"\n\n@{html_mod.escape(str(name))} удалено."
             + f"\nВаших зеркал: <b>{len(mirrors)}</b> / {mirror.MIRROR_MAX}")
@@ -8620,8 +8681,7 @@ async def menu_mirror_add(cb: CallbackQuery, state: FSMContext):
             + "\n<i>формат:</i> <code>1234:ABC...</code>"
             + "\n<i>токен шифруется перед записью в реестр</i>"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                  callback_data="menu:mirror_list")],
+            [_btn(text="⬅️ Назад", callback_data="menu:mirror_list")],
         ]))
     await cb.answer()
 
@@ -8649,7 +8709,7 @@ async def mirror_token(msg: Message, state: FSMContext):
         # a child on this token would fight the parent for getUpdates and
         # Telegram kills one poller: the main bot goes dark
         await msg.answer(_cx("❌ Это токен самого бота. Зеркало на нём "
-                             "убьёт поллинг главного."))
+                             "убьёт поллинг главного.", html=False))
         return
     wait = await msg.answer("⏳ Проверяю токен...")
     bot_username = await mirror.validate_token(raw)
@@ -8675,9 +8735,8 @@ async def mirror_token(msg: Message, state: FSMContext):
     text += f"\nВсего зеркал: <b>{mirror.count(msg.from_user.id)}</b> / {mirror.MIRROR_MAX}"
     await msg.answer(_cx(text), parse_mode=ParseMode.HTML,
                      reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                         [InlineKeyboardButton(text="Открыть", url=f"https://t.me/{bot_username}")],
-                         [InlineKeyboardButton(text="Карточка", icon_custom_emoji_id=_ico("🔄"),
-                                               callback_data=f"mirror:card:{mid}")],
+                         [_btn(text="Открыть", url=f"https://t.me/{bot_username}")],
+                         [_btn(text="🔄 Карточка", callback_data=f"mirror:card:{mid}")],
                      ]))
     try:
         asyncio.create_task(push_send_log("🪞 Зеркало добавлено", [
@@ -9371,7 +9430,7 @@ async def _biz_client_message(msg: Message, bot: Bot, conn_id: str,
                 f"Последнее сообщение: {(msg.text or '')[:300]}\n"
                 f"Ответь ему сам." + no_reply,
                 reply_markup=InlineKeyboardMarkup(inline_keyboard=[[
-                    InlineKeyboardButton(text="Открыть чат", url=btn_url)]]))
+                    _btn(text="Открыть чат", url=btn_url)]]))
             await biz_send(bot, conn_id, chat_id,
                            "Передал владельцу, ответит как сможет.")
         return
@@ -9441,7 +9500,7 @@ QUICK_AD_URL = "https://t.me/ArchV3Here"
 
 def quick_ad_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="📎 Перейти в бота",
+        _btn(text="📎 Перейти в бота",
                              url=QUICK_AD_URL, style="danger")]])
 QUICK_HELP = ("Быстрые команды:\n"
               ".snos <цель> [причина] — авто\n"
@@ -9593,7 +9652,7 @@ async def quick_dot_dm(msg: Message):
         return
     cmd, rest, reason = parsed
     if cmd == "help":
-        await msg.answer(_cx(QUICK_HELP))
+        await msg.answer(_cx(QUICK_HELP, html=False))
         return
     if cmd not in QUICK_CMDS:
         return
@@ -9601,7 +9660,7 @@ async def quick_dot_dm(msg: Message):
         await msg.answer("⛔ Команды доступны только с подпиской.")
         return
     if not rest:
-        await msg.answer(_cx(_quick_usage(cmd)))
+        await msg.answer(_cx(_quick_usage(cmd), html=False))
         return
     status = await msg.answer(
         f"{QUICK_FRAMES[0]}\n{QUICK_TEXT}",
@@ -10267,7 +10326,7 @@ async def _watch_notify_alive(it: dict) -> None:
         return
     plain = html_mod.escape(str(it.get("raw") or it["entity"]))
     kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🔕 Отключить до сноса",
+        _btn(text="🔕 Отключить до сноса",
                              callback_data=f"watch:mute:{it['id']}")]])
     try:
         await _BOT.send_message(
@@ -10580,10 +10639,10 @@ async def cmd_recheck(msg: Message):
 
 def kb_watch() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="➕ Добавить цель", callback_data="watch:add")],
-        [InlineKeyboardButton(text="📋 Мои цели", callback_data="watch:list"),
-         InlineKeyboardButton(text="❌ Снять все", callback_data="watch:clear")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+        [_btn(text="➕ Добавить цель", callback_data="watch:add")],
+        [_btn(text="📋 Мои цели", callback_data="watch:list"),
+         _btn(text="❌ Снять все", callback_data="watch:clear")],
+        [_btn(text="⬅️ Назад", callback_data="back:home")],
     ])
 
 
@@ -10657,7 +10716,7 @@ async def watch_menu(cb: CallbackQuery, state: FSMContext):
               "пригл-ссылка <code>t.me/+...</code> · http-ссылка"),
             parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="watch:menu")],
+                [_btn(text="⬅️ Назад", callback_data="watch:menu")],
             ]))
         await state.set_state(WatchFSM.enter)
         await cb.answer()
@@ -10924,8 +10983,7 @@ async def _admin_send(text: str, kb=None) -> None:
 async def notify_admin_ready(name: str, phone: str, ready: int) -> None:
     """One message per successful transplant with the pool button."""
     kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="Добавить в пул",
-                             icon_custom_emoji_id=_ico("💡"),
+        _btn(text="💡 Добавить в пул",
                              style="success",
                              callback_data="pool:addready")]])
     await _admin_send(
@@ -11744,7 +11802,7 @@ async def _account_log_after(msg: Message, target: dict, task) -> None:
 @router.message(Report.target)
 async def got_target(msg: Message, state: FSMContext):
     _m = (await state.get_data()).get("method")
-    if str(_m or "").startswith("reg_"):
+    if _m == "reg" or str(_m or "").startswith("reg_"):
         raw = (msg.text or "").strip()
         target = {"raw": raw, "entity": raw, "msg_id": None, "type": "url"}
         if not re.match(r"^https?://", raw, re.I):
@@ -11754,19 +11812,9 @@ async def got_target(msg: Message, state: FSMContext):
                     "❌ Нужна ссылка <code>https://…</code>, "
                     "@username или t.me/…"), parse_mode=ParseMode.HTML)
                 return
-        code = str(_m)[4:]
-        if code not in REGULATORS:
-            await msg.answer("❌ Регулятор недоступен.")
-            await state.clear()
-            return
-        tgt_url = reg_target_url(raw, target.get("entity") or "",
-                                 target.get("msg_id"))
-        rk = (await state.get_data()).get("reason") or "other"
-        txt = reg_text(code, tgt_url, rk)
-        await state.update_data(target=target, comment=txt, variants=[txt])
-        data = await state.get_data()
-        await msg.answer(_cx(reg_text_step(data)), parse_mode=ParseMode.HTML,
-                         reply_markup=kb_reg_text())
+        await state.update_data(target=target, comment="", variants=None)
+        await msg.answer(_cx(reg_text_card(target["raw"])),
+                         parse_mode=ParseMode.HTML)
         await state.set_state(Report.comment)
         return
     if _m == "account":
@@ -11856,11 +11904,10 @@ async def got_target(msg: Message, state: FSMContext):
                 + "\n\nИли оставь стандартный текст кнопкой ниже."),
                 parse_mode=ParseMode.HTML,
                 reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                    [InlineKeyboardButton(text="Оставить шаблон",
+                    [_btn(text="Оставить шаблон",
                                           callback_data="skip_comment")],
-                    [InlineKeyboardButton(
-                        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                        callback_data="back:reasons")],
+                    [_btn(
+                        text="⬅️ Назад", callback_data="back:reasons")],
                 ]))
             await state.set_state(Report.comment)
             return
@@ -11895,9 +11942,9 @@ async def got_target(msg: Message, state: FSMContext):
                   "\u0442\u0435\u043a\u0441\u0442 \u0441\u0430\u043c"),
             parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="\U0001f916 \u0418\u0418 (8 \u0442\u0435\u043a\u0441\u0442\u043e\u0432)",
+                [_btn(text="\U0001f916 \u0418\u0418 (8 \u0442\u0435\u043a\u0441\u0442\u043e\u0432)",
                                       callback_data="txt:ai")],
-                [InlineKeyboardButton(text="\u270d\ufe0f \u0421\u0432\u043e\u0439 \u0442\u0435\u043a\u0441\u0442",
+                [_btn(text="\u270d\ufe0f \u0421\u0432\u043e\u0439 \u0442\u0435\u043a\u0441\u0442",
                                       callback_data="txt:custom")],
             ]))
         await state.set_state(Report.text_choice)
@@ -11924,7 +11971,7 @@ async def got_bank(cb: CallbackQuery, state: FSMContext):
             + "\U0001f4b3 \u041f\u0440\u0438\u0448\u043B\u0438 <b>\u0434\u0430\u043D\u043D\u044B\u0435 \u043A\u0430\u0440\u0442\u044B</b> \u043E\u0434\u043D\u0438\u043C \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435\u043C:\n"
             + "\u2022 <code>4276 3801 2345 6789, 12/27, \u0418\u0432\u0430\u043D\u043E\u0432 \u0418.</code>"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041D\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:methods")],
+            [_btn(text="⬅️ \u041D\u0430\u0437\u0430\u0434", callback_data="back:methods")],
         ]))
     await state.set_state(Report.bank_card)
     await cb.answer()
@@ -12028,6 +12075,24 @@ async def txt_ai(cb: CallbackQuery, state: FSMContext):
             "\u0442\u0435\u043a\u0441\u0442\u00e9.")
 
 
+@router.callback_query(Report.reason, F.data.startswith("regc:"))
+async def got_reg_country(cb: CallbackQuery, state: FSMContext):
+    code = cb.data.split(":", 1)[1]
+    if code == "back":
+        await state.update_data(reg_country=None)
+        await ui_edit(cb.message, _cx(reg_country_card()), kb_reg_countries())
+        await cb.answer()
+        return
+    if code not in REGULATORS:
+        await cb.answer("\u274c", show_alert=True)
+        return
+    country = reg_country_of(code)
+    await state.update_data(method="reg", reg_country=country)
+    await ui_edit(cb.message, _cx(reg_reason_card(country)),
+                  kb_reg_reasons_country(country))
+    await cb.answer()
+
+
 @router.callback_query(Report.reason, F.data.startswith("reason:"))
 async def got_reason(cb: CallbackQuery, state: FSMContext):
     key = cb.data.split(":", 1)[1]
@@ -12039,6 +12104,10 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
             await cb.answer("\u274c", show_alert=True)
             return
     _reg_code = ""
+    if _d0.get("method") == "reg":
+        if key not in reg_reason_keys(_d0.get("reg_country") or ""):
+            await cb.answer("\u274c", show_alert=True)
+            return
     if str(_d0.get("method") or "").startswith("reg_"):
         _reg_code = str(_d0["method"])[4:]
         if key not in (REGULATORS.get(_reg_code) or {}).get("reasons", {}):
@@ -12048,13 +12117,19 @@ async def got_reason(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     m = METHODS.get(data["method"]) or METHODS["reg"]
     r = reason_meta(key)
+    if data.get("method") == "reg":
+        chain = reg_chain(key, data.get("reg_country") or "")
+        await state.update_data(method=f"reg_{chain[0]}", reg_chain=chain)
+        await ui_edit(cb.message, _cx(reg_route_card(key, chain)))
+        await state.set_state(Report.target)
+        await cb.answer()
+        return
     await ui_edit(cb.message, _cx((
             bq(f"<b>{NAME}</b>")
             + f"\n\n{r['e']} <b>{r['l']}</b>\n\n"
             + f"\U0001f50d {m['hint']}"
         )), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"),
-                                  callback_data=("reg:back" if _reg_code else "back:reasons"))],
+            [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:reasons")],
         ]))
     await state.set_state(Report.target)
     await cb.answer()
@@ -12065,15 +12140,17 @@ async def back_reasons(cb: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     method = str(data.get("method") or "")
     m = METHODS.get(method, METHODS["message"])
-    if method.startswith("reg_"):
-        code = method[4:]
-        r = REGULATORS.get(code) or REGULATORS["de"]
-        await ui_edit(cb.message, _cx((
-                bq(f"<b>{NAME}</b>")
-                + f"\n\n{r['e']} <b>{r['l']}</b> — {r['country']}"
-                + f"\n🌐 {r['site']}\n\n"
-                + "⚠️ Выберите категорию обращения:"
-            )), kb_reg_reasons(code))
+    if method == "reg" or method.startswith("reg_"):
+        country = data.get("reg_country") or ""
+        if not country and method.startswith("reg_"):
+            country = reg_country_of(method[4:])
+        if country:
+            await state.update_data(method="reg", reg_country=country)
+            await ui_edit(cb.message, _cx(reg_reason_card(country)),
+                          kb_reg_reasons_country(country))
+        else:
+            await ui_edit(cb.message, _cx(reg_country_card()),
+                          kb_reg_countries())
         await state.set_state(Report.reason)
         await cb.answer()
         return
@@ -12098,6 +12175,23 @@ async def skip_comment(cb: CallbackQuery, state: FSMContext):
 
 @router.message(Report.comment)
 async def got_comment(msg: Message, state: FSMContext):
+    data0 = await state.get_data()
+    if data0.get("method") == "reg":
+        txt = (msg.text or "").strip()[:3800]
+        if len(txt) < 20:
+            await msg.answer(_cx(
+                "❌ Слишком коротко — пришли текст жалобы одним сообщением."),
+                parse_mode=ParseMode.HTML)
+            return
+        rk = data0.get("reason") or "other"
+        chain = data0.get("reg_chain") or reg_candidates(rk) or ["de"]
+        await state.update_data(comment=txt, method=f"reg_{chain[0]}",
+                                reg_chain=chain)
+        data = await state.get_data()
+        await msg.answer(_cx(summary_text(data)), parse_mode=ParseMode.HTML,
+                         reply_markup=kb_confirm())
+        await state.set_state(Report.confirm)
+        return
     await state.update_data(comment=(msg.text or "").strip()[:3800])
     data = await state.get_data()
     await msg.answer(_cx(
@@ -12113,7 +12207,7 @@ async def cmt_custom(cb: CallbackQuery, state: FSMContext):
         "в каждую жалобу как есть."),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="cmt:menu")],
+            [_btn(text="⬅️ Назад", callback_data="cmt:menu")],
         ]))
     await cb.answer()
 
@@ -12127,35 +12221,6 @@ async def cmt_auto(cb: CallbackQuery, state: FSMContext):
     await safe_edit(cb.message, _cx(summary_text(data)),
                     parse_mode=ParseMode.HTML, reply_markup=kb_confirm())
     await state.set_state(Report.confirm)
-    await cb.answer()
-
-
-@router.callback_query(Report.comment, F.data == "regtxt:keep")
-async def regtxt_keep(cb: CallbackQuery, state: FSMContext):
-    data = await state.get_data()
-    if not str(data.get("method") or "").startswith("reg_"):
-        await cb.answer("❌", show_alert=True)
-        return
-    await safe_edit(cb.message, _cx(summary_text(data)),
-                    parse_mode=ParseMode.HTML, reply_markup=kb_confirm())
-    await state.set_state(Report.confirm)
-    await cb.answer()
-
-
-@router.callback_query(Report.comment, F.data == "regtxt:own")
-async def regtxt_own(cb: CallbackQuery, state: FSMContext):
-    data = await state.get_data()
-    code = str(data.get("method") or "reg_de")[4:]
-    r = REGULATORS.get(code) or REGULATORS["de"]
-    await safe_edit(cb.message, _cx(
-        bq(f"<b>{NAME}</b>  —  {r['l']}")
-        + "\n\n✍️ Пришли свой текст жалобы одним сообщением — "
-          "он уйдёт в форму как есть."),
-        parse_mode=ParseMode.HTML,
-        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-                                  callback_data="back:reasons")],
-        ]))
     await cb.answer()
 
 
@@ -12308,9 +12373,9 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             fire_web_reports(tgt_raw, r["l"], c, data["reason"]),
             target=tgt_raw)
     elif str(data["method"]).startswith("reg_"):
+        _chain = [x for x in (data.get("reg_chain") or []) if x in REGULATORS]
         report_task = track_report(data["method"],
-            fire_regulator(str(data["method"])[4:], tgt_raw,
-                           data.get("reason") or "other", c),
+            fire_regulator_best(data.get("reason") or "other", tgt_raw, c, _chain),
             target=tgt_raw)
     elif data["method"] == "channel":
         report_task = track_report(data["method"],
@@ -12381,7 +12446,7 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             _cx(method_busy_wait_text(data["method"])),
             parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="🔁 Повторить",
+                [_btn(text="🔁 Повторить",
                                       callback_data="confirm:yes")]
             ]))
         return
@@ -12643,6 +12708,13 @@ SUB_PLANS = {
     "d30":  {"label": "30 \u0434\u043d\u0435\u0439",    "days": 30,  "price": 5.25},
     "d90":  {"label": "90 \u0434\u043d\u0435\u0439",    "days": 90,  "price": 9.75},
     "prem": {"label": "\u041f\u0440\u0435\u043c\u0438\u0443\u043c \u043d\u0430\u0432\u0441\u0435\u0433\u0434\u0430", "days": None, "price": 2.25},
+}
+
+# tariff buttons: one glyph per term, not the same money bag on every row
+PLAN_EMOJI = {
+    "d1": "\u26a1", "d7": "\U0001f5d3\ufe0f",
+    "d30": "\U0001f4c5", "d90": "\U0001f4c6",
+    "prem": "\U0001f451",
 }
 
 # ── Cloudtips (RU cards / SBP) ───────────────────────────
@@ -12952,13 +13024,11 @@ async def ct_poll_once(bot) -> None:
                         + f" (дельта {delta:.2f} ₽)"
                         + "\nВыдай вручную, если платёж был.")
                 kb = InlineKeyboardMarkup(inline_keyboard=[
-                    [InlineKeyboardButton(
-                        text="✅ Выдать",
-                        icon_custom_emoji_id=_ico("✅"),
+                    [_btn(
+                        text="✅ ✅ Выдать",
                         callback_data=f"sub:ctok:{uid_s}:{plan}")],
-                    [InlineKeyboardButton(
-                        text="❌ Отказ",
-                        icon_custom_emoji_id=_ico("⛔️"),
+                    [_btn(
+                        text="⛔️ ❌ Отказ",
                         callback_data=f"sub:ctno:{uid_s}:{plan}")],
                 ])
                 try:
@@ -13735,12 +13805,10 @@ async def channels_missing(bot, uid: int) -> list[dict]:
 
 
 def channel_kb(missing: list[dict]) -> InlineKeyboardMarkup:
-    rows = [[InlineKeyboardButton(text=f"Вступить: {e['title']}",
-                                  icon_custom_emoji_id=_ico("📣"),
+    rows = [[_btn(text=f"📣 Вступить: {e['title']}",
                                   url=e["link"])] for e in missing]
-    rows.append([InlineKeyboardButton(
-        text="Я подписался",
-        icon_custom_emoji_id=_ico("✅"),
+    rows.append([_btn(
+        text="✅ Я подписался",
         callback_data="gate:check")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -13912,10 +13980,10 @@ async def sub_gate(cb: CallbackQuery, state: FSMContext) -> bool:
         + "\n\nДля запуска нужна подписка. Выбери способ оплаты:"
     )
     rows = [
-        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id=_ico("💰"), callback_data="sub:pm:ct")],
-        [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id=_ico("⭐️"), callback_data="sub:pm:xtr")],
-        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id=_ico("⚡"), callback_data="sub:pm:xr")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+        [_btn(text="💳 Карта РФ / СБП (₽)", callback_data="sub:pm:ct")],
+        [_btn(text="⭐️ Telegram Stars", callback_data="sub:pm:xtr")],
+        [_btn(text="⚡ xRocket (USDT)", callback_data="sub:pm:xr")],
+        [_btn(text="⬅️ Назад", callback_data="back:home")],
     ]
     await state.clear()
     try:
@@ -14195,10 +14263,10 @@ async def sub_shop(cb: CallbackQuery, state: FSMContext):
         + "\n\nВыбери способ оплаты:"
     )
     rows = [
-        [InlineKeyboardButton(text="Карта РФ / СБП (₽)", icon_custom_emoji_id=_ico("💰"), callback_data="sub:pm:ct")],
-        [InlineKeyboardButton(text="Telegram Stars", icon_custom_emoji_id=_ico("⭐️"), callback_data="sub:pm:xtr")],
-        [InlineKeyboardButton(text="xRocket (USDT)", icon_custom_emoji_id=_ico("⚡"), callback_data="sub:pm:xr")],
-        [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+        [_btn(text="💳 Карта РФ / СБП (₽)", callback_data="sub:pm:ct")],
+        [_btn(text="⭐️ Telegram Stars", callback_data="sub:pm:xtr")],
+        [_btn(text="⚡ xRocket (USDT)", callback_data="sub:pm:xr")],
+        [_btn(text="⬅️ Назад", callback_data="back:home")],
     ]
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
@@ -14225,46 +14293,39 @@ async def sub_paymethod(cb: CallbackQuery, state: FSMContext):
     if m == "xtr":
         caption = (
             bq(f"<b>{NAME}</b>  —  ⭐ Telegram Stars")
-            + "\n\nТарифы:"
+            + "\n\nОплата звёздами Telegram.\nВыбери срок:"
         )
-        for pk, pl in _plans:
-            caption += f"\n• <b>{pl['label']}</b> — <b>{STARS_PRICES[pk]} ⭐</b>"
-        caption += _prem_note
         rows = []
         for pk, pl in _plans:
+            glyph = PLAN_EMOJI.get(pk, "📦")
             link = await arch_star_link(pk, cb.from_user.id)
-            rows.append([InlineKeyboardButton(
-                text=f"⭐ {pl['label']} — {STARS_PRICES[pk]}",
+            rows.append([_btn(
+                text=f"{glyph} {pl['label']} — {STARS_PRICES[pk]} ⭐",
                 url=link or f"https://t.me/{ARCH_BOT_USERNAME}?start=buy_xtr_{pk}")])
     elif m == "ct":
         caption = (
             bq(f"<b>{NAME}</b>  —  💳 Карта РФ / СБП")
-            + "\n\nОплата рублями через Cloudtips: карта любого банка РФ или СБП.\nТарифы:"
+            + "\n\nКарта любого банка РФ или СБП через Cloudtips.\nВыбери срок:"
         )
-        for pk, pl in _plans:
-            caption += f"\n• <b>{pl['label']}</b> — <b>{ct_price_rub(pk):.0f} ₽</b>"
-        caption += _prem_note
-        rows = [[InlineKeyboardButton(
-                    text=f"💰 {pl['label']} — "
+        rows = [[_btn(
+                    text=f"{PLAN_EMOJI.get(pk, '📦')} {pl['label']} — "
                          f"{ct_price_rub(pk):.0f} ₽",
                     callback_data=f"sub:buy:ct:{pk}")]
                 for pk, pl in _plans]
     else:
         caption = (
             bq(f"<b>{NAME}</b>  —  🚀 xRocket")
-            + "\n\nИнвойс в USDT через @xrocket.\nТарифы:"
+            + "\n\nИнвойс в USDT через @xrocket.\nВыбери срок:"
         )
-        for pk, pl in _plans:
-            caption += f"\n• <b>{pl['label']}</b> — <b>{pl['price']:g} USDT</b>"
-        caption += _prem_note
-        rows = [[InlineKeyboardButton(
-                    text=f"💰 {pl['label']} — "
-                         f"{SUB_PLANS[pk]['price']:g} USDT",
+        rows = [[_btn(
+                    text=f"{PLAN_EMOJI.get(pk, '📦')} {pl['label']} — "
+                         f"{pl['price']:g} USDT",
                     callback_data=f"sub:buy:xrocket:{pk}")]
                 for pk, pl in _plans]
-    rows.append([InlineKeyboardButton(
-        text="🗓 Свои дни (1–90)", callback_data=f"sub:cdays:{m}")])
-    rows.append([InlineKeyboardButton(text="К способам", icon_custom_emoji_id=_ico("⬅️"), callback_data="sub:shop")])
+    caption += _prem_note
+    rows.append([_btn(
+        text="✏️ Свои дни (1–90)", callback_data=f"sub:cdays:{m}")])
+    rows.append([_btn(text="⬅️ К способам", callback_data="sub:shop")])
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
     await cb.answer()
 
@@ -14277,11 +14338,10 @@ async def sub_custom_start(cb: CallbackQuery, state: FSMContext):
         return
     await state.update_data(custom_pay=m)
     await state.set_state(SubCustom.days)
-    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>  —  🗓 Свои дни")
+    await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b>  —  ✏️ Свои дни")
                     + "\n\nПришли число дней подписки: <b>1–90</b>."
                     + "\nЦена посчитается по тарифу и округлится вверх."), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Назад",
-                                  icon_custom_emoji_id=_ico("⬅️"),
+            [_btn(text="⬅️ Назад",
                                   callback_data=f"sub:pm:{m}")]]))
     await cb.answer()
 
@@ -14310,21 +14370,20 @@ async def sub_custom_days(msg: Message, state: FSMContext):
             await msg.answer(_cx("⚠️ Звёзды сейчас недоступны — выбери другой "
                                  "способ оплаты."), parse_mode=ParseMode.HTML)
             return
-        rows = [[InlineKeyboardButton(
+        rows = [[_btn(
             text=f"⭐ Оплатить {STARS_PRICES[pk]} ⭐", url=link)]]
     elif m == "ct":
         price_line = f"{ct_price_rub(pk):.0f} ₽"
-        rows = [[InlineKeyboardButton(
+        rows = [[_btn(
             text=f"💳 Оплатить {ct_price_rub(pk):.0f} ₽",
             callback_data=f"sub:buy:ct:{pk}")]]
     else:
         price_line = f"{pl['price']:g} USDT"
-        rows = [[InlineKeyboardButton(
+        rows = [[_btn(
             text=f"🚀 Оплатить {pl['price']:g} USDT",
             callback_data=f"sub:buy:xrocket:{pk}")]]
-    rows.append([InlineKeyboardButton(
-        text="Назад", icon_custom_emoji_id=_ico("⬅️"),
-        callback_data=f"sub:pm:{m}")])
+    rows.append([_btn(
+        text="⬅️ Назад", callback_data=f"sub:pm:{m}")])
     await msg.answer(_cx(
         bq(f"<b>{NAME}</b>  —  🗓 {n} дн.")
         + f"\n\n💳 <b>{pl['label']}</b> — <b>{price_line}</b>"
@@ -14395,23 +14454,19 @@ async def sub_buy(cb: CallbackQuery, state: FSMContext):
             + "Подписка включится <b>автоматически</b>."
         )
         if sbp_url:
-            pay_btn = [InlineKeyboardButton(
-                text=f"Оплатить через СБП {amount} ₽",
-                icon_custom_emoji_id=_ico("💰"),
+            pay_btn = [_btn(
+                text=f"💰 Оплатить через СБП {amount} ₽",
                 url=sbp_url)]
         else:
-            pay_btn = [InlineKeyboardButton(
-                text=f"Оплатить {amount} ₽",
-                icon_custom_emoji_id=_ico("💰"),
+            pay_btn = [_btn(
+                text=f"💰 Оплатить {amount} ₽",
                 url=pay_url)]
         rows = [pay_btn,
-                [InlineKeyboardButton(
-                    text="Я оплатил",
-                    icon_custom_emoji_id=_ico("✅"),
+                [_btn(
+                    text="✅ Я оплатил",
                     callback_data=f"sub:ctpaid:{pk}")],
-                [InlineKeyboardButton(
-                    text="Назад",
-                    icon_custom_emoji_id=_ico("⬅️"),
+                [_btn(
+                    text="⬅️ Назад",
                     callback_data="sub:pm:ct")]]
         await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=rows))
         await cb.answer()
@@ -14448,9 +14503,9 @@ async def sub_buy(cb: CallbackQuery, state: FSMContext):
         + "Оплати в @xrocket по кнопке,\nзатем вернись и нажми <b>🔍 Проверить</b>."
     )
     await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Оплатить", icon_custom_emoji_id=_ico("💰"), url=pay_url)],
-            [InlineKeyboardButton(text="Проверить", icon_custom_emoji_id=_ico("🔎"), callback_data=f"sub:check:{inv_id}")],
-            [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="sub:pm:xr")],
+            [_btn(text="💰 Оплатить", url=pay_url)],
+            [_btn(text="🔎 Проверить", callback_data=f"sub:check:{inv_id}")],
+            [_btn(text="⬅️ Назад", callback_data="sub:pm:xr")],
         ]))
     await cb.answer()
 
@@ -14486,9 +14541,8 @@ async def sub_ct_paid(cb: CallbackQuery, state: FSMContext):
             rec.pop("alerted", None)
             save_ct_pending(pend)
             try:
-                rows = [[InlineKeyboardButton(
+                rows = [[_btn(
                             text=b.text,
-                            icon_custom_emoji_id=b.icon_custom_emoji_id,
                             url=b.url,
                             callback_data=b.callback_data)
                         for b in _r]
@@ -14507,9 +14561,8 @@ async def sub_ct_paid(cb: CallbackQuery, state: FSMContext):
                                 "sub:ctpaid") for b in _r):
                             _idx = _i
                             break
-                    rows.insert(_idx, [InlineKeyboardButton(
-                        text=f"Оплатить через СБП {rec.get('amount')} ₽",
-                        icon_custom_emoji_id=_ico("💰"),
+                    rows.insert(_idx, [_btn(
+                        text=f"💰 Оплатить через СБП {rec.get('amount')} ₽",
                         url=_url)])
                 await cb.message.edit_reply_markup(
                     reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
@@ -14595,9 +14648,8 @@ async def menu_telemetry(cb: CallbackQuery):
     await cb.answer()
     try:
         await ui_edit(cb.message, _cx(telemetry_text()), InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(
-                    text="\u041d\u0430\u0437\u0430\u0434",
-                    icon_custom_emoji_id=_ico("⬅️"),
+                _btn(
+                    text="⬅️ \u041d\u0430\u0437\u0430\u0434",
                     callback_data="back:home")]]))
     except Exception as e:
         log.warning("telemetry render failed: %s", e)
@@ -14694,7 +14746,7 @@ async def sub_cryptobot_check(cb: CallbackQuery, state: FSMContext):
             + f"\n\n✅ Состояние: <b>{s}</b> ({until})\nМожно пользоваться!"
         )
         await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
-                [InlineKeyboardButton(text="Назад", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+                [_btn(text="⬅️ Назад", callback_data="back:home")],
             ]))
         await push_send_log(
             "Оплата (CryptoBot)",
@@ -14800,7 +14852,7 @@ async def sub_check(cb: CallbackQuery, state: FSMContext):
                 + "\u041c\u043e\u0436\u043d\u043e \u043f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u044c\u0441\u044f!"
             )
             await ui_edit(cb.message, _cx(caption), InlineKeyboardMarkup(inline_keyboard=[
-                                              [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434", icon_custom_emoji_id=_ico("⬅️"), callback_data="back:home")],
+                                              [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434", callback_data="back:home")],
                                           ]))
             return
         await cb.answer(f"\u23f3 \u0441\u0442\u0430\u0442\u0443\u0441: {status or 'unknown'}", show_alert=True)
@@ -15042,11 +15094,10 @@ def promo_gate_text(user) -> str:
 
 def kb_promo_gate() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🔄 Проверить снова",
+        [_btn(text="🔄 Проверить снова",
                               callback_data="promo:recheck")],
-        [InlineKeyboardButton(
-            text="Назад",
-            icon_custom_emoji_id=_ico("⬅️"),
+        [_btn(
+            text="⬅️ Назад",
             callback_data="back:home")],
     ])
 
@@ -15091,30 +15142,27 @@ class PromoFSM(StatesGroup):
 
 
 def kb_back_home() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id=_ico("⬅️"),
+    return InlineKeyboardMarkup(inline_keyboard=[[_btn(
+        text="⬅️ \u041d\u0430\u0437\u0430\u0434",
         callback_data="back:home")]])
 
 
 def kb_back_profile() -> InlineKeyboardMarkup:
     """Promo lives inside the profile now, so its back button returns there
     instead of dropping the user on the main menu."""
-    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-        text="\u041d\u0430\u0437\u0430\u0434",
-        icon_custom_emoji_id=_ico("⬅️"),
+    return InlineKeyboardMarkup(inline_keyboard=[[_btn(
+        text="⬅️ \u041d\u0430\u0437\u0430\u0434",
         callback_data="menu:profile")]])
 
 
 def kb_promo_panel() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🎟 Активировать", callback_data="menu:promo")],
-        [InlineKeyboardButton(text="➕ Код на дни", callback_data="promo:new:days"),
-         InlineKeyboardButton(text="💎 Код на премиум", callback_data="promo:new:prem")],
-        [InlineKeyboardButton(text="📋 Список", callback_data="promo:list"),
-         InlineKeyboardButton(text="⚙️ Управление", callback_data="promo:manage")],
-        [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
-                              icon_custom_emoji_id=_ico("⬅️"),
+        [_btn(text="🎟 Активировать", callback_data="menu:promo")],
+        [_btn(text="➕ Код на дни", callback_data="promo:new:days"),
+         _btn(text="💎 Код на премиум", callback_data="promo:new:prem")],
+        [_btn(text="📋 Список", callback_data="promo:list"),
+         _btn(text="⚙️ Управление", callback_data="promo:manage")],
+        [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434",
                               callback_data="back:home")],
     ])
 
@@ -15124,11 +15172,10 @@ def kb_promo_manage() -> InlineKeyboardMarkup:
     for code, c in sorted(_promo_load()["codes"].items()):
         lim = c.get("max_uses") or "∞"
         mark = "✅" if c.get("active", True) else "🚫"
-        rows.append([InlineKeyboardButton(
+        rows.append([_btn(
             text=f"{mark} {code} · {c.get('uses', 0)}/{lim}",
             callback_data=f"promo:card:{code}")])
-    rows.append([InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
-                                      icon_custom_emoji_id=_ico("⬅️"),
+    rows.append([_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434",
                                       callback_data="promo:admin")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
@@ -15243,10 +15290,9 @@ async def promo_card_cb(cb: CallbackQuery):
         return
     toggle = "Включить" if not c.get("active", True) else "Отключить"
     await ui_edit(cb.message, _cx(promo_card_text(code, c)), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text=toggle, callback_data=f"promo:toggle:{code}")],
-            [InlineKeyboardButton(text="🗑 Удалить", callback_data=f"promo:del:{code}")],
-            [InlineKeyboardButton(text="\u041d\u0430\u0437\u0430\u0434",
-                                  icon_custom_emoji_id=_ico("⬅️"),
+            [_btn(text=toggle, callback_data=f"promo:toggle:{code}")],
+            [_btn(text="🗑 Удалить", callback_data=f"promo:del:{code}")],
+            [_btn(text="⬅️ \u041d\u0430\u0437\u0430\u0434",
                                   callback_data="promo:manage")]]))
     try:
         await cb.answer()
@@ -15283,9 +15329,9 @@ async def promo_del_ask(cb: CallbackQuery):
     await ui_edit(cb.message, _cx(bq(f"<b>{NAME}</b> · 🎟 Удаление")
                     + f"\n\nУдалить <code>{html_mod.escape(code)}</code>? "
                       "Активации по нему больше не пройдут."), InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Да, удалить", style="danger",
+            [_btn(text="Да, удалить", style="danger",
                                   callback_data=f"promo:delok:{code}")],
-            [InlineKeyboardButton(text="Отмена",
+            [_btn(text="Отмена",
                                   callback_data=f"promo:card:{code}")]]))
     await cb.answer()
 
@@ -15751,44 +15797,80 @@ for _alias, _src in {"🎟": "🔖"}.items():
         _PACK_EMOJI[_alias] = _PACK_EMOJI[_src]
         _CUSTOM_EMOJI[_alias] = _PACK_EMOJI[_src]
 
-
-def _pack_id(ch: str) -> str:
-    if not ch:
-        return ""
-    for cand in (ch, ch + "\ufe0f", ch.replace("\ufe0f", "")):
-        if cand in _PACK_EMOJI:
-            return _PACK_EMOJI[cand]
-    return ""
+# the bot's own mono pack wins over the harvested ids: it is ours, drawn for
+# exactly these glyphs, and published under arch_v3_mono_by_<bot>
+_MONO_FILE = Path(__file__).parent / "icons" / "custom_emoji_ids.json"
 
 
-def _ico(ch: str) -> str | None:
-    """Button icon id from the tgmacicons pack, or None when the pack has no
-    glyph for this char.
+def _load_mono() -> dict:
+    try:
+        j = json.loads(_MONO_FILE.read_text(encoding="utf-8"))
+        return {str(k): str(v) for k, v in j.items() if v}
+    except Exception:
+        return {}
 
-    None, not "": Telegram rejects the whole keyboard with "Field
-    icon_custom_emoji_id must be a valid Number" when the field is an empty
-    string, so one uncovered emoji (🎯) used to kill every admin menu send.
-    Deliberately no fallback to the old map: a foreign id puts an icon from a
-    different pack next to text that is now rendered from this one. No id just
-    leaves the button clean."""
-    return _pack_id(ch) or None
 
-def _cx(text: str) -> str:
-    """Swap plain emoji chars for <tg-emoji> custom entities (premium pack
-    tgmacicons). Idempotent: existing <tg-emoji> blocks pass through."""
+_MONO_EMOJI = _load_mono()
+for _k, _v in _MONO_EMOJI.items():
+    _CUSTOM_EMOJI[_k] = _v
+    _bare = _k.replace("\ufe0f", "")
+    if _bare:
+        _CUSTOM_EMOJI[_bare] = _v
+
+
+def _cx(text: str, html: bool = True) -> str:
+    """Wrap emoji into <tg-emoji> entities of the bot's own pack.
+
+    Only for text sent with parse_mode=HTML: pass html=False for plain-text
+    sends. Code and pre blocks are left alone -- entities can't nest there.
+    """
+    if not html or not _CUSTOM_EMOJI or "<tg-emoji" in text:
+        return text
+    out, pos = [], 0
+    for m in re.finditer(r"<(pre|code)>.*?</\1>", text, re.S):
+        out.append(_cx_wrap(text[pos:m.start()]))
+        out.append(m.group(0))
+        pos = m.end()
+    out.append(_cx_wrap(text[pos:]))
+    return "".join(out)
+
+
+def _cx_wrap(text: str) -> str:
     if not text:
         return text
-    parts = re.split(r"(<tg-emoji\s[^>]*>.*?</tg-emoji>)", text)
-    for i, part in enumerate(parts):
-        if i % 2 == 1:
-            continue
-        for ch, eid in _CUSTOM_EMOJI.items():
-            if ch in part:
-                part = part.replace(
-                    ch, f'<tg-emoji emoji-id="{eid}">{ch}</tg-emoji>')
-        parts[i] = part
-    return re.sub(r"</tg-emoji>\ufe0f", "</tg-emoji>",
-                   "".join(parts))
+    return _CX_RE.sub(
+        lambda m: (f'<tg-emoji emoji-id="{_CUSTOM_EMOJI[m.group(0)]}">'
+                   f"{m.group(0)}</tg-emoji>"), text)
+
+
+def _lead_emoji(text: str) -> str:
+    m = _CX_RE.match(text or "")
+    return m.group(0) if m else ""
+
+
+def _btn(text: str, **kw):
+    """Inline button that carries the pack glyph as its icon, not in the label.
+
+    Older aiogram builds have no icon/style fields on the button, so anything
+    the installed version does not know is dropped instead of raising.
+    """
+    glyph = _lead_emoji(text)
+    gid = _CUSTOM_EMOJI.get(glyph) if glyph else None
+    if gid:
+        kw.setdefault("icon_custom_emoji_id", gid)
+        text = text[len(glyph):].lstrip()
+    for field in ("icon_custom_emoji_id", "style"):
+        if field in kw and field not in _BTN_FIELDS:
+            kw.pop(field)
+    return InlineKeyboardButton(text=text, **kw)
+
+
+_BTN_FIELDS = set(getattr(InlineKeyboardButton, "model_fields", {}) or {})
+
+
+_CX_RE = re.compile(
+    "|".join(re.escape(k) for k in sorted(_CUSTOM_EMOJI, key=len, reverse=True))
+) if _CUSTOM_EMOJI else re.compile(r"(?!)")
 
 
 MAINTENANCE_ADMIN_IDS = {int(ADMIN_ID)} if ADMIN_ID.isdigit() else set()
