@@ -1,5 +1,5 @@
 {
- "seq": 259,
+ "seq": 260,
  "items": [
   {
    "id": 68,
@@ -1369,6 +1369,16 @@
    },
    "last_ping": 1796576317.087105,
    "strikes": 1
+  },
+  {
+   "id": 260,
+   "uid": 8905108383,
+   "kind": "entity",
+   "entity": "chatik_dnr_lnr",
+   "msg_id": 1003654,
+   "raw": "https://t.me/chatik_dnr_lnr/1003654",
+   "status": "alive",
+   "until": 1796837400.9555223
   }
  ],
  "dead": {
