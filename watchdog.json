@@ -1,5 +1,5 @@
 {
- "seq": 249,
+ "seq": 250,
  "items": [
   {
    "id": 68,
@@ -1302,6 +1302,16 @@
    },
    "last_ping": 1796567903.4580064,
    "silent": true
+  },
+  {
+   "id": 250,
+   "uid": 7770325877,
+   "kind": "entity",
+   "entity": "xomi812",
+   "msg_id": null,
+   "raw": "@xomi812",
+   "status": "alive",
+   "until": 1796827425.4906218
   }
  ],
  "dead": {
