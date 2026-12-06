@@ -23,7 +23,8 @@
    "origin": "https://t.me/topkillchat/28112",
    "status": "alive",
    "admin_only": true,
-   "until": 1796654348.1629798
+   "until": 1796654348.1629798,
+   "_unres_until": 1796562288.6201906
   },
   {
    "id": 81,
@@ -35,7 +36,8 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657481.169819
+   "until": 1796657481.169819,
+   "_unres_until": 1796562279.2347322
   },
   {
    "id": 83,
@@ -47,7 +49,8 @@
    "origin": "https://t.me/Trip_skanq/765938",
    "status": "alive",
    "admin_only": true,
-   "until": 1796657722.9404957
+   "until": 1796657722.9404957,
+   "_unres_until": 1796562282.5738916
   },
   {
    "id": 85,
@@ -59,7 +62,8 @@
    "origin": "https://t.me/Trip_skanq/766219",
    "status": "alive",
    "admin_only": true,
-   "until": 1796659650.959225
+   "until": 1796659650.959225,
+   "_unres_until": 1796562279.1696532
   },
   {
    "id": 86,
@@ -90,7 +94,8 @@
    "origin": "https://t.me/Trip_skanq/766271",
    "status": "alive",
    "admin_only": true,
-   "until": 1796664475.9126809
+   "until": 1796664475.9126809,
+   "_unres_until": 1796562288.123756
   },
   {
    "id": 99,
@@ -102,7 +107,8 @@
    "origin": "https://t.me/Trip_skanq/766319",
    "status": "alive",
    "admin_only": true,
-   "until": 1796669021.9409451
+   "until": 1796669021.9409451,
+   "_unres_until": 1796562282.7426002
   },
   {
    "id": 101,
@@ -114,7 +120,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/989850",
    "status": "alive",
    "admin_only": true,
-   "until": 1796670403.2483819
+   "until": 1796670403.2483819,
+   "_unres_until": 1796562282.1857326
   },
   {
    "id": 103,
@@ -169,7 +176,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990304",
    "status": "alive",
    "admin_only": true,
-   "until": 1796673722.9681482
+   "until": 1796673722.9681482,
+   "_unres_until": 1796562280.7247057
   },
   {
    "id": 111,
@@ -218,7 +226,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/990549",
    "status": "alive",
    "admin_only": true,
-   "until": 1796675480.5172296
+   "until": 1796675480.5172296,
+   "_unres_until": 1796562285.328651
   },
   {
    "id": 117,
@@ -260,7 +269,8 @@
    "origin": "https://t.me/Trip_skanq/766465",
    "status": "alive",
    "admin_only": true,
-   "until": 1796676948.093243
+   "until": 1796676948.093243,
+   "_unres_until": 1796562290.9016905
   },
   {
    "id": 127,
@@ -454,7 +464,8 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683603.3568606
+   "until": 1796683603.3568606,
+   "_unres_until": 1796562289.6684287
   },
   {
    "id": 146,
@@ -485,7 +496,8 @@
    "origin": "https://t.me/Trip_skanq/766500",
    "status": "alive",
    "admin_only": true,
-   "until": 1796688488.3060222
+   "until": 1796688488.3060222,
+   "_unres_until": 1796562292.791733
   },
   {
    "id": 149,
@@ -894,7 +906,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150752",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765431.8473203
+   "until": 1796765431.8473203,
+   "_unres_until": 1796562307.5671816
   },
   {
    "id": 209,
@@ -1047,7 +1060,8 @@
    "origin": "https://t.me/Trip_skanq/766765",
    "status": "alive",
    "admin_only": true,
-   "until": 1796807255.6069508
+   "until": 1796807255.6069508,
+   "_unres_until": 1796562301.9086602
   },
   {
    "id": 231,
@@ -1059,7 +1073,8 @@
    "origin": "https://t.me/Trip_skanq/766780",
    "status": "alive",
    "admin_only": true,
-   "until": 1796812911.666156
+   "until": 1796812911.666156,
+   "_unres_until": 1796562302.3987586
   },
   {
    "id": 232,
@@ -1134,7 +1149,14 @@
    "msg_id": 766784,
    "raw": "https://t.me/Trip_skanq/766784",
    "status": "alive",
-   "until": 1796817577.4839869
+   "until": 1796817577.4839869,
+   "meta": {
+    "type": "group",
+    "id": 2390186080,
+    "username": "Trip_skanq",
+    "title": "Наша Москва Трипскан"
+   },
+   "last_ping": 1796558675.975865
   },
   {
    "id": 237,
