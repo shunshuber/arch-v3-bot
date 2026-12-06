@@ -564,7 +564,8 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008
+   "until": 1796717116.78008,
+   "_unres_until": 1796527158.501351
   },
   {
    "id": 154,
@@ -706,7 +707,7 @@
     "username": "shop_otretsalowa",
     "title": "Shop otretsalowa"
    },
-   "last_ping": 1796519544.7551522
+   "last_ping": 1796523556.860407
   },
   {
    "id": 179,
@@ -844,7 +845,7 @@
     "username": "Skalppppp_bot",
     "title": "Jsjs"
    },
-   "last_ping": 1796519544.7551522,
+   "last_ping": 1796523556.860407,
    "strikes": 0
   },
   {
@@ -923,7 +924,8 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150761",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765862.0499344
+   "until": 1796765862.0499344,
+   "_unres_until": 1796527164.118602
   },
   {
    "id": 210,
