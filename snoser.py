@@ -3230,6 +3230,12 @@ def is_target_whitelisted(target) -> str | None:
     t = str(target or "").strip().lstrip("@").lower()
     if not t:
         return None
+    # links and bare usernames must land on the same key: t.me/name/1 and
+    # @name are the same target, otherwise the whitelist misses every link
+    t = re.sub(r"^https?://", "", t)
+    if t.startswith("t.me/"):
+        t = t[5:]
+    t = t.split("/", 1)[0].split("?", 1)[0]
     for p in _wl_load():
         pl = p.strip().lstrip("@").lower()
         if not pl:
