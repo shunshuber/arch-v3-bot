@@ -30771,8 +30771,7 @@
   "ref_by": null,
   "refs": [
    8230522999,
-   7314083648,
-   8437518449
+   7314083648
   ],
   "ref_grants": 0,
   "deep_refs": 0
@@ -30997,7 +30996,7 @@
   "name": "Sara de Vries",
   "first_seen": "2026-12-06T17:13:45",
   "last_seen": "2026-12-06T17:13:45",
-  "ref_by": 967517266,
+  "ref_by": null,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
