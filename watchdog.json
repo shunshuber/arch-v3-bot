@@ -1086,7 +1086,8 @@
    "origin": "https://t.me/Trip_skanq/766780",
    "status": "alive",
    "admin_only": true,
-   "until": 1796812911.666156
+   "until": 1796812911.666156,
+   "_unres_until": 1796557484.0488963
   },
   {
    "id": 232,
@@ -1096,7 +1097,14 @@
    "msg_id": 597497,
    "raw": "https://t.me/pvx_group/597497",
    "status": "alive",
-   "until": 1796813005.2960756
+   "until": 1796813005.2960756,
+   "meta": {
+    "type": "group",
+    "id": 2474553039,
+    "username": "pvx_group",
+    "title": "чат котят"
+   },
+   "last_ping": 1796553861.0483425
   },
   {
    "id": 233,
@@ -1108,7 +1116,14 @@
    "origin": "https://t.me/pvx_group/597497",
    "status": "alive",
    "admin_only": true,
-   "until": 1796813049.0450466
+   "until": 1796813049.0450466,
+   "meta": {
+    "type": "account",
+    "id": 748551272,
+    "username": "rasko_vasa",
+    "title": "🐾 Vasyl"
+   },
+   "last_ping": 1796553861.0483425
   }
  ],
  "dead": {
