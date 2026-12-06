@@ -1,5 +1,5 @@
 {
- "seq": 232,
+ "seq": 233,
  "items": [
   {
    "id": 68,
@@ -1097,6 +1097,18 @@
    "raw": "https://t.me/pvx_group/597497",
    "status": "alive",
    "until": 1796813005.2960756
+  },
+  {
+   "id": 233,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "rasko_vasa",
+   "msg_id": null,
+   "raw": "@rasko_vasa",
+   "origin": "https://t.me/pvx_group/597497",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796813049.0450466
   }
  ],
  "dead": {
