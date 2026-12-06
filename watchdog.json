@@ -519,7 +519,7 @@
     "username": "Ododododoodlfxkzjsjkdkd_bot",
     "title": "L"
    },
-   "last_ping": 1796551993.2869356,
+   "last_ping": 1796555625.8314075,
    "strikes": 0
   },
   {
@@ -1060,7 +1060,8 @@
    "origin": "https://t.me/dkpaatvaers/434",
    "status": "alive",
    "admin_only": true,
-   "until": 1796804426.9533668
+   "until": 1796804426.9533668,
+   "_unres_until": 1796559239.338561
   },
   {
    "id": 229,
