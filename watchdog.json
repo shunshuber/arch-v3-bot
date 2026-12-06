@@ -1,5 +1,5 @@
 {
- "seq": 228,
+ "seq": 229,
  "items": [
   {
    "id": 68,
@@ -1056,6 +1056,16 @@
    "admin_only": true,
    "until": 1796804426.9533668,
    "_unres_until": 1796548843.7182424
+  },
+  {
+   "id": 229,
+   "uid": 8426346701,
+   "kind": "entity",
+   "entity": "Nsuxisbegxyidbwhsudjs_bot",
+   "msg_id": null,
+   "raw": "@Nsuxisbegxyidbwhsudjs_bot",
+   "status": "alive",
+   "until": 1796805969.966788
   }
  ],
  "dead": {
