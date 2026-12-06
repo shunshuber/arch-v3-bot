@@ -1,5 +1,5 @@
 {
- "seq": 225,
+ "seq": 226,
  "items": [
   {
    "id": 68,
@@ -1024,6 +1024,16 @@
    "admin_only": true,
    "until": 1796803285.3732665,
    "_unres_until": 1796547706.9421172
+  },
+  {
+   "id": 226,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "dkpaatvaers",
+   "msg_id": 434,
+   "raw": "https://t.me/dkpaatvaers/434",
+   "status": "alive",
+   "until": 1796804385.9058344
   }
  ],
  "dead": {
