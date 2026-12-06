@@ -1259,7 +1259,14 @@
    "msg_id": 175,
    "raw": "https://t.me/otretsalow_2_0/175",
    "status": "alive",
-   "until": 1796823553.141857
+   "until": 1796823553.141857,
+   "meta": {
+    "type": "channel",
+    "id": 3617179525,
+    "username": "otretsalow_2_0",
+    "title": "Shop otretsalowa 2.0"
+   },
+   "last_ping": 1796564398.0100076
   }
  ],
  "dead": {
