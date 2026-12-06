@@ -44,9 +44,9 @@
  },
  "272120931_new": {
   "day": "2026-12-06",
-  "day_count": 10,
-  "total": 161,
-  "last_ts": 1796576205,
+  "day_count": 9,
+  "total": 160,
+  "last_ts": 1796575876,
   "rest_until": 1796564088,
   "last_rest_reason": "FloodWaitError: A wait of 6886 seconds is required (caused by ResolveUsernameReq"
  },
@@ -67,9 +67,9 @@
  },
  "8502042891_new": {
   "day": "2026-12-06",
-  "day_count": 30,
-  "total": 173,
-  "last_ts": 1796576207,
+  "day_count": 29,
+  "total": 172,
+  "last_ts": 1796575873,
   "rest_until": 1796306799.5683026
  },
  "8783018079_new": {
@@ -81,16 +81,16 @@
  },
  "8798034670_new": {
   "day": "2026-12-06",
-  "day_count": 28,
-  "total": 167,
-  "last_ts": 1796576205,
+  "day_count": 27,
+  "total": 166,
+  "last_ts": 1796575875,
   "rest_until": 1796306769.0223966
  },
  "8574120634_new": {
   "day": "2026-12-06",
-  "day_count": 11,
-  "total": 151,
-  "last_ts": 1796576204,
+  "day_count": 10,
+  "total": 150,
+  "last_ts": 1796575875,
   "rest_until": 1796564358,
   "last_rest_reason": "FloodWaitError: A wait of 4597 seconds is required (caused by ResolveUsernameReq"
  },
@@ -219,9 +219,9 @@
  },
  "8475443892": {
   "day": "2026-12-06",
-  "day_count": 25,
-  "total": 134,
-  "last_ts": 1796576204
+  "day_count": 24,
+  "total": 133,
+  "last_ts": 1796575874
  },
  "8222450200": {
   "day": "2026-12-06",
@@ -231,9 +231,9 @@
  },
  "8637320317": {
   "day": "2026-12-06",
-  "day_count": 21,
-  "total": 124,
-  "last_ts": 1796576205,
+  "day_count": 20,
+  "total": 123,
+  "last_ts": 1796575876,
   "rest_until": 1796567961,
   "last_rest_reason": "FloodWaitError: A wait of 3728 seconds is required (caused by ResolveUsernameReq"
  },
@@ -251,9 +251,9 @@
  },
  "5020068883": {
   "day": "2026-12-06",
-  "day_count": 25,
-  "total": 128,
-  "last_ts": 1796576206
+  "day_count": 24,
+  "total": 127,
+  "last_ts": 1796575874
  },
  "8723204198": {
   "day": "2026-12-06",
@@ -269,15 +269,15 @@
  },
  "7576615655": {
   "day": "2026-12-06",
-  "day_count": 27,
-  "total": 137,
-  "last_ts": 1796576206
+  "day_count": 26,
+  "total": 136,
+  "last_ts": 1796575874
  },
  "8938690328": {
   "day": "2026-12-06",
-  "day_count": 28,
-  "total": 121,
-  "last_ts": 1796576204
+  "day_count": 27,
+  "total": 120,
+  "last_ts": 1796575873
  },
  "9018285045": {
   "day": "2026-12-06",
@@ -293,9 +293,9 @@
  },
  "9268949230": {
   "day": "2026-12-06",
-  "day_count": 27,
-  "total": 121,
-  "last_ts": 1796576206
+  "day_count": 26,
+  "total": 120,
+  "last_ts": 1796575876
  },
  "9226449211": {
   "day": "2026-12-06",
@@ -317,9 +317,9 @@
  },
  "9092562251": {
   "day": "2026-12-06",
-  "day_count": 26,
-  "total": 120,
-  "last_ts": 1796576206
+  "day_count": 25,
+  "total": 119,
+  "last_ts": 1796575873
  },
  "9083125715": {
   "day": "2026-12-06",
@@ -331,9 +331,9 @@
  },
  "9249798122": {
   "day": "2026-12-06",
-  "day_count": 25,
-  "total": 115,
-  "last_ts": 1796576205
+  "day_count": 24,
+  "total": 114,
+  "last_ts": 1796575875
  },
  "9240858172": {
   "day": "2026-12-06",
@@ -351,9 +351,9 @@
  },
  "9280382470": {
   "day": "2026-12-06",
-  "day_count": 28,
-  "total": 121,
-  "last_ts": 1796576204
+  "day_count": 27,
+  "total": 120,
+  "last_ts": 1796575880
  },
  "9292431021": {
   "day": "2026-12-06",
@@ -363,21 +363,21 @@
  },
  "9279545837": {
   "day": "2026-12-06",
-  "day_count": 28,
-  "total": 115,
-  "last_ts": 1796576205
+  "day_count": 27,
+  "total": 114,
+  "last_ts": 1796575874
  },
  "9292431021_new": {
   "day": "2026-12-06",
-  "day_count": 27,
-  "total": 113,
-  "last_ts": 1796576205
+  "day_count": 26,
+  "total": 112,
+  "last_ts": 1796575887
  },
  "8443261986": {
   "day": "2026-12-06",
-  "day_count": 22,
-  "total": 129,
-  "last_ts": 1796576204
+  "day_count": 21,
+  "total": 128,
+  "last_ts": 1796575882
  },
  "8373568289": {
   "day": "2026-12-06",
@@ -387,8 +387,8 @@
  },
  "9087184206": {
   "day": "2026-12-06",
-  "day_count": 26,
-  "total": 117,
-  "last_ts": 1796576204
+  "day_count": 25,
+  "total": 116,
+  "last_ts": 1796575875
  }
 }
