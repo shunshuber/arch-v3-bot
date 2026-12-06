@@ -1,5 +1,5 @@
 {
- "seq": 240,
+ "seq": 241,
  "items": [
   {
    "id": 68,
@@ -1211,6 +1211,16 @@
    },
    "last_ping": 1796561009.7823734,
    "silent": true
+  },
+  {
+   "id": 241,
+   "uid": 6981088241,
+   "kind": "entity",
+   "entity": "STANDSTILLpallubot",
+   "msg_id": 387234,
+   "raw": "https://t.me/STANDSTILLpallubot/387234",
+   "status": "alive",
+   "until": 1796820804.4942548
   }
  ],
  "dead": {
