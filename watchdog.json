@@ -426,7 +426,7 @@
    },
    "last_ping": 1796426434.7655113,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 140,
@@ -519,7 +519,7 @@
     "username": "Ododododoodlfxkzjsjkdkd_bot",
     "title": "L"
    },
-   "last_ping": 1796555625.8314075,
+   "last_ping": 1796559347.4202816,
    "strikes": 0
   },
   {
@@ -671,7 +671,7 @@
     "title": "Liquidation"
    },
    "last_ping": 1796559282.0229516,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 175,
@@ -1140,7 +1140,8 @@
     "username": "Trip_skanq",
     "title": "Наша Москва Трипскан"
    },
-   "last_ping": 1796557234.073107
+   "last_ping": 1796557234.073107,
+   "strikes": 1
   },
   {
    "id": 235,
