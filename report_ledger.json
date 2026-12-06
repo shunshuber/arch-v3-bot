@@ -91,8 +91,8 @@
   "day_count": 1,
   "total": 141,
   "last_ts": 1796540611,
-  "rest_until": 1796547174,
-  "last_rest_reason": "FloodWaitError: A wait of 21781 seconds is required (caused by ResolveUsernameRe"
+  "rest_until": 1796550392,
+  "last_rest_reason": "A wait of 18563 seconds is required (caused by ResolveUsernameRequest)"
  },
  "7093100549": {
   "day": "2026-11-20",
