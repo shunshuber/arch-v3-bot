@@ -1,5 +1,5 @@
 {
- "seq": 249,
+ "seq": 248,
  "items": [
   {
    "id": 68,
@@ -369,7 +369,7 @@
     "title": "Aƙαɳα 47 "
    },
    "last_ping": 1796566531.1721263,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 136,
@@ -615,8 +615,7 @@
    "until": 1796727667.4460692,
    "meta": {
     "type": "channel",
-    "title": "Avero Snos – работы",
-    "id": 5660878724
+    "title": "Avero Snos – работы"
    },
    "last_ping": 1796468567.651396,
    "silent": true
@@ -981,7 +980,7 @@
    },
    "last_ping": 1796508092.001547,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 222,
@@ -1287,17 +1286,14 @@
    "msg_id": null,
    "raw": "@testingfgdsbot",
    "status": "alive",
-   "until": 1796826086.4063563
-  },
-  {
-   "id": 249,
-   "uid": 8898967293,
-   "kind": "entity",
-   "entity": "bezopasnosnos_bot",
-   "msg_id": null,
-   "raw": "@bezopasnosnos_bot",
-   "status": "alive",
-   "until": 1796826579.6570566
+   "until": 1796826086.4063563,
+   "meta": {
+    "type": "bot",
+    "id": 9196623628,
+    "username": "testingfgdsbot",
+    "title": "Arch V3"
+   },
+   "last_ping": 1796567372.7079144
   }
  ],
  "dead": {
