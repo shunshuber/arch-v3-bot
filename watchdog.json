@@ -1,5 +1,5 @@
 {
- "seq": 256,
+ "seq": 257,
  "items": [
   {
    "id": 68,
@@ -1405,6 +1405,16 @@
     "title": "Знакомства Донецк Луганск Мариуполь"
    },
    "last_ping": 1796575957.0734942
+  },
+  {
+   "id": 257,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766791,
+   "raw": "https://t.me/Trip_skanq/766791",
+   "status": "alive",
+   "until": 1796835393.6890526
   }
  ],
  "dead": {
