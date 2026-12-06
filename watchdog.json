@@ -1,5 +1,5 @@
 {
- "seq": 260,
+ "seq": 261,
  "items": [
   {
    "id": 68,
@@ -1397,6 +1397,16 @@
    "raw": "https://t.me/chatik_dnr_lnr/1003654",
    "status": "alive",
    "until": 1796837400.9555223
+  },
+  {
+   "id": 261,
+   "uid": 9203838258,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766792,
+   "raw": "https://t.me/Trip_skanq/766792",
+   "status": "alive",
+   "until": 1796837603.008363
   }
  ],
  "dead": {
