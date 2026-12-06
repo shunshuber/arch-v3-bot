@@ -1365,7 +1365,14 @@
    "msg_id": null,
    "raw": "@derrjdww",
    "status": "alive",
-   "until": 1796832354.355689
+   "until": 1796832354.355689,
+   "meta": {
+    "type": "account",
+    "id": 8606187552,
+    "username": "derrjdww",
+    "title": "Семен"
+   },
+   "last_ping": 1796573267.016882
   }
  ],
  "dead": {
