@@ -1,5 +1,5 @@
 {
- "seq": 233,
+ "seq": 234,
  "items": [
   {
    "id": 68,
@@ -1124,6 +1124,16 @@
     "title": "🐾 Vasyl"
    },
    "last_ping": 1796553861.0483425
+  },
+  {
+   "id": 234,
+   "uid": 9203838258,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766782,
+   "raw": "https://t.me/Trip_skanq/766782",
+   "status": "alive",
+   "until": 1796816180.609307
   }
  ],
  "dead": {
