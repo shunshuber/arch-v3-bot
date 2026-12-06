@@ -1348,15 +1348,18 @@ def load_paid_proxies() -> list[tuple]:
 
 
 def load_pin_proxies() -> list[tuple]:
-    """Proxy pool for session pins and method floods: GhostProxies gateway,
-    then paid static, then free farm pool fallback."""
+    """Proxy pool for session pins and method floods: our paid static first
+    (sessions must ride a stable IP), then Ghost gateway, then the free farm."""
+    if _PAID_ALIVE is not False:
+        paid = _read_paid_file()
+        if paid:
+            return paid
     if ghost_enabled():
         px = ghost_proxy_for_session("_pool")
         if px is not None and _px_alive(px):
             return [px]
-        log.info("ghost gateway benched, using the static/free pool")
-    paid = load_paid_proxies()
-    return paid or load_proxies()
+        log.info("ghost gateway benched, using the free pool")
+    return load_proxies()
 
 def load_sessions() -> list[Path]:
     if NO_SESSIONS:
@@ -1397,8 +1400,15 @@ def _px_alive(px) -> bool:
 def _next_live_proxy(current) -> tuple | None:
     """Another live proxy for a session whose pinned IP just refused."""
     try:
-        pool = [px for px in load_pin_proxies()
-                if px != current and _px_alive(px)]
+        pool = []
+        if _PAID_ALIVE is not False:
+            pool += _read_paid_file()
+        if ghost_enabled():
+            gx = ghost_proxy_for_session("_pool")
+            if gx is not None:
+                pool.append(gx)
+        pool += load_proxies()
+        pool = [px for px in pool if px != current and _px_alive(px)]
     except Exception:
         return None
     return random.choice(pool) if pool else None
@@ -1436,14 +1446,14 @@ async def _connect_safe(client, timeout: float = 8) -> None:
     kills the shot. The pin is re-made on the next run by pin_for_session,
     which skips benched proxies."""
     last = None
-    for attempt in range(2):
+    for attempt in range(3):
         try:
             await asyncio.wait_for(client.connect(), timeout=timeout)
             return
         except Exception as e:
             last = e
             _px_punish(getattr(client, "_proxy", None))
-            if attempt == 0:
+            if attempt < 2:
                 try:
                     alt = _next_live_proxy(getattr(client, "_proxy", None))
                     if alt is not None:
@@ -1452,7 +1462,7 @@ async def _connect_safe(client, timeout: float = 8) -> None:
                                  proxy_to_url(alt).rsplit("@", 1)[-1])
                 except Exception as sw_err:
                     log.debug("proxy switch failed: %s", sw_err)
-                await asyncio.sleep(0.8)
+                await asyncio.sleep(0.8 * (attempt + 1))
     raise last
 
 
@@ -1503,7 +1513,7 @@ def pin_for_session(name: str, proxies: list[tuple]) -> tuple | None:
     (sha1 of the session name) so fresh checkouts agree without state;
     a re-pin (old proxy left the pool) persists to the repo with a
     timestamp so hygiene jobs can skip freshly re-pinned sessions."""
-    if ghost_enabled():
+    if not proxies and ghost_enabled():
         gx = ghost_proxy_for_session(name)
         if gx is not None and _px_alive(gx):
             return gx
