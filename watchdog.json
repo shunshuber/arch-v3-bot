@@ -1,5 +1,5 @@
 {
- "seq": 227,
+ "seq": 228,
  "items": [
   {
    "id": 68,
@@ -1054,6 +1054,16 @@
    "admin_only": true,
    "until": 1796804426.9533668,
    "_unres_until": 1796548843.7182424
+  },
+  {
+   "id": 228,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "ttyoumirors_robot",
+   "msg_id": null,
+   "raw": "@ttyoumirors_robot",
+   "status": "alive",
+   "until": 1796805182.5065315
   }
  ],
  "dead": {
