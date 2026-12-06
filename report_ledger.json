@@ -44,9 +44,9 @@
  },
  "272120931_new": {
   "day": "2026-12-06",
-  "day_count": 2,
-  "total": 153,
-  "last_ts": 1796567528,
+  "day_count": 1,
+  "total": 152,
+  "last_ts": 1796540612,
   "rest_until": 1796564088,
   "last_rest_reason": "FloodWaitError: A wait of 6886 seconds is required (caused by ResolveUsernameReq"
  },
@@ -81,16 +81,16 @@
  },
  "8798034670_new": {
   "day": "2026-12-06",
-  "day_count": 21,
-  "total": 160,
-  "last_ts": 1796567530,
+  "day_count": 20,
+  "total": 159,
+  "last_ts": 1796564643,
   "rest_until": 1796306769.0223966
  },
  "8574120634_new": {
   "day": "2026-12-06",
-  "day_count": 3,
-  "total": 143,
-  "last_ts": 1796567529,
+  "day_count": 2,
+  "total": 142,
+  "last_ts": 1796565879,
   "rest_until": 1796564358,
   "last_rest_reason": "FloodWaitError: A wait of 4597 seconds is required (caused by ResolveUsernameReq"
  },
@@ -239,9 +239,9 @@
  },
  "7385845333": {
   "day": "2026-12-06",
-  "day_count": 23,
-  "total": 128,
-  "last_ts": 1796567528
+  "day_count": 22,
+  "total": 127,
+  "last_ts": 1796564835
  },
  "8423729748": {
   "day": "2026-12-06",
@@ -269,9 +269,9 @@
  },
  "7576615655": {
   "day": "2026-12-06",
-  "day_count": 19,
-  "total": 129,
-  "last_ts": 1796567528
+  "day_count": 18,
+  "total": 128,
+  "last_ts": 1796565877
  },
  "8938690328": {
   "day": "2026-12-06",
@@ -299,9 +299,9 @@
  },
  "9226449211": {
   "day": "2026-12-06",
-  "day_count": 19,
-  "total": 111,
-  "last_ts": 1796567529
+  "day_count": 18,
+  "total": 110,
+  "last_ts": 1796563215
  },
  "9015233675": {
   "day": "2026-12-06",
@@ -311,9 +311,9 @@
  },
  "9221789810": {
   "day": "2026-12-06",
-  "day_count": 18,
-  "total": 108,
-  "last_ts": 1796567530
+  "day_count": 17,
+  "total": 107,
+  "last_ts": 1796564631
  },
  "9092562251": {
   "day": "2026-12-06",
@@ -331,9 +331,9 @@
  },
  "9249798122": {
   "day": "2026-12-06",
-  "day_count": 17,
-  "total": 107,
-  "last_ts": 1796567528
+  "day_count": 16,
+  "total": 106,
+  "last_ts": 1796564637
  },
  "9240858172": {
   "day": "2026-12-06",
@@ -381,9 +381,9 @@
  },
  "8373568289": {
   "day": "2026-12-06",
-  "day_count": 19,
-  "total": 122,
-  "last_ts": 1796567529
+  "day_count": 18,
+  "total": 121,
+  "last_ts": 1796564638
  },
  "9087184206": {
   "day": "2026-12-06",
