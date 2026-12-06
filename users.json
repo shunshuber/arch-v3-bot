@@ -30770,7 +30770,8 @@
   "last_seen": "2026-12-06T17:11:57",
   "ref_by": null,
   "refs": [
-   8230522999
+   8230522999,
+   7314083648
   ],
   "ref_grants": 0,
   "deep_refs": 0
@@ -30984,7 +30985,7 @@
   "name": "astra",
   "first_seen": "2026-12-06T17:13:25",
   "last_seen": "2026-12-06T17:13:25",
-  "ref_by": null,
+  "ref_by": 967517266,
   "refs": [],
   "ref_grants": 0,
   "deep_refs": 0
