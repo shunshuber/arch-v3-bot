@@ -1,5 +1,5 @@
 {
- "seq": 238,
+ "seq": 237,
  "items": [
   {
    "id": 68,
@@ -247,7 +247,7 @@
     "username": "bogpavshykm",
     "title": "🇩🇪🇮🇱Мυⲣⲟⲧⲃⲟⲣⲟⲃ @𝐛𝐨𝐠𝐩𝐚𝐯𝐬𝐡𝐲𝐤𝐦"
    },
-   "last_ping": 1796555205.8080695,
+   "last_ping": 1796559079.2109268,
    "strikes": 0
   },
   {
@@ -1173,16 +1173,6 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796817670.4447918
-  },
-  {
-   "id": 238,
-   "uid": 8431793817,
-   "kind": "entity",
-   "entity": "znakomstva_doneck_1ugansk",
-   "msg_id": 1162740,
-   "raw": "https://t.me/znakomstva_doneck_1ugansk/1162740",
-   "status": "alive",
-   "until": 1796818290.76959
   }
  ],
  "dead": {
