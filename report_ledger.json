@@ -219,9 +219,9 @@
  },
  "8475443892": {
   "day": "2026-12-06",
-  "day_count": 22,
-  "total": 131,
-  "last_ts": 1796574916
+  "day_count": 23,
+  "total": 132,
+  "last_ts": 1796575601
  },
  "8222450200": {
   "day": "2026-12-06",
@@ -257,15 +257,15 @@
  },
  "8723204198": {
   "day": "2026-12-06",
-  "day_count": 23,
-  "total": 127,
-  "last_ts": 1796574896
+  "day_count": 24,
+  "total": 128,
+  "last_ts": 1796575602
  },
  "8492743129": {
   "day": "2026-12-06",
-  "day_count": 26,
-  "total": 136,
-  "last_ts": 1796573207
+  "day_count": 27,
+  "total": 137,
+  "last_ts": 1796575602
  },
  "7576615655": {
   "day": "2026-12-06",
@@ -323,9 +323,9 @@
  },
  "9083125715": {
   "day": "2026-12-06",
-  "day_count": 18,
-  "total": 108,
-  "last_ts": 1796574907,
+  "day_count": 19,
+  "total": 109,
+  "last_ts": 1796575602,
   "rest_until": 1796568233,
   "last_rest_reason": "FloodWaitError: A wait of 4969 seconds is required (caused by ResolveUsernameReq"
  },
@@ -337,9 +337,9 @@
  },
  "9240858172": {
   "day": "2026-12-06",
-  "day_count": 23,
-  "total": 114,
-  "last_ts": 1796574879
+  "day_count": 24,
+  "total": 115,
+  "last_ts": 1796575602
  },
  "9299511771": {
   "day": "2026-12-06",
