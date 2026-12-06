@@ -1265,23 +1265,6 @@
     "title": "Shop otretsalowa 2.0"
    },
    "last_ping": 1796564398.0100076
-  },
-  {
-   "id": 246,
-   "uid": 6981088241,
-   "kind": "entity",
-   "entity": "saddasd234",
-   "msg_id": 2,
-   "raw": "https://t.me/saddasd234/2",
-   "status": "alive",
-   "until": 1796823814.129372,
-   "meta": {
-    "type": "channel",
-    "id": 5661505829,
-    "username": "saddasd234",
-    "title": "666"
-   },
-   "last_ping": 1796564659.3552113
   }
  ],
  "dead": {
