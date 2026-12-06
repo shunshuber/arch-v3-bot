@@ -1,5 +1,5 @@
 {
- "seq": 239,
+ "seq": 238,
  "items": [
   {
    "id": 68,
@@ -330,7 +330,7 @@
     "title": "𝔡𝔲𝔰𝔱𝔣𝔢𝔩𝔩"
    },
    "last_ping": 1796559199.2148433,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 133,
@@ -1180,16 +1180,6 @@
    "admin_only": true,
    "until": 1796818348.1343176,
    "_unres_until": 1796562843.4997132
-  },
-  {
-   "id": 239,
-   "uid": 155570247,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766786,
-   "raw": "https://t.me/Trip_skanq/766786",
-   "status": "alive",
-   "until": 1796819141.3432648
   }
  ],
  "dead": {
