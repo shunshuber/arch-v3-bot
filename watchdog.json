@@ -1012,24 +1012,6 @@
    "last_ping": 1796525162.2012064
   },
   {
-   "id": 221,
-   "uid": 155570247,
-   "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766707,
-   "raw": "https://t.me/Trip_skanq/766707",
-   "status": "alive",
-   "until": 1796772729.5096126,
-   "meta": {
-    "type": "group",
-    "id": 2390186080,
-    "username": "Trip_skanq",
-    "title": "Наша Москва Трипскан"
-   },
-   "last_ping": 1796513562.8423517,
-   "strikes": 1
-  },
-  {
    "id": 222,
    "uid": 8211945957,
    "kind": "entity",
@@ -1109,6 +1091,7 @@
   "entity:trip_skanq:766695": 1796506442.979336,
   "entity:znakomstva_vseyanr:2150761": 1796506742.9847152,
   "entity:trip_skanq:766700": 1796508999.120778,
-  "entity:znakomstva_doneck_1ugansk:1160988": 1796510308.243331
+  "entity:znakomstva_doneck_1ugansk:1160988": 1796510308.243331,
+  "entity:trip_skanq:766707": 1796525342.2092423
  }
 }
