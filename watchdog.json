@@ -1366,7 +1366,14 @@
    "msg_id": 4497428,
    "raw": "https://t.me/znakomstva1_Ldnr/4497428",
    "status": "alive",
-   "until": 1796834056.1666462
+   "until": 1796834056.1666462,
+   "meta": {
+    "type": "group",
+    "id": 2448807224,
+    "username": "znakomstva1_Ldnr",
+    "title": "💯 Енакиево | ZnakOmstvа💥"
+   },
+   "last_ping": 1796574937.0395072
   }
  ],
  "dead": {
