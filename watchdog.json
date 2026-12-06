@@ -1,5 +1,5 @@
 {
- "seq": 239,
+ "seq": 240,
  "items": [
   {
    "id": 68,
@@ -1193,6 +1193,16 @@
    "admin_only": true,
    "until": 1796819195.545979,
    "_unres_until": 1796563719.0235777
+  },
+  {
+   "id": 240,
+   "uid": 9203838258,
+   "kind": "entity",
+   "entity": "Trip_skanq",
+   "msg_id": 766787,
+   "raw": "https://t.me/Trip_skanq/766787",
+   "status": "alive",
+   "until": 1796819939.1929715
   }
  ],
  "dead": {
