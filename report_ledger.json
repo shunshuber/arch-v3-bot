@@ -81,9 +81,9 @@
  },
  "8798034670_new": {
   "day": "2026-12-06",
-  "day_count": 13,
-  "total": 152,
-  "last_ts": 1796560485,
+  "day_count": 14,
+  "total": 153,
+  "last_ts": 1796560768,
   "rest_until": 1796306769.0223966
  },
  "8574120634_new": {
@@ -91,8 +91,8 @@
   "day_count": 1,
   "total": 141,
   "last_ts": 1796540611,
-  "rest_until": 1796560605,
-  "last_rest_reason": "FloodWaitError: A wait of 8351 seconds is required (caused by ResolveUsernameReq"
+  "rest_until": 1796564358,
+  "last_rest_reason": "FloodWaitError: A wait of 4597 seconds is required (caused by ResolveUsernameReq"
  },
  "7093100549": {
   "day": "2026-11-20",
@@ -237,9 +237,9 @@
  },
  "7385845333": {
   "day": "2026-12-06",
-  "day_count": 15,
-  "total": 120,
-  "last_ts": 1796560482
+  "day_count": 16,
+  "total": 121,
+  "last_ts": 1796560766
  },
  "8423729748": {
   "day": "2026-12-06",
@@ -255,9 +255,9 @@
  },
  "8723204198": {
   "day": "2026-12-06",
-  "day_count": 12,
-  "total": 116,
-  "last_ts": 1796560484
+  "day_count": 13,
+  "total": 117,
+  "last_ts": 1796560757
  },
  "8492743129": {
   "day": "2026-12-06",
@@ -267,15 +267,15 @@
  },
  "7576615655": {
   "day": "2026-12-06",
-  "day_count": 12,
-  "total": 122,
-  "last_ts": 1796560483
+  "day_count": 13,
+  "total": 123,
+  "last_ts": 1796560756
  },
  "8938690328": {
   "day": "2026-12-06",
-  "day_count": 13,
-  "total": 106,
-  "last_ts": 1796560488
+  "day_count": 14,
+  "total": 107,
+  "last_ts": 1796560758
  },
  "9018285045": {
   "day": "2026-12-06",
@@ -285,9 +285,9 @@
  },
  "8838706751": {
   "day": "2026-12-06",
-  "day_count": 12,
-  "total": 105,
-  "last_ts": 1796560486
+  "day_count": 13,
+  "total": 106,
+  "last_ts": 1796560762
  },
  "9268949230": {
   "day": "2026-12-06",
@@ -297,15 +297,15 @@
  },
  "9226449211": {
   "day": "2026-12-06",
-  "day_count": 13,
-  "total": 105,
-  "last_ts": 1796560487
+  "day_count": 14,
+  "total": 106,
+  "last_ts": 1796560760
  },
  "9015233675": {
   "day": "2026-12-06",
-  "day_count": 12,
-  "total": 99,
-  "last_ts": 1796560486
+  "day_count": 13,
+  "total": 100,
+  "last_ts": 1796560765
  },
  "9221789810": {
   "day": "2026-12-06",
@@ -351,9 +351,9 @@
  },
  "9292431021": {
   "day": "2026-12-06",
-  "day_count": 13,
-  "total": 96,
-  "last_ts": 1796560486
+  "day_count": 14,
+  "total": 97,
+  "last_ts": 1796560768
  },
  "9279545837": {
   "day": "2026-12-06",
@@ -375,9 +375,9 @@
  },
  "8373568289": {
   "day": "2026-12-06",
-  "day_count": 12,
-  "total": 115,
-  "last_ts": 1796560488
+  "day_count": 13,
+  "total": 116,
+  "last_ts": 1796560764
  },
  "9087184206": {
   "day": "2026-12-06",
