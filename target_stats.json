@@ -713,5 +713,10 @@
   "ok": 24,
   "fail": 11,
   "last": 1796565907
+ },
+ "bezopasnosnos_bot": {
+  "ok": 27,
+  "fail": 11,
+  "last": 1796567484
  }
 }
