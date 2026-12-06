@@ -1,5 +1,5 @@
 {
- "seq": 251,
+ "seq": 252,
  "items": [
   {
    "id": 68,
@@ -1329,6 +1329,18 @@
    "raw": "https://t.me/ludobudka_cc/770405",
    "status": "alive",
    "until": 1796827896.9147024
+  },
+  {
+   "id": 252,
+   "uid": 6783917438,
+   "kind": "entity",
+   "entity": "IMrkt1",
+   "msg_id": null,
+   "raw": "@IMrkt1",
+   "origin": "https://t.me/ludobudka_cc/770405",
+   "status": "alive",
+   "admin_only": true,
+   "until": 1796827945.2835057
   }
  ],
  "dead": {
