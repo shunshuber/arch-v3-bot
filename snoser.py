@@ -5977,7 +5977,7 @@ def kb_methods(tier: str = "normal", uid: int = 0) -> InlineKeyboardMarkup:
         "web": "💻", "mail": "📝",
         "bank": "💰", "bot": "🤖",
         "channel": "📣", "message": "💬",
-        "telegraph": "📰",
+        "telegraph": "📄",
         "dsa": "⭐️",
         "auto": "🔄",        # automation
         "account": "👀",
