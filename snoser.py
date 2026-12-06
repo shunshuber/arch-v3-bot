@@ -357,7 +357,6 @@ def hero_caption(user_id: int = 0) -> str:
 # ── states ──────────────────────────────────────────────
 class Report(StatesGroup):
     tier = State()
-    text_choice = State()
     method = State()
     reg = State()
     reason = State()
@@ -1196,8 +1195,6 @@ def has_premium(subs: dict, user_id: int) -> bool:
     return bool(rec.get("forever") or float(rec.get("until") or 0) > time.time())
 
 
-_VARIANTS_CACHE: dict[str, list[str]] = {}
-_BODY_CACHE: dict[str, str] = {}
 
 
 # ручной метод: предоплата звёздами, ценник в USD/RUB
@@ -12098,26 +12095,6 @@ async def got_target(msg: Message, state: FSMContext):
                          reply_markup=kb_confirm())
         await state.set_state(Report.confirm)
         return
-    if (has_premium(load_subs(), msg.from_user.id)
-            and _m not in ("code", "mail")):
-        await state.update_data(target=target)
-        await msg.answer(
-            _cx(bq(f"<b>{NAME}</b>")
-                + "\n\n\u270d\ufe0f <b>\u0422\u0435\u043a\u0441\u0442 \u0436\u0430\u043b\u043e\u0431\u044b:</b>"
-                + "\n\n\U0001f916 \u0418\u0418 \u2014 8 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0445 "
-                  "\u0442\u0435\u043a\u0441\u0442\u043e\u0432 \u043f\u043e \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u043c\u0443 "
-                  "\u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044e"
-                + "\n\u270d\ufe0f \u0421\u0432\u043e\u0439 \u2014 \u043d\u0430\u043f\u0438\u0448\u0435\u0448\u044c "
-                  "\u0442\u0435\u043a\u0441\u0442 \u0441\u0430\u043c"),
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-                [_btn(text="\U0001f916 \u0418\u0418 (8 \u0442\u0435\u043a\u0441\u0442\u043e\u0432)",
-                                      callback_data="txt:ai")],
-                [_btn(text="\u270d\ufe0f \u0421\u0432\u043e\u0439 \u0442\u0435\u043a\u0441\u0442",
-                                      callback_data="txt:custom")],
-            ]))
-        await state.set_state(Report.text_choice)
-        return
     await state.update_data(target=target, comment="")
     # text step: user picks their own complaint text or the auto template pool
     data = await state.get_data()
@@ -12175,73 +12152,6 @@ async def got_bank_card(msg: Message, state: FSMContext):
          f"\U0001f4b3 <code>{html_mod.escape(card)}</code>",
          f"\U0001f464 {html_mod.escape(msg.from_user.full_name)} (<code>{msg.from_user.id}</code>)"])
     await state.clear()
-
-
-@router.callback_query(Report.text_choice, F.data == "txt:custom")
-async def txt_custom(cb: CallbackQuery, state: FSMContext):
-    data = await state.get_data()
-    await state.set_state(Report.comment)
-    try:
-        await safe_edit(cb.message, _cx(comment_step_text(data)),
-                        parse_mode=ParseMode.HTML,
-                        reply_markup=kb_comment_step())
-    except Exception:
-        pass
-    await cb.answer()
-
-
-@router.callback_query(Report.text_choice, F.data == "txt:ai")
-async def txt_ai(cb: CallbackQuery, state: FSMContext):
-    await cb.answer()
-    try:
-        await safe_edit(cb.message,
-                        _cx("\U0001f916 \u0413\u0435\u043d\u0435\u0440\u0438\u0440\u0443\u044e "
-                            "8 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0445 "
-                            "\u0442\u0435\u043a\u0441\u0442\u043e\u0432\u2026"),
-                        parse_mode=ParseMode.HTML)
-    except Exception:
-        pass
-    d = await state.get_data()
-    target = d.get("target")
-    if not target:
-        await cb.answer("\u041d\u0430\u0436\u043c\u0438 \u00ab\u0417\u0430\u043f\u0443\u0441\u043a\u00e9 \u0437\u0430\u043d\u043e\u0432\u043e", show_alert=True)
-        return
-    try:
-        from free_llm import generate_complaint_variants
-        rk = d.get("reason") or "other"
-        key = f"{target.get('raw')}|{rk}"
-        variants = _VARIANTS_CACHE.get(key)
-        if not variants:
-            body = _BODY_CACHE.get(key)
-            if body is None:
-                body = await fetch_message_body(target["entity"],
-                                                target.get("msg_id"))
-                if not body:
-                    body = str(target.get("raw") or "")
-                _BODY_CACHE[key] = body
-            variants = await asyncio.wait_for(
-                generate_complaint_variants(
-                    REASONS.get(rk, REASONS["other"])["l"], "", body),
-                timeout=50)
-            _VARIANTS_CACHE[key] = variants
-        await state.update_data(variants=variants, comment=variants[0])
-        await cb.message.answer(_cx(summary_text(await state.get_data())),
-                                parse_mode=ParseMode.HTML,
-                                reply_markup=kb_confirm())
-        await state.set_state(Report.confirm)
-    except asyncio.TimeoutError:
-        await cb.message.answer(
-            "\u26a0\ufe0f \u0413\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f "
-            "\u043d\u0435 \u0443\u0441\u043f\u0435\u043b\u0430. "
-            "\u041d\u0430\u0436\u043c\u0438 \u00ab\u0421\u0432\u043e\u0439 \u0442\u0435\u043a\u0441\u0442\u00e9 "
-            "\u0438\u043b\u0438 \u043f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 "
-            "\u0418\u0418 \u0435\u0449\u0435 \u0440\u0430\u0437.")
-    except Exception as e:
-        log.warning("premium variants failed: %s", e)
-        await cb.message.answer(
-            f"\u26a0\ufe0f {type(e).__name__}. "
-            "\u0412\u044b\u0431\u0435\u0440\u0438 \u00ab\u0421\u0432\u043e\u0439 "
-            "\u0442\u0435\u043a\u0441\u0442\u00e9.")
 
 
 @router.callback_query(Report.reason, F.data.startswith("regc:"))
@@ -12649,23 +12559,29 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
                  "Запуск всех методов..."
                  if data["method"] == "universal" else
                  "\u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430 \u0436\u0430\u043b\u043e\u0431\u044b...")
-    sp_frames = "\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f"
+    cap = method_cap(data["method"])
     started = asyncio.get_event_loop().time()
     i = 0
     while not report_task.done():
-        frame = sp_frames[i % len(sp_frames)]
         elapsed = int(asyncio.get_event_loop().time() - started)
-        if elapsed > method_cap(data["method"]):
+        if elapsed > cap:
             log.error("report screen hit the cap for %s", data["method"])
             report_task.cancel()
             break
+        # scanner bar: a lit block bounces across 10 cells, so the screen
+        # reads as alive without pretending to know the real progress
+        cells, block = 10, 3
+        span = cells - block
+        pos = i % (2 * span)
+        pos = pos if pos <= span else 2 * span - pos
+        bar = "\u25b1" * pos + "\u25b0" * block + "\u25b1" * (span - pos)
         anim = (
-            bq(f"<b>{NAME}</b>  \u2014  \u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430")
-            + "\n\n"
-            + f"<b>{frame}</b> {act_label}\n\n"
-            + f"\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}\n"
-            + ("" if is_code else f"\u26a0\ufe0f {r['e']} {r['l']}\n")
-            + f"\u23f1 {elapsed}s"
+            bq(f"<b>{NAME}</b>  \u00b7  \U0001f4e4 \u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430")
+            + f"\n\n\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}"
+            + f"\n{m['e']} <b>{m['l']}</b>"
+            + ("" if is_code else f" \u00b7 {r['e']} {r['l']}")
+            + f"\n\n<code>{bar}</code>  <b>{elapsed}</b> \u0441"
+            + f"\n<i>{act_label}</i>"
         )
         try:
             await safe_edit(cb.message, anim, parse_mode=ParseMode.HTML,
@@ -12799,22 +12715,23 @@ async def got_confirm(cb: CallbackQuery, state: FSMContext):
             "✅ <b>Универсальный отработал</b>"
             if data["method"] == "universal" else
             "\u2705 <b>\u0416\u0430\u043b\u043e\u0431\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043B\u0435\u043d\u0430</b>")
+    fails = max(total - ok, 0)
+    uni_rows = ""
+    if data["method"] == "universal":
+        uni_rows = "\n" + "\n".join(
+            ("\u2705 " if m["ok"] else "\u274c ")
+            + f"{m['name']}: {m['ok']}/{m['total']}"
+            for m in (res.get("methods") or []))
     text = (
-        bq(f"<b>{NAME}</b>  \u2014  \u0413\u043e\u0442\u043e\u0432\u043e")
-        + "\n\n"
-        + head + "\n\n"
-        + f"\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}\n"
-        + ("" if is_code else f"\u26a0\ufe0f {r['e']} {r['l']}\n")
-        + (f"⏭ Пропущено (уже жаловались): {skip}\n" if skip else "")
-        + (("\n".join(
-            f"{'✅' if m['ok'] else '❌'} {m['name']}: {m['ok']}/{m['total']}"
-            for m in (res.get("methods") or [])) + "\n")
-           if data["method"] == "universal" else "")
-        + (f"\U0001f7e2 \u0423\u0441\u043f\u0435\u0448\u043d\u043e: {ok}\n"
-           f"\U0001f534 \u041e\u0448\u0438\u0431\u043a\u0438: {max(total - ok, 0)}\n"
-           if data["method"] == "mail" else
-           f"\u26a1 \u0412\u044b\u043f\u043e\u043b\u043d\u0435\u043d\u043e \u0443\u0441\u043f\u0435\u0448\u043d\u043e\n")
-        + f"\U0001f552 {ts}"
+        bq(f"<b>{NAME}</b>  \u00b7  \u2705 \u0413\u043e\u0442\u043e\u0432\u043e")
+        + f"\n\n{head}"
+        + f"\n\U0001f3af {report_target_html(tgt_raw, t.get('msg_id'), tgt_raw)}"
+        + ("" if is_code else f"\n{m['e']} {m['l']} \u00b7 {r['e']} {r['l']}")
+        + (f"\n\u23ed \u041f\u0440\u043e\u043f\u0443\u0449\u0435\u043d\u043e (\u0443\u0436\u0435 \u0436\u0430\u043b\u043e\u0432\u0430\u043b\u0438\u0441\u044c): {skip}"
+           if skip else "")
+        + uni_rows
+        + f"\n\n\U0001f7e2 <b>{ok}</b>  \u00b7  \U0001f534 <b>{fails}</b>"
+        + f"\n\U0001f552 {ts}"
     )
     try:
         await cb.message.delete()
@@ -15737,11 +15654,13 @@ async def stale_cb(cb: CallbackQuery, state: FSMContext):
     # they must never fall through into the "expired session" dead end.
     d0 = cb.data or ""
     if d0.startswith("txt:"):
-        await state.set_state(Report.text_choice)
-        if d0 == "txt:custom":
-            await txt_custom(cb, state)
-        else:
-            await txt_ai(cb, state)
+        # old screens may still carry the removed AI/custom buttons
+        await state.set_state(Report.comment)
+        data = await state.get_data()
+        await safe_edit(cb.message, _cx(comment_step_text(data)),
+                        parse_mode=ParseMode.HTML,
+                        reply_markup=kb_comment_step())
+        await cb.answer()
         return
     if d0.startswith("tier:"):
         await fb_tier(cb, state)
