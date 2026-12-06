@@ -82,7 +82,7 @@
     "title": "Q"
    },
    "last_ping": 1796459817.754239,
-   "strikes": 1,
+   "strikes": 0,
    "silent": true
   },
   {
@@ -1355,7 +1355,7 @@
     "username": "sherlocksearchhuesis_bot",
     "title": "sheelocksearch"
    },
-   "last_ping": 1796569354.814808
+   "last_ping": 1796572967.0079305
   }
  ],
  "dead": {
