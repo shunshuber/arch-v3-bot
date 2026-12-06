@@ -1,5 +1,5 @@
 {
- "seq": 263,
+ "seq": 264,
  "items": [
   {
    "id": 68,
@@ -1460,6 +1460,16 @@
    },
    "last_ping": 1796578719.6250508,
    "silent": true
+  },
+  {
+   "id": 264,
+   "uid": 8898967293,
+   "kind": "entity",
+   "entity": "peo_neo_lqwp_bot",
+   "msg_id": null,
+   "raw": "@peo_neo_lqwp_bot",
+   "status": "alive",
+   "until": 1796839524.9765406
   }
  ],
  "dead": {
