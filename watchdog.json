@@ -886,7 +886,7 @@
     "title": "сплетни МУРОМА"
    },
    "last_ping": 1796551615.2619867,
-   "strikes": 0
+   "strikes": 1
   },
   {
    "id": 204,
@@ -1080,11 +1080,13 @@
    "id": 231,
    "uid": 9203838258,
    "kind": "entity",
-   "entity": "Trip_skanq",
-   "msg_id": 766780,
-   "raw": "https://t.me/Trip_skanq/766780",
+   "entity": "8219153227",
+   "msg_id": null,
+   "raw": "8219153227",
+   "origin": "https://t.me/Trip_skanq/766780",
    "status": "alive",
-   "until": 1796812870.2223878
+   "admin_only": true,
+   "until": 1796812911.666156
   }
  ],
  "dead": {
