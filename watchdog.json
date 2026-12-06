@@ -1,5 +1,5 @@
 {
- "seq": 229,
+ "seq": 228,
  "items": [
   {
    "id": 68,
@@ -994,7 +994,7 @@
    },
    "last_ping": 1796515747.956261,
    "silent": true,
-   "strikes": 1
+   "strikes": 0
   },
   {
    "id": 224,
@@ -1056,16 +1056,6 @@
    "admin_only": true,
    "until": 1796804426.9533668,
    "_unres_until": 1796548843.7182424
-  },
-  {
-   "id": 229,
-   "uid": 8426346701,
-   "kind": "entity",
-   "entity": "Nsuxisbegxyidbwhsudjs_bot",
-   "msg_id": null,
-   "raw": "@Nsuxisbegxyidbwhsudjs_bot",
-   "status": "alive",
-   "until": 1796805969.966788
   }
  ],
  "dead": {
