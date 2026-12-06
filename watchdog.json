@@ -1345,7 +1345,14 @@
    "msg_id": null,
    "raw": "@sherlocksearchhuesis_bot",
    "status": "alive",
-   "until": 1796828554.3656397
+   "until": 1796828554.3656397,
+   "meta": {
+    "type": "bot",
+    "id": 9219646158,
+    "username": "sherlocksearchhuesis_bot",
+    "title": "sheelocksearch"
+   },
+   "last_ping": 1796569354.814808
   }
  ],
  "dead": {
