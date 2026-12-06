@@ -1,5 +1,5 @@
 {
- "seq": 248,
+ "seq": 249,
  "items": [
   {
    "id": 68,
@@ -1294,6 +1294,16 @@
     "title": "Arch V3"
    },
    "last_ping": 1796567372.7079144
+  },
+  {
+   "id": 249,
+   "uid": 8661362112,
+   "kind": "entity",
+   "entity": "bezopasnosnos_bot",
+   "msg_id": null,
+   "raw": "@bezopasnosnos_bot",
+   "status": "alive",
+   "until": 1796826768.2207003
   }
  ],
  "dead": {
