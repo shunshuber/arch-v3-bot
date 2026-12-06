@@ -1,5 +1,5 @@
 {
- "seq": 255,
+ "seq": 256,
  "items": [
   {
    "id": 68,
@@ -1388,6 +1388,16 @@
    "admin_only": true,
    "until": 1796834344.0918736,
    "_unres_until": 1796579290.4988968
+  },
+  {
+   "id": 256,
+   "uid": 8905108383,
+   "kind": "entity",
+   "entity": "chatik_dnr_lnr",
+   "msg_id": 1003407,
+   "raw": "https://t.me/chatik_dnr_lnr/1003407",
+   "status": "alive",
+   "until": 1796835064.0209093
   }
  ],
  "dead": {
