@@ -12,7 +12,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796649138.273339,
-   "_unres_until": 1796523145.5729625
+   "_unres_until": 1796526779.5727115
   },
   {
    "id": 75,
@@ -51,7 +51,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796657722.9404957,
-   "_unres_until": 1796523151.063117
+   "_unres_until": 1796526780.1035635
   },
   {
    "id": 85,
@@ -122,7 +122,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796670403.2483819,
-   "_unres_until": 1796523153.2004378
+   "_unres_until": 1796526791.2241492
   },
   {
    "id": 103,
@@ -180,7 +180,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796673722.9681482,
-   "_unres_until": 1796523145.5416691
+   "_unres_until": 1796526781.0609422
   },
   {
    "id": 111,
@@ -261,7 +261,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796676365.5308344,
-   "_unres_until": 1796523145.5379472
+   "_unres_until": 1796526778.2305253
   },
   {
    "id": 124,
@@ -457,7 +457,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683180.051076,
-   "_unres_until": 1796523146.7582433
+   "_unres_until": 1796526781.4554727
   },
   {
    "id": 145,
@@ -470,7 +470,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796683603.3568606,
-   "_unres_until": 1796523151.7393663
+   "_unres_until": 1796526789.3042727
   },
   {
    "id": 146,
@@ -502,7 +502,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796688488.3060222,
-   "_unres_until": 1796523147.6434689
+   "_unres_until": 1796526781.000124
   },
   {
    "id": 149,
@@ -551,8 +551,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/992823",
    "status": "alive",
    "admin_only": true,
-   "until": 1796714811.5460286,
-   "_unres_until": 1796523149.5936797
+   "until": 1796714811.5460286
   },
   {
    "id": 153,
@@ -564,8 +563,7 @@
    "origin": "https://t.me/chatik_dnr_lnr/930817",
    "status": "alive",
    "admin_only": true,
-   "until": 1796717116.78008,
-   "_unres_until": 1796523148.5070264
+   "until": 1796717116.78008
   },
   {
    "id": 154,
@@ -632,7 +630,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796731737.1733944,
-   "_unres_until": 1796523150.8396075
+   "_unres_until": 1796526784.762969
   },
   {
    "id": 173,
@@ -770,7 +768,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796749621.9264512,
-   "_unres_until": 1796523152.1665993
+   "_unres_until": 1796526782.619347
   },
   {
    "id": 187,
@@ -912,7 +910,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796765431.8473203,
-   "_unres_until": 1796523153.6046681
+   "_unres_until": 1796526787.987494
   },
   {
    "id": 209,
@@ -924,8 +922,7 @@
    "origin": "https://t.me/znakomstva_vseyaNR/2150761",
    "status": "alive",
    "admin_only": true,
-   "until": 1796765862.0499344,
-   "_unres_until": 1796523153.7715316
+   "until": 1796765862.0499344
   },
   {
    "id": 210,
@@ -955,7 +952,7 @@
    "status": "alive",
    "admin_only": true,
    "until": 1796766808.443941,
-   "_unres_until": 1796523159.2221627
+   "_unres_until": 1796526786.1625187
   },
   {
    "id": 216,
@@ -991,7 +988,7 @@
     "username": "quengIC",
     "title": "QUENG.ORG | I.C"
    },
-   "last_ping": 1796519544.7551522,
+   "last_ping": 1796523176.2901194,
    "strikes": 0
   },
   {
