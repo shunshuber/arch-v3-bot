@@ -81,16 +81,16 @@
  },
  "8798034670_new": {
   "day": "2026-12-06",
-  "day_count": 26,
-  "total": 165,
-  "last_ts": 1796575599,
+  "day_count": 27,
+  "total": 166,
+  "last_ts": 1796575875,
   "rest_until": 1796306769.0223966
  },
  "8574120634_new": {
   "day": "2026-12-06",
-  "day_count": 9,
-  "total": 149,
-  "last_ts": 1796575599,
+  "day_count": 10,
+  "total": 150,
+  "last_ts": 1796575875,
   "rest_until": 1796564358,
   "last_rest_reason": "FloodWaitError: A wait of 4597 seconds is required (caused by ResolveUsernameReq"
  },
@@ -219,9 +219,9 @@
  },
  "8475443892": {
   "day": "2026-12-06",
-  "day_count": 23,
-  "total": 132,
-  "last_ts": 1796575601
+  "day_count": 24,
+  "total": 133,
+  "last_ts": 1796575874
  },
  "8222450200": {
   "day": "2026-12-06",
@@ -257,21 +257,21 @@
  },
  "8723204198": {
   "day": "2026-12-06",
-  "day_count": 24,
-  "total": 128,
-  "last_ts": 1796575602
+  "day_count": 25,
+  "total": 129,
+  "last_ts": 1796575874
  },
  "8492743129": {
   "day": "2026-12-06",
-  "day_count": 27,
-  "total": 137,
-  "last_ts": 1796575602
+  "day_count": 28,
+  "total": 138,
+  "last_ts": 1796575874
  },
  "7576615655": {
   "day": "2026-12-06",
-  "day_count": 25,
-  "total": 135,
-  "last_ts": 1796575599
+  "day_count": 26,
+  "total": 136,
+  "last_ts": 1796575874
  },
  "8938690328": {
   "day": "2026-12-06",
@@ -305,9 +305,9 @@
  },
  "9015233675": {
   "day": "2026-12-06",
-  "day_count": 26,
-  "total": 113,
-  "last_ts": 1796575599
+  "day_count": 27,
+  "total": 114,
+  "last_ts": 1796575874
  },
  "9221789810": {
   "day": "2026-12-06",
@@ -323,17 +323,17 @@
  },
  "9083125715": {
   "day": "2026-12-06",
-  "day_count": 19,
-  "total": 109,
-  "last_ts": 1796575602,
+  "day_count": 20,
+  "total": 110,
+  "last_ts": 1796575875,
   "rest_until": 1796568233,
   "last_rest_reason": "FloodWaitError: A wait of 4969 seconds is required (caused by ResolveUsernameReq"
  },
  "9249798122": {
   "day": "2026-12-06",
-  "day_count": 23,
-  "total": 113,
-  "last_ts": 1796575596
+  "day_count": 24,
+  "total": 114,
+  "last_ts": 1796575875
  },
  "9240858172": {
   "day": "2026-12-06",
@@ -343,9 +343,9 @@
  },
  "9299511771": {
   "day": "2026-12-06",
-  "day_count": 20,
-  "total": 107,
-  "last_ts": 1796575611,
+  "day_count": 21,
+  "total": 108,
+  "last_ts": 1796575874,
   "rest_until": 1796567961,
   "last_rest_reason": "FloodWaitError: A wait of 3848 seconds is required (caused by ResolveUsernameReq"
  },
@@ -357,9 +357,9 @@
  },
  "9292431021": {
   "day": "2026-12-06",
-  "day_count": 26,
-  "total": 109,
-  "last_ts": 1796575595
+  "day_count": 27,
+  "total": 110,
+  "last_ts": 1796575874
  },
  "9279545837": {
   "day": "2026-12-06",
@@ -387,8 +387,8 @@
  },
  "9087184206": {
   "day": "2026-12-06",
-  "day_count": 24,
-  "total": 115,
-  "last_ts": 1796575599
+  "day_count": 25,
+  "total": 116,
+  "last_ts": 1796575875
  }
 }
