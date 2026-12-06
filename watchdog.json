@@ -1,5 +1,5 @@
 {
- "seq": 243,
+ "seq": 242,
  "items": [
   {
    "id": 68,
@@ -386,7 +386,7 @@
     "username": "parliament2033",
     "title": "𝐏𝐀𝐑𝐋𝐈𝐀𝐌𝐄𝐍𝐓"
    },
-   "last_ping": 1796559199.2148433,
+   "last_ping": 1796562970.7600648,
    "strikes": 0
   },
   {
@@ -456,7 +456,8 @@
    "origin": "https://t.me/Trip_skanq/766486",
    "status": "alive",
    "admin_only": true,
-   "until": 1796683180.051076
+   "until": 1796683180.051076,
+   "_unres_until": 1796566579.131528
   },
   {
    "id": 145,
@@ -518,7 +519,7 @@
     "username": "Ododododoodlfxkzjsjkdkd_bot",
     "title": "L"
    },
-   "last_ping": 1796559347.4202816,
+   "last_ping": 1796562970.7600648,
    "strikes": 0
   },
   {
@@ -901,7 +902,7 @@
     "username": "figpro_bot",
     "title": "pro bif"
    },
-   "last_ping": 1796559199.2148433,
+   "last_ping": 1796562970.7600648,
    "strikes": 0
   },
   {
@@ -1211,16 +1212,6 @@
     "title": "𝘫𝘦𝘸³³³"
    },
    "last_ping": 1796561668.100429
-  },
-  {
-   "id": 243,
-   "uid": 6981088241,
-   "kind": "entity",
-   "entity": "phantomxfiles",
-   "msg_id": 25,
-   "raw": "https://t.me/phantomxfiles/25",
-   "status": "alive",
-   "until": 1796822199.1891549
   }
  ],
  "dead": {
